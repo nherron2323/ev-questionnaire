@@ -150,6 +150,11 @@
     <button class="hbtn" id="btnExport2">Export</button>
     <button class="hbtn close" id="btnCloseList">Done</button>
   </header>
+  <div class="tabs" id="viewTabs" style="border-bottom:0;padding-bottom:0">
+    <button class="tab on" data-v="phone">This phone</button>
+    <button class="tab" data-v="master">Master list</button>
+    <button class="tab" id="btnRefresh" style="display:none">↻ Refresh</button>
+  </div>
   <div class="filters">
     <select id="fDate" aria-label="Date"></select>
     <select id="fWho" aria-label="Spotter"></select>
@@ -199,11 +204,9 @@
     <label>Day</label>
     <select id="sDay"></select>
     <div id="sSummary" class="meta" style="margin-top:10px;font-size:14px"></div>
-    <label>Note for the office (optional)</label>
-    <textarea id="sNote" placeholder="Route, area, anything worth knowing"></textarea>
     <div class="btns">
       <button id="btnCancelSubmit">Cancel</button>
-      <button class="primary" id="btnSendSubmit">Send</button>
+      <button class="primary" id="btnSendSubmit">Add to master</button>
     </div>
   </div>
 </div>
@@ -212,9 +215,10 @@
 <div class="modal" id="menuModal">
   <div class="card menu">
     <h2>Menu</h2>
-    <button id="mSubmit">Submit day to the office<small>Emails the day's generators (list, CSV and a map link) to the ElectricAce inbox</small></button>
+    <button id="mSubmit">Submit day to the master list<small>Adds the day's generators to the shared Google Sheet</small></button>
+    <button id="mMaster">Master list setup<small>Sheet link and team code for this phone</small></button>
     <button id="mExport">Export CSV<small>Mailing list with addresses, GPS points and Street View links — opens in Excel or Google My Maps</small></button>
-    <button id="mImport">Import CSV from another phone<small>Merge a teammate's export into this report (duplicates are skipped)</small></button>
+    <button id="mImport">Import CSV<small>Merge an exported CSV into this phone's pins (duplicates are skipped)</small></button>
     <button id="mWho">Change spotter<small>Who's marking generators on this phone</small></button>
     <button id="mGeo">Export map file (GeoJSON)<small>For mapping tools that take GeoJSON</small></button>
     <button id="mFit">Zoom map to all pins<small>See every generator you've marked</small></button>
@@ -244,8 +248,9 @@
   const SEARCH_RADIUS_M = 110;   // how far from the GPS point to look for addresses
   const STORE_KEY = 'genspotter.v1';
   const HOME = [41.9301, -73.9123]; // Rhinebeck, NY
-  const WEB3FORMS_KEY = '1c84c9a4-7d4a-4b53-951d-da0dab6c6be7'; // same public key as the other ElectricAce forms; sends only to its registered inbox
-  const APP_URL = 'https://nherron2323.github.io/ev-questionnaire/generator-spotter/';
+  // Master list = a Google Sheet with the script in master-sheet-script.gs deployed as a web app.
+  // Paste its /exec link here once so every phone uses it (otherwise each phone asks for it once).
+  const MASTER_URL = '';
 
   // ---------- State ----------
   const store = {
@@ -256,6 +261,7 @@
   const save = () => store.set(STORE_KEY, pins);
   let fix = null, follow = true, filter = 'all', editingId = null, editSide = 'odd';
   let who = store.get(STORE_KEY + '.who', ''), dateF = 'all', whoF = 'all', rmap = null, rlayer = null;
+  let view = 'phone', masterPins = store.get(STORE_KEY + '.master', []), masterLoaded = false, teamCode = store.get(STORE_KEY + '.code', '');
   const dayKey = iso => { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
   const dayLabel = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString([], { weekday:'short', month:'short', day:'numeric', year:'numeric' }); };
   let wakeLock = null, wakeWanted = store.get(STORE_KEY + '.wake', true);
@@ -293,7 +299,7 @@
       <br><span style="color:#666">${p.side.toUpperCase()} side · ${qualityLabel(p)}<br>${new Date(p.time).toLocaleDateString()}${p.who ? ' · ' + esc(p.who) : ''}</span>
       ${p.notes ? `<br><i>${esc(p.notes)}</i>` : ''}
       <div class="pop-acts"><a href="${streetView(p)}" target="_blank" rel="noopener">Street View</a>
-      <a href="#" data-edit="${p.id}">Edit</a></div>`;
+      ${pins.some(x => x.id === p.id) ? `<a href="#" data-edit="${p.id}">Edit</a>` : ''}</div>`;
   }
   function addMarker(p){
     const m = L.circleMarker([p.lat, p.lon], { radius:9, color:'#fff', weight:2, fillColor:colorFor(p), fillOpacity:.95 })
@@ -495,11 +501,12 @@
   function renderList(){
     // filter dropdowns
     const days = {}, names = {};
-    pins.forEach(p => { const k = dayKey(p.time); days[k] = (days[k] || 0) + 1; const n = p.who || '(no name)'; names[n] = (names[n] || 0) + 1; });
-    dateF = fillSelect('fDate', [['all', `All dates (${pins.length})`], ...Object.keys(days).sort().reverse().map(k => [k, `${dayLabel(k)} (${days[k]})`])], dateF);
+    const src = view === 'master' ? masterPins : pins;
+    src.forEach(p => { const k = dayKey(p.time); days[k] = (days[k] || 0) + 1; const n = p.who || '(no name)'; names[n] = (names[n] || 0) + 1; });
+    dateF = fillSelect('fDate', [['all', `All dates (${src.length})`], ...Object.keys(days).sort().reverse().map(k => [k, `${dayLabel(k)} (${days[k]})`])], dateF);
     whoF = fillSelect('fWho', [['all', 'All spotters'], ...Object.keys(names).sort().map(n => [n, `${n} (${names[n]})`])], whoF);
 
-    const f = pins.filter(p =>
+    const f = src.filter(p =>
       (dateF === 'all' || dayKey(p.time) === dateF) &&
       (whoF === 'all' || (p.who || '(no name)') === whoF) &&
       (filter === 'all' ? true : filter === 'todo' ? !p.mailed : filter === 'mailed' ? p.mailed :
@@ -507,28 +514,28 @@
       .sort((a, b) => b.time.localeCompare(a.time));
 
     drawReportMap(f);
-    if (!f.length) { $('list').innerHTML = `<div class="empty">${pins.length ? 'Nothing matches these filters.' : 'No generators marked yet.<br>Tap ODD or EVEN as you drive past one.'}</div>`; return; }
+    if (!f.length) { $('list').innerHTML = `<div class="empty">${src.length ? 'Nothing matches these filters.' : view === 'master' ? (masterLoaded ? 'The master list is empty. Use Submit day to add generators.' : 'Loading master list…') : 'No generators marked yet.<br>Tap ODD or EVEN as you drive past one.'}</div>`; return; }
 
     const groups = [];
     f.forEach(p => { const k = dayKey(p.time); const g = groups[groups.length - 1]; if (g && g.k === k) g.items.push(p); else groups.push({ k, items:[p] }); });
     $('list').innerHTML = groups.map(g => {
       const odd = g.items.filter(p => p.side === 'odd').length, even = g.items.length - odd;
       const mailed = g.items.filter(p => p.mailed).length, subm = g.items.filter(p => p.submitted).length;
-      return `<div class="dayhead" data-day="${g.k}"><b>${dayLabel(g.k)}</b><span>${g.items.length} generator${g.items.length > 1 ? 's' : ''} · ${odd} odd / ${even} even · ${subm === g.items.length ? '✓ all submitted' : subm + ' submitted'} · ${mailed} mailed</span></div>` +
+      return `<div class="dayhead" data-day="${g.k}"><b>${dayLabel(g.k)}</b><span>${g.items.length} generator${g.items.length > 1 ? 's' : ''} · ${odd} odd / ${even} even ${view === 'phone' ? ' · ' + (subm === g.items.length ? '✓ all submitted' : subm + ' submitted') : ''} · ${mailed} mailed</span></div>` +
       g.items.map(p => {
       const when = new Date(p.time).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
       return `<div class="item">
         <div class="top"><span class="badge ${p.side}">${p.side}</span>
           <div class="addr">${esc(addressLine(p))}</div>
           <span class="q ${qualityClass(p)}">${qualityLabel(p)}</span></div>
-        <div class="meta">${esc([p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.city || p.zip ? ' · ' : ''}${when}${p.who ? ' · ' + esc(p.who) : ''} · GPS ±${p.acc} m${p.submitted ? ' · <span class="sent">✓ submitted</span>' : ''}</div>
+        <div class="meta">${esc([p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.city || p.zip ? ' · ' : ''}${when}${p.who ? ' · ' + esc(p.who) : ''} · GPS ±${p.acc} m${view === 'phone' && p.submitted ? ' · <span class="sent">✓ submitted</span>' : ''}</div>
         ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ''}
         <div class="acts">
           <button data-a="map" data-id="${p.id}">Map</button>
           <a href="${streetView(p)}" target="_blank" rel="noopener">Street View</a>
-          <button data-a="edit" data-id="${p.id}">Edit</button>
+          ${view === 'phone' ? `<button data-a="edit" data-id="${p.id}">Edit</button>` : ''}
           <button class="mailed ${p.mailed ? 'on' : ''}" data-a="mailed" data-id="${p.id}">${p.mailed ? '✓ Mailed' : 'Mark mailed'}</button>
-          <button class="del" data-a="del" data-id="${p.id}">Delete</button>
+          ${view === 'phone' ? `<button class="del" data-a="del" data-id="${p.id}">Delete</button>` : ''}
         </div></div>`;
       }).join('');
     }).join('');
@@ -552,7 +559,8 @@
     const h = e.target.closest('.dayhead');
     if (h) { dateF = dateF === h.dataset.day ? 'all' : h.dataset.day; renderList(); $('list').scrollTop = 0; return; }
     const b = e.target.closest('button[data-a]'); if (!b) return;
-    const p = pins.find(x => x.id === b.dataset.id); if (!p) return;
+    const p = (view === 'master' ? masterPins : pins).find(x => x.id === b.dataset.id); if (!p) return;
+    if (view === 'master' && b.dataset.a === 'mailed') return setMasterMailed(p, b);
     if (b.dataset.a === 'map') {
       rmap.setView([p.lat, p.lon], 18);
       rlayer.eachLayer(m => { const ll = m.getLatLng(); if (ll.lat === p.lat && ll.lng === p.lon) m.openPopup(); });
@@ -570,7 +578,7 @@
     pins = pins.filter(p => p.id !== id); const i = queue.indexOf(id); if (i > -1) queue.splice(i, 1);
     save(); removeMarker(id); renderAll(); if (quiet) toast('Removed');
   }
-  function openSheet(){ $('sheet').classList.add('open'); renderList(); }
+  function openSheet(){ $('sheet').classList.add('open'); renderList(); if (view === 'master') loadMaster(); }
   function closeSheet(){ $('sheet').classList.remove('open'); }
   $('btnList').onclick = openSheet; $('btnCloseList').onclick = closeSheet;
 
@@ -622,8 +630,9 @@
     return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
   }
   function exportCSV(){
-    if (!pins.length) return toast('Nothing to export yet');
-    deliver(buildCSV(pins), `generator-leads-${stamp()}.csv`, 'text/csv');
+    const src = $('sheet').classList.contains('open') && view === 'master' ? masterPins : pins;
+    if (!src.length) return toast('Nothing to export yet');
+    deliver(buildCSV(src), `generator-leads-${view === 'master' && $('sheet').classList.contains('open') ? 'master-' : ''}${stamp()}.csv`, 'text/csv');
   }
   function exportGeo(){
     if (!pins.length) return toast('Nothing to export yet');
@@ -634,52 +643,80 @@
   }
   $('btnExport2').onclick = exportCSV;
 
-  // ---------- Share link (pins packed into the URL so the office can load them onto a map) ----------
-  const QCODE = { matched:'m', estimate:'e', street:'s' };
-  const QBACK = { m:'matched', e:'estimate', s:'street' };
-  const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-  const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
-  async function streamBytes(bytes, Stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'))).arrayBuffer()); }
-  async function packPins(list){
-    const rows = list.map(p => [p.id, p.side === 'odd' ? 1 : 0, p.lat, p.lon, p.acc, p.time, p.num, p.street, p.city, p.state, p.zip, p.notes, QCODE[p.quality] || '', p.who || '']);
-    const raw = new TextEncoder().encode(JSON.stringify(rows));
-    try { if (window.CompressionStream) return 'z' + b64u(await streamBytes(raw, CompressionStream)); } catch(e){}
-    return 'j' + b64u(raw);
+  // ---------- Master list (Google Sheet web app) ----------
+  const masterUrl = () => MASTER_URL || store.get(STORE_KEY + '.masterUrl', '');
+  function masterSetup(force){
+    if (force || !masterUrl()) {
+      if (MASTER_URL && !force) {} else {
+        const u = prompt('Paste the master list link (the Google Sheet web app link ending in /exec):', store.get(STORE_KEY + '.masterUrl', '') || MASTER_URL);
+        if (u === null) return false;
+        if (u.trim()) store.set(STORE_KEY + '.masterUrl', u.trim());
+      }
+    }
+    if (force || !teamCode) {
+      const c = prompt('Team code for the master list:', teamCode);
+      if (c === null) return false;
+      teamCode = c.trim(); store.set(STORE_KEY + '.code', teamCode);
+    }
+    if (!masterUrl() || !teamCode) { toast('Master list not set up yet'); return false; }
+    return true;
   }
-  async function unpackPins(code){
-    let bytes = unb64u(code.slice(1));
-    if (code[0] === 'z') bytes = await streamBytes(bytes, DecompressionStream);
-    return JSON.parse(new TextDecoder().decode(bytes)).map(r => ({
-      id:r[0], side:r[1] ? 'odd' : 'even', lat:r[2], lon:r[3], acc:r[4], time:r[5], num:r[6], street:r[7], city:r[8], state:r[9], zip:r[10],
-      notes:r[11], quality:QBACK[r[12]] || 'street', who:r[13], status:'done', mailed:false, submitted:r[5] }));
-  }
-  function mergePins(list){
-    let added = 0, dup = 0;
-    list.forEach(p => {
-      if (pins.some(x => x.id === p.id)) { dup++; return; }
-      pins.push(p); addMarker(p); added++;
-    });
-    pins.sort((a, b) => b.time.localeCompare(a.time)); save(); renderAll();
-    return { added, dup };
-  }
-  async function importFromLink(){
-    const m = location.hash.match(/^#import=([zj][A-Za-z0-9_-]+)/); if (!m) return;
-    history.replaceState(null, '', location.pathname + location.search);
+  async function api(method, body){
+    const url = masterUrl();
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
     try {
-      const list = await unpackPins(m[1]);
-      const { added, dup } = mergePins(list);
-      if (list.length) { dateF = dayKey(list[0].time); whoF = 'all'; filter = 'all'; }
-      $('start').style.display = 'none'; openSheet();
-      toast(`Loaded ${added} generator${added === 1 ? '' : 's'}${dup ? ` · ${dup} already here` : ''}`);
-    } catch(e){ toast("That link couldn't be read — use the CSV attached to the email instead"); }
+      const r = method === 'GET'
+        ? await fetch(url + (url.includes('?') ? '&' : '?') + 'code=' + encodeURIComponent(teamCode), { signal:ctl.signal })
+        : await fetch(url, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ ...body, code:teamCode }), signal:ctl.signal });
+      const d = await r.json();
+      if (!d.ok) {
+        if (/team code/i.test(d.error || '')) { teamCode = ''; store.set(STORE_KEY + '.code', ''); }
+        throw new Error(d.error || 'Master list error');
+      }
+      return d;
+    } finally { clearTimeout(tm); }
   }
+  async function loadMaster(){
+    if (!masterSetup()) { setView('phone'); return; }
+    masterLoaded = false; if (view === 'master') renderList();
+    try {
+      const d = await api('GET');
+      masterPins = (d.pins || []).sort((a, b) => b.time.localeCompare(a.time));
+      store.set(STORE_KEY + '.master', masterPins); masterLoaded = true;
+      if (view === 'master') renderList();
+    } catch(e){
+      masterLoaded = true; if (view === 'master') renderList();
+      toast(navigator.onLine ? "Couldn't load the master list: " + e.message : 'No signal — showing the last copy downloaded');
+    }
+  }
+  function setView(v){
+    view = v; dateF = 'all'; whoF = 'all';
+    [...$('viewTabs').querySelectorAll('[data-v]')].forEach(t => t.classList.toggle('on', t.dataset.v === v));
+    $('btnRefresh').style.display = v === 'master' ? '' : 'none';
+    renderList();
+    if (v === 'master') loadMaster();
+  }
+  $('viewTabs').addEventListener('click', e => {
+    const t = e.target.closest('[data-v]'); if (t && t.dataset.v !== view) setView(t.dataset.v);
+  });
+  $('btnRefresh').onclick = loadMaster;
+  async function setMasterMailed(p, btn){
+    btn.disabled = true;
+    try {
+      await api('POST', { action:'mailed', id:p.id, mailed:!p.mailed });
+      p.mailed = !p.mailed; store.set(STORE_KEY + '.master', masterPins);
+      const mine = pins.find(x => x.id === p.id); if (mine) { mine.mailed = p.mailed; save(); }
+      renderList();
+    } catch(e){ btn.disabled = false; toast("Couldn't update the master list: " + e.message); }
+  }
+  $('mMaster').onclick = () => { closeMenu(); if (masterSetup(true)) toast('Master list saved on this phone'); };
 
   // ---------- Submit day ----------
   function openSubmit(){
     const days = {};
     pins.forEach(p => { const k = dayKey(p.time); (days[k] = days[k] || { all:0, open:0 }).all++; if (!p.submitted) days[k].open++; });
     const keys = Object.keys(days).sort().reverse();
-    if (!keys.length) return toast('Nothing to submit yet');
+    if (!keys.length) return toast('Nothing on this phone to submit yet');
     const today = dayKey(new Date().toISOString());
     const def = keys.find(k => days[k].open) || keys[0];
     $('sDay').innerHTML = keys.map(k => `<option value="${k}">${dayLabel(k)}${k === today ? ' (today)' : ''} · ${days[k].open ? days[k].open + ' not submitted' : 'all submitted'}</option>`).join('');
@@ -694,10 +731,10 @@
   function summarizeSubmit(){
     const { list, resend } = submitList();
     const odd = list.filter(p => p.side === 'odd').length, pend = list.filter(p => p.status === 'pending').length, chk = list.filter(p => p.status === 'done' && p.quality !== 'matched').length;
-    $('sSummary').innerHTML = `${resend ? '<b>Already submitted.</b> Sending again will resend all ' : 'Sends '}${list.length} generator${list.length === 1 ? '' : 's'} (${odd} odd / ${list.length - odd} even) as <b>${esc(who || 'no name')}</b>.` +
-      (pend ? `<br><span style="color:var(--warn)">${pend} still waiting for an address — they'll go with GPS only.</span>` : '') +
+    $('sSummary').innerHTML = `${resend ? '<b>Already submitted.</b> Sending again updates those rows (no duplicates) for all ' : 'Adds '}${list.length} generator${list.length === 1 ? '' : 's'} (${odd} odd / ${list.length - odd} even) to the master list as <b>${esc(who || 'no name')}</b>.` +
+      (pend ? `<br><span style="color:var(--warn)">${pend} still waiting for an address — they'll go in with GPS only. Submit again later to fill them in.</span>` : '') +
       (chk ? `<br>${chk} marked "check" (estimated number or street only).` : '');
-    $('btnSendSubmit').textContent = resend ? 'Send again' : 'Send';
+    $('btnSendSubmit').textContent = resend ? 'Update master' : 'Add to master';
   }
   $('sDay').onchange = summarizeSubmit;
   $('btnCancelSubmit').onclick = () => $('submitModal').classList.remove('open');
@@ -708,47 +745,24 @@
   $('btnSendSubmit').onclick = async () => {
     const btn = $('btnSendSubmit'); if (btn.disabled) return;
     if (!navigator.onLine) return toast('No signal — try again when you have service');
+    if (!masterSetup()) return;
     const { k, list } = submitList(); if (!list.length) return;
-    btn.disabled = true; btn.textContent = 'Sending…';
-    const label = dayLabel(k), odd = list.filter(p => p.side === 'odd').length;
-    const sorted = list.slice().sort((a, b) => a.time.localeCompare(b.time));
-    let link = '';
-    try { link = APP_URL + '#import=' + await packPins(sorted); } catch(e){}
-    const lines = sorted.map((p, i) => {
-      const t = new Date(p.time).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
-      const flag = p.status === 'pending' ? ' [no address yet — GPS only]' : p.quality !== 'matched' ? ' [check address]' : '';
-      return `${i + 1}. ${fullAddress(p) || 'Address not found'} (${p.side.toUpperCase()})${flag}\n   ${t} · Street View: ${streetView(p)}${p.notes ? '\n   Notes: ' + p.notes : ''}`;
-    }).join('\n\n');
-    const msg = `Generator Spotter — ${label}\nSpotter: ${who || '—'}\n${sorted.length} generator${sorted.length === 1 ? '' : 's'} (${odd} odd / ${sorted.length - odd} even)\n` +
-      ($('sNote').value.trim() ? `\nNote: ${$('sNote').value.trim()}\n` : '') +
-      (link && link.length < 60000 ? `\nOpen all of these on the map (adds them to your Generator Spotter report):\n${link}\n` : '') +
-      `\nThe attached CSV can also be imported in Generator Spotter (Menu → Import CSV) or opened in Excel.\n\n${lines}`;
-    const subject = `Generator Spotter: ${sorted.length} generator${sorted.length === 1 ? '' : 's'} · ${label} · ${who || 'no name'}`;
-    const csv = buildCSV(sorted);
-    const fname = `generators-${k}-${(who || 'spotter').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.csv`;
-    const post = async (withFile, extraSubject) => {
-      const fd = new FormData();
-      Object.entries({ access_key:WEB3FORMS_KEY, subject:(extraSubject || '') + subject, from_name:'ElectricAce Generator Spotter',
-        Spotter:who || '—', Day:label, Generators:String(sorted.length), message:msg, botcheck:'' }).forEach(([a, b]) => fd.append(a, b));
-      if (withFile) fd.append('generators_csv', new Blob([csv], { type:'text/csv' }), fname);
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), withFile ? 40000 : 20000);
-      try {
-        const r = await fetch('https://api.web3forms.com/submit', { method:'POST', headers:{ Accept:'application/json' }, body:fd, signal:ctl.signal });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || d.success === false) throw new Error(d.message || 'HTTP ' + r.status);
-      } finally { clearTimeout(tm); }
-    };
+    const label0 = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
+    const rows = list.slice().sort((a, b) => a.time.localeCompare(b.time)).map(p => ({
+      id:p.id, time:p.time, date:dayKey(p.time), clock:new Date(p.time).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }),
+      who:p.who || who || '', side:p.side, num:p.num, street:p.street, city:p.city, state:p.state, zip:p.zip, full:fullAddress(p),
+      lat:p.lat, lon:p.lon, acc:p.acc, quality:p.status === 'pending' ? 'looking up' : qualityLabel(p), notes:p.notes, mailed:!!p.mailed, streetView:streetView(p) }));
     try {
-      try { await post(true); }
-      catch(e1){ await post(false, '[CSV NOT ATTACHED] '); }   // still deliver the list + map link
+      const d = await api('POST', { action:'submit', pins:rows });
       const now = new Date().toISOString();
-      sorted.forEach(p => { const x = pins.find(y => y.id === p.id); if (x) x.submitted = now; });
-      save(); renderAll(); $('sNote').value = '';
+      list.forEach(p => { p.submitted = now; });
+      save(); renderAll(); masterLoaded = false;
       $('submitModal').classList.remove('open'); buzz([40, 80, 40]);
-      toast(`Submitted ${sorted.length} generator${sorted.length === 1 ? '' : 's'} for ${label}`);
+      toast(`Master list: ${d.added} added${d.updated ? `, ${d.updated} updated` : ''} for ${dayLabel(k)}`);
+      if (view === 'master') loadMaster();
     } catch(e){
-      toast("Couldn't send — check your signal and try again. Nothing was lost.");
-    } finally { btn.disabled = false; btn.textContent = 'Send'; }
+      toast("Couldn't reach the master list (" + e.message + "). Nothing was lost — try again.");
+    } finally { btn.disabled = false; btn.textContent = label0; }
   };
 
   // ---------- Menu ----------
@@ -825,8 +839,6 @@
   const syncStart = () => { $('btnStart').disabled = !wi.value.trim(); };
   wi.addEventListener('input', syncStart); syncStart();
   wi.addEventListener('keydown', e => { if (e.key === 'Enter' && wi.value.trim()) $('btnStart').click(); });
-  importFromLink();
-  window.addEventListener('hashchange', importFromLink);
   $('btnStart').onclick = () => {
     if (!wi.value.trim()) return wi.focus();
     setWho(wi.value);
