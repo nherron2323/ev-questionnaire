@@ -11,7 +11,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 
 The `site-visit/` folder is the one exception to "one file per form": it's a multi-page tool (`index.html` plus a page per job type and shared `wiz.css` / `*.js` files). It's meant to open in its own tab on a phone rather than inside an iframe, so its embed code is a link button.
 
-The `generator-spotter/` folder is an internal field tool, not a customer form, so it has no embed file. Open it on a phone and use Add to Home Screen. Pins are stored on that phone only; export the CSV to back them up.
+The `generator-spotter/` folder is an internal field tool, not a customer form, so it has no embed file. Open it on a phone and use Add to Home Screen. It asks who is spotting at the start and tags every pin with that name. Pins are stored on that phone until the spotter taps **Submit day**, which emails the day's list to the Web3Forms inbox with the CSV attached and a link that loads those pins into the office's Report (map plus list by date, filterable by spotter). A CSV can also be merged with Menu → Import CSV.
 
 ## How it works
 

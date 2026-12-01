@@ -101,6 +101,15 @@
   .start .legend{display:flex;gap:10px;margin-top:18px}
   .start .legend div{padding:8px 14px;border-radius:10px;font-weight:800}
 
+  .sent{color:#9fe3b9;font-weight:700}
+  .filters{display:flex;gap:8px;padding:10px 12px 0}
+  .filters select{padding:8px 10px;font-size:15px}
+  #rmap{height:34vh;flex:none;margin-top:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .dayhead{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px;cursor:pointer}
+  .dayhead b{font-size:15px}
+  .dayhead span{color:var(--muted);font-size:12.5px}
+  .start input{margin-top:18px;max-width:300px;text-align:center;font-size:18px}
+  .start button:disabled{opacity:.4}
   .leaflet-popup-content{font-size:14px;margin:10px 12px}
   .leaflet-popup-content a{font-weight:600}
   .pop-acts{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
@@ -109,8 +118,8 @@
 <body>
 <div class="app">
   <header>
-    <h1>Generator Spotter <small>· ElectricAce</small></h1>
-    <button class="hbtn" id="btnList">List <span class="count" id="count">0</span></button>
+    <h1>Generator Spotter <small id="whoLabel">· ElectricAce</small></h1>
+    <button class="hbtn" id="btnList">Report <span class="count" id="count">0</span></button>
     <button class="hbtn" id="btnMenu">☰</button>
   </header>
 
@@ -136,10 +145,16 @@
 <!-- List sheet -->
 <div class="sheet" id="sheet">
   <header>
-    <h1>Spotted generators</h1>
+    <h1>Generator report</h1>
+    <button class="hbtn" id="btnSubmit2" style="background:var(--ok);color:#06210f">Submit day</button>
     <button class="hbtn" id="btnExport2">Export</button>
     <button class="hbtn close" id="btnCloseList">Done</button>
   </header>
+  <div class="filters">
+    <select id="fDate" aria-label="Date"></select>
+    <select id="fWho" aria-label="Spotter"></select>
+  </div>
+  <div id="rmap"></div>
   <div class="tabs" id="tabs">
     <button class="tab on" data-f="all">All</button>
     <button class="tab" data-f="todo">Not mailed</button>
@@ -177,16 +192,36 @@
   </div>
 </div>
 
+<!-- Submit modal -->
+<div class="modal" id="submitModal">
+  <div class="card">
+    <h2>Submit day</h2>
+    <label>Day</label>
+    <select id="sDay"></select>
+    <div id="sSummary" class="meta" style="margin-top:10px;font-size:14px"></div>
+    <label>Note for the office (optional)</label>
+    <textarea id="sNote" placeholder="Route, area, anything worth knowing"></textarea>
+    <div class="btns">
+      <button id="btnCancelSubmit">Cancel</button>
+      <button class="primary" id="btnSendSubmit">Send</button>
+    </div>
+  </div>
+</div>
+
 <!-- Menu modal -->
 <div class="modal" id="menuModal">
   <div class="card menu">
     <h2>Menu</h2>
+    <button id="mSubmit">Submit day to the office<small>Emails the day's generators (list, CSV and a map link) to the ElectricAce inbox</small></button>
     <button id="mExport">Export CSV<small>Mailing list with addresses, GPS points and Street View links — opens in Excel or Google My Maps</small></button>
+    <button id="mImport">Import CSV from another phone<small>Merge a teammate's export into this report (duplicates are skipped)</small></button>
+    <button id="mWho">Change spotter<small>Who's marking generators on this phone</small></button>
     <button id="mGeo">Export map file (GeoJSON)<small>For mapping tools that take GeoJSON</small></button>
     <button id="mFit">Zoom map to all pins<small>See every generator you've marked</small></button>
     <button id="mRetry">Retry address lookups<small>Re-runs any pins still waiting for an address</small></button>
     <button id="mWake">Keep screen on: <b id="wakeState">off</b><small>Stops the phone from sleeping while you drive</small></button>
     <button class="danger" id="mClear">Delete all pins<small>Can't be undone — export first</small></button>
+    <input type="file" id="importFile" accept=".csv,text/csv" style="display:none">
     <div class="btns"><button id="btnCloseMenu">Close</button></div>
   </div>
 </div>
@@ -196,7 +231,8 @@
   <h2>Generator Spotter</h2>
   <p>Drive past a standby generator, tap the side of the street it's on. Each tap saves your GPS position and finds the nearest odd or even address.</p>
   <div class="legend"><div style="background:var(--odd)">ODD</div><div style="background:var(--even)">EVEN</div></div>
-  <button id="btnStart">Start</button>
+  <input id="whoInput" placeholder="Who's spotting today?" autocomplete="name" enterkeyhint="go">
+  <button id="btnStart" disabled>Start</button>
   <p style="font-size:13px;margin-top:18px">Mount the phone or hand it to a passenger. Safety first.</p>
 </div>
 
@@ -208,6 +244,8 @@
   const SEARCH_RADIUS_M = 110;   // how far from the GPS point to look for addresses
   const STORE_KEY = 'genspotter.v1';
   const HOME = [41.9301, -73.9123]; // Rhinebeck, NY
+  const WEB3FORMS_KEY = '1c84c9a4-7d4a-4b53-951d-da0dab6c6be7'; // same public key as the other ElectricAce forms; sends only to its registered inbox
+  const APP_URL = 'https://nherron2323.github.io/ev-questionnaire/generator-spotter/';
 
   // ---------- State ----------
   const store = {
@@ -217,6 +255,9 @@
   let pins = store.get(STORE_KEY, []);
   const save = () => store.set(STORE_KEY, pins);
   let fix = null, follow = true, filter = 'all', editingId = null, editSide = 'odd';
+  let who = store.get(STORE_KEY + '.who', ''), dateF = 'all', whoF = 'all', rmap = null, rlayer = null;
+  const dayKey = iso => { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+  const dayLabel = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString([], { weekday:'short', month:'short', day:'numeric', year:'numeric' }); };
   let wakeLock = null, wakeWanted = store.get(STORE_KEY + '.wake', true);
 
   const $ = id => document.getElementById(id);
@@ -249,7 +290,7 @@
 
   function popupHtml(p){
     return `<b>${esc(addressLine(p))}</b><br>${esc([p.city, p.state, p.zip].filter(Boolean).join(', '))}
-      <br><span style="color:#666">${p.side.toUpperCase()} side · ${qualityLabel(p)}</span>
+      <br><span style="color:#666">${p.side.toUpperCase()} side · ${qualityLabel(p)}<br>${new Date(p.time).toLocaleDateString()}${p.who ? ' · ' + esc(p.who) : ''}</span>
       ${p.notes ? `<br><i>${esc(p.notes)}</i>` : ''}
       <div class="pop-acts"><a href="${streetView(p)}" target="_blank" rel="noopener">Street View</a>
       <a href="#" data-edit="${p.id}">Edit</a></div>`;
@@ -266,7 +307,7 @@
   function removeMarker(id){ if (markers[id]) { map.removeLayer(markers[id]); delete markers[id]; } }
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-edit]'); if (!a) return;
-    e.preventDefault(); map.closePopup(); openEdit(a.dataset.edit);
+    e.preventDefault(); map.closePopup(); rmap && rmap.closePopup(); openEdit(a.dataset.edit);
   });
 
   // ---------- GPS ----------
@@ -322,7 +363,7 @@
       id: now.toString(36) + Math.random().toString(36).slice(2, 6),
       side, lat:+f.lat.toFixed(6), lon:+f.lon.toFixed(6), acc:Math.round(f.acc || 0),
       time:new Date(now).toISOString(), status:'pending', quality:'',
-      num:'', street:'', city:'', state:'', zip:'', notes:'', mailed:false
+      num:'', street:'', city:'', state:'', zip:'', notes:'', mailed:false, who
     };
     pins.unshift(p); save(); addMarker(p); renderAll();
     toast(`${side.toUpperCase()} side saved · finding address…`, 'Undo', () => deletePin(p.id, true));
@@ -445,19 +486,42 @@
   }
   function qualityClass(p){ return p.status === 'pending' ? 'pending' : p.quality === 'matched' ? 'matched' : p.quality === 'estimate' ? 'estimate' : 'street'; }
   function renderAll(){ $('count').textContent = pins.length; updateQueueChip(); if ($('sheet').classList.contains('open')) renderList(); }
+  function fillSelect(id, opts, cur){
+    const el = $(id);
+    el.innerHTML = opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');
+    el.value = opts.some(o => o[0] === cur) ? cur : 'all';
+    return el.value;
+  }
   function renderList(){
+    // filter dropdowns
+    const days = {}, names = {};
+    pins.forEach(p => { const k = dayKey(p.time); days[k] = (days[k] || 0) + 1; const n = p.who || '(no name)'; names[n] = (names[n] || 0) + 1; });
+    dateF = fillSelect('fDate', [['all', `All dates (${pins.length})`], ...Object.keys(days).sort().reverse().map(k => [k, `${dayLabel(k)} (${days[k]})`])], dateF);
+    whoF = fillSelect('fWho', [['all', 'All spotters'], ...Object.keys(names).sort().map(n => [n, `${n} (${names[n]})`])], whoF);
+
     const f = pins.filter(p =>
-      filter === 'all' ? true : filter === 'todo' ? !p.mailed : filter === 'mailed' ? p.mailed :
-      (p.status === 'pending' || p.quality !== 'matched'));
-    if (!f.length) { $('list').innerHTML = `<div class="empty">${pins.length ? 'Nothing in this view.' : 'No generators marked yet.<br>Tap ODD or EVEN as you drive past one.'}</div>`; return; }
-    $('list').innerHTML = f.map(p => {
-      const d = new Date(p.time);
-      const when = d.toLocaleDateString([], { month:'short', day:'numeric' }) + ' ' + d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+      (dateF === 'all' || dayKey(p.time) === dateF) &&
+      (whoF === 'all' || (p.who || '(no name)') === whoF) &&
+      (filter === 'all' ? true : filter === 'todo' ? !p.mailed : filter === 'mailed' ? p.mailed :
+       (p.status === 'pending' || p.quality !== 'matched')))
+      .sort((a, b) => b.time.localeCompare(a.time));
+
+    drawReportMap(f);
+    if (!f.length) { $('list').innerHTML = `<div class="empty">${pins.length ? 'Nothing matches these filters.' : 'No generators marked yet.<br>Tap ODD or EVEN as you drive past one.'}</div>`; return; }
+
+    const groups = [];
+    f.forEach(p => { const k = dayKey(p.time); const g = groups[groups.length - 1]; if (g && g.k === k) g.items.push(p); else groups.push({ k, items:[p] }); });
+    $('list').innerHTML = groups.map(g => {
+      const odd = g.items.filter(p => p.side === 'odd').length, even = g.items.length - odd;
+      const mailed = g.items.filter(p => p.mailed).length, subm = g.items.filter(p => p.submitted).length;
+      return `<div class="dayhead" data-day="${g.k}"><b>${dayLabel(g.k)}</b><span>${g.items.length} generator${g.items.length > 1 ? 's' : ''} · ${odd} odd / ${even} even · ${subm === g.items.length ? '✓ all submitted' : subm + ' submitted'} · ${mailed} mailed</span></div>` +
+      g.items.map(p => {
+      const when = new Date(p.time).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
       return `<div class="item">
         <div class="top"><span class="badge ${p.side}">${p.side}</span>
           <div class="addr">${esc(addressLine(p))}</div>
           <span class="q ${qualityClass(p)}">${qualityLabel(p)}</span></div>
-        <div class="meta">${esc([p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.city || p.zip ? ' · ' : ''}${when} · GPS ±${p.acc} m</div>
+        <div class="meta">${esc([p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.city || p.zip ? ' · ' : ''}${when}${p.who ? ' · ' + esc(p.who) : ''} · GPS ±${p.acc} m${p.submitted ? ' · <span class="sent">✓ submitted</span>' : ''}</div>
         ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ''}
         <div class="acts">
           <button data-a="map" data-id="${p.id}">Map</button>
@@ -466,12 +530,34 @@
           <button class="mailed ${p.mailed ? 'on' : ''}" data-a="mailed" data-id="${p.id}">${p.mailed ? '✓ Mailed' : 'Mark mailed'}</button>
           <button class="del" data-a="del" data-id="${p.id}">Delete</button>
         </div></div>`;
+      }).join('');
     }).join('');
   }
+  function drawReportMap(list){
+    if (!rmap) {
+      rmap = L.map('rmap', { zoomControl:false }).setView(HOME, 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(rmap);
+      rlayer = L.layerGroup().addTo(rmap);
+    }
+    setTimeout(() => {
+      rmap.invalidateSize(); rlayer.clearLayers();
+      list.forEach(p => L.circleMarker([p.lat, p.lon], { radius:8, color:'#fff', weight:2, fillColor:colorFor(p), fillOpacity:.95 })
+        .bindPopup(popupHtml(p)).addTo(rlayer));
+      if (list.length) rmap.fitBounds(L.latLngBounds(list.map(p => [p.lat, p.lon])).pad(0.15), { maxZoom:17 });
+    }, 50);
+  }
+  $('fDate').onchange = e => { dateF = e.target.value; renderList(); };
+  $('fWho').onchange = e => { whoF = e.target.value; renderList(); };
   $('list').addEventListener('click', e => {
+    const h = e.target.closest('.dayhead');
+    if (h) { dateF = dateF === h.dataset.day ? 'all' : h.dataset.day; renderList(); $('list').scrollTop = 0; return; }
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const p = pins.find(x => x.id === b.dataset.id); if (!p) return;
-    if (b.dataset.a === 'map') { closeSheet(); setFollow(false); map.setView([p.lat, p.lon], 18); markers[p.id] && markers[p.id].openPopup(); }
+    if (b.dataset.a === 'map') {
+      rmap.setView([p.lat, p.lon], 18);
+      rlayer.eachLayer(m => { const ll = m.getLatLng(); if (ll.lat === p.lat && ll.lng === p.lon) m.openPopup(); });
+      $('list').scrollTop = 0; $('sheet').scrollTop = 0;
+    }
     if (b.dataset.a === 'edit') openEdit(p.id);
     if (b.dataset.a === 'mailed') { p.mailed = !p.mailed; save(); renderList(); }
     if (b.dataset.a === 'del') { if (confirm('Delete this pin?')) deletePin(p.id); }
@@ -528,22 +614,142 @@
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
   const stamp = () => new Date().toISOString().slice(0, 10);
+  function buildCSV(list){
+    const head = ['Date','Spotter','Side','House #','Street','City','State','ZIP','Full Address','Latitude','Longitude','GPS Accuracy (m)','Address Quality','Mailed','Notes','Street View','Map Link','Timestamp','Pin ID'];
+    const rows = list.slice().sort((a, b) => a.time.localeCompare(b.time)).map(p => [
+      new Date(p.time).toLocaleString(), p.who || '', p.side.toUpperCase(), p.num, p.street, p.city, p.state, p.zip, fullAddress(p),
+      p.lat, p.lon, p.acc, qualityLabel(p), p.mailed ? 'Yes' : 'No', p.notes, streetView(p), mapsLink(p), p.time, p.id]);
+    return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+  }
   function exportCSV(){
     if (!pins.length) return toast('Nothing to export yet');
-    const head = ['Date','Side','House #','Street','City','State','ZIP','Full Address','Latitude','Longitude','GPS Accuracy (m)','Address Quality','Mailed','Notes','Street View','Map Link'];
-    const rows = pins.slice().reverse().map(p => [
-      new Date(p.time).toLocaleString(), p.side.toUpperCase(), p.num, p.street, p.city, p.state, p.zip, fullAddress(p),
-      p.lat, p.lon, p.acc, qualityLabel(p), p.mailed ? 'Yes' : 'No', p.notes, streetView(p), mapsLink(p)]);
-    deliver('﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n'), `generator-leads-${stamp()}.csv`, 'text/csv');
+    deliver(buildCSV(pins), `generator-leads-${stamp()}.csv`, 'text/csv');
   }
   function exportGeo(){
     if (!pins.length) return toast('Nothing to export yet');
     const gj = { type:'FeatureCollection', features:pins.map(p => ({ type:'Feature',
       geometry:{ type:'Point', coordinates:[p.lon, p.lat] },
-      properties:{ address:fullAddress(p), side:p.side, quality:qualityLabel(p), mailed:p.mailed, notes:p.notes, date:p.time } })) };
+      properties:{ address:fullAddress(p), spotter:p.who || '', side:p.side, quality:qualityLabel(p), mailed:p.mailed, notes:p.notes, date:p.time } })) };
     deliver(JSON.stringify(gj, null, 1), `generator-leads-${stamp()}.geojson`, 'application/geo+json');
   }
   $('btnExport2').onclick = exportCSV;
+
+  // ---------- Share link (pins packed into the URL so the office can load them onto a map) ----------
+  const QCODE = { matched:'m', estimate:'e', street:'s' };
+  const QBACK = { m:'matched', e:'estimate', s:'street' };
+  const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+  async function streamBytes(bytes, Stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'))).arrayBuffer()); }
+  async function packPins(list){
+    const rows = list.map(p => [p.id, p.side === 'odd' ? 1 : 0, p.lat, p.lon, p.acc, p.time, p.num, p.street, p.city, p.state, p.zip, p.notes, QCODE[p.quality] || '', p.who || '']);
+    const raw = new TextEncoder().encode(JSON.stringify(rows));
+    try { if (window.CompressionStream) return 'z' + b64u(await streamBytes(raw, CompressionStream)); } catch(e){}
+    return 'j' + b64u(raw);
+  }
+  async function unpackPins(code){
+    let bytes = unb64u(code.slice(1));
+    if (code[0] === 'z') bytes = await streamBytes(bytes, DecompressionStream);
+    return JSON.parse(new TextDecoder().decode(bytes)).map(r => ({
+      id:r[0], side:r[1] ? 'odd' : 'even', lat:r[2], lon:r[3], acc:r[4], time:r[5], num:r[6], street:r[7], city:r[8], state:r[9], zip:r[10],
+      notes:r[11], quality:QBACK[r[12]] || 'street', who:r[13], status:'done', mailed:false, submitted:r[5] }));
+  }
+  function mergePins(list){
+    let added = 0, dup = 0;
+    list.forEach(p => {
+      if (pins.some(x => x.id === p.id)) { dup++; return; }
+      pins.push(p); addMarker(p); added++;
+    });
+    pins.sort((a, b) => b.time.localeCompare(a.time)); save(); renderAll();
+    return { added, dup };
+  }
+  async function importFromLink(){
+    const m = location.hash.match(/^#import=([zj][A-Za-z0-9_-]+)/); if (!m) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const list = await unpackPins(m[1]);
+      const { added, dup } = mergePins(list);
+      if (list.length) { dateF = dayKey(list[0].time); whoF = 'all'; filter = 'all'; }
+      $('start').style.display = 'none'; openSheet();
+      toast(`Loaded ${added} generator${added === 1 ? '' : 's'}${dup ? ` · ${dup} already here` : ''}`);
+    } catch(e){ toast("That link couldn't be read — use the CSV attached to the email instead"); }
+  }
+
+  // ---------- Submit day ----------
+  function openSubmit(){
+    const days = {};
+    pins.forEach(p => { const k = dayKey(p.time); (days[k] = days[k] || { all:0, open:0 }).all++; if (!p.submitted) days[k].open++; });
+    const keys = Object.keys(days).sort().reverse();
+    if (!keys.length) return toast('Nothing to submit yet');
+    const today = dayKey(new Date().toISOString());
+    const def = keys.find(k => days[k].open) || keys[0];
+    $('sDay').innerHTML = keys.map(k => `<option value="${k}">${dayLabel(k)}${k === today ? ' (today)' : ''} · ${days[k].open ? days[k].open + ' not submitted' : 'all submitted'}</option>`).join('');
+    $('sDay').value = def; summarizeSubmit();
+    $('submitModal').classList.add('open');
+  }
+  function submitList(){
+    const k = $('sDay').value; const day = pins.filter(p => dayKey(p.time) === k);
+    const open = day.filter(p => !p.submitted);
+    return { k, list: open.length ? open : day, resend: !open.length };
+  }
+  function summarizeSubmit(){
+    const { list, resend } = submitList();
+    const odd = list.filter(p => p.side === 'odd').length, pend = list.filter(p => p.status === 'pending').length, chk = list.filter(p => p.status === 'done' && p.quality !== 'matched').length;
+    $('sSummary').innerHTML = `${resend ? '<b>Already submitted.</b> Sending again will resend all ' : 'Sends '}${list.length} generator${list.length === 1 ? '' : 's'} (${odd} odd / ${list.length - odd} even) as <b>${esc(who || 'no name')}</b>.` +
+      (pend ? `<br><span style="color:var(--warn)">${pend} still waiting for an address — they'll go with GPS only.</span>` : '') +
+      (chk ? `<br>${chk} marked "check" (estimated number or street only).` : '');
+    $('btnSendSubmit').textContent = resend ? 'Send again' : 'Send';
+  }
+  $('sDay').onchange = summarizeSubmit;
+  $('btnCancelSubmit').onclick = () => $('submitModal').classList.remove('open');
+  $('submitModal').addEventListener('click', e => { if (e.target.id === 'submitModal') $('submitModal').classList.remove('open'); });
+  $('btnSubmit2').onclick = openSubmit;
+  $('mSubmit').onclick = () => { closeMenu(); openSubmit(); };
+
+  $('btnSendSubmit').onclick = async () => {
+    const btn = $('btnSendSubmit'); if (btn.disabled) return;
+    if (!navigator.onLine) return toast('No signal — try again when you have service');
+    const { k, list } = submitList(); if (!list.length) return;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    const label = dayLabel(k), odd = list.filter(p => p.side === 'odd').length;
+    const sorted = list.slice().sort((a, b) => a.time.localeCompare(b.time));
+    let link = '';
+    try { link = APP_URL + '#import=' + await packPins(sorted); } catch(e){}
+    const lines = sorted.map((p, i) => {
+      const t = new Date(p.time).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+      const flag = p.status === 'pending' ? ' [no address yet — GPS only]' : p.quality !== 'matched' ? ' [check address]' : '';
+      return `${i + 1}. ${fullAddress(p) || 'Address not found'} (${p.side.toUpperCase()})${flag}\n   ${t} · Street View: ${streetView(p)}${p.notes ? '\n   Notes: ' + p.notes : ''}`;
+    }).join('\n\n');
+    const msg = `Generator Spotter — ${label}\nSpotter: ${who || '—'}\n${sorted.length} generator${sorted.length === 1 ? '' : 's'} (${odd} odd / ${sorted.length - odd} even)\n` +
+      ($('sNote').value.trim() ? `\nNote: ${$('sNote').value.trim()}\n` : '') +
+      (link && link.length < 60000 ? `\nOpen all of these on the map (adds them to your Generator Spotter report):\n${link}\n` : '') +
+      `\nThe attached CSV can also be imported in Generator Spotter (Menu → Import CSV) or opened in Excel.\n\n${lines}`;
+    const subject = `Generator Spotter: ${sorted.length} generator${sorted.length === 1 ? '' : 's'} · ${label} · ${who || 'no name'}`;
+    const csv = buildCSV(sorted);
+    const fname = `generators-${k}-${(who || 'spotter').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.csv`;
+    const post = async (withFile, extraSubject) => {
+      const fd = new FormData();
+      Object.entries({ access_key:WEB3FORMS_KEY, subject:(extraSubject || '') + subject, from_name:'ElectricAce Generator Spotter',
+        Spotter:who || '—', Day:label, Generators:String(sorted.length), message:msg, botcheck:'' }).forEach(([a, b]) => fd.append(a, b));
+      if (withFile) fd.append('generators_csv', new Blob([csv], { type:'text/csv' }), fname);
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), withFile ? 40000 : 20000);
+      try {
+        const r = await fetch('https://api.web3forms.com/submit', { method:'POST', headers:{ Accept:'application/json' }, body:fd, signal:ctl.signal });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || d.success === false) throw new Error(d.message || 'HTTP ' + r.status);
+      } finally { clearTimeout(tm); }
+    };
+    try {
+      try { await post(true); }
+      catch(e1){ await post(false, '[CSV NOT ATTACHED] '); }   // still deliver the list + map link
+      const now = new Date().toISOString();
+      sorted.forEach(p => { const x = pins.find(y => y.id === p.id); if (x) x.submitted = now; });
+      save(); renderAll(); $('sNote').value = '';
+      $('submitModal').classList.remove('open'); buzz([40, 80, 40]);
+      toast(`Submitted ${sorted.length} generator${sorted.length === 1 ? '' : 's'} for ${label}`);
+    } catch(e){
+      toast("Couldn't send — check your signal and try again. Nothing was lost.");
+    } finally { btn.disabled = false; btn.textContent = 'Send'; }
+  };
 
   // ---------- Menu ----------
   const openMenu = () => $('menuModal').classList.add('open');
@@ -561,6 +767,49 @@
     closeMenu(); const pend = pins.filter(p => p.status === 'pending');
     pend.forEach(p => enqueue(p.id)); toast(pend.length ? `Retrying ${pend.length} lookup(s)` : 'All addresses are already looked up');
   };
+  function parseCSV(text){
+    const rows = []; let row = [], cell = '', q = false;
+    text = text.replace(/^﻿/, '');
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(x => x.trim()));
+  }
+  $('mImport').onclick = () => $('importFile').click();
+  $('importFile').onchange = async e => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    const rows = parseCSV(await file.text());
+    const h = rows.shift() || []; const col = n => h.indexOf(n);
+    const need = ['Latitude','Longitude','Side'];
+    if (need.some(n => col(n) < 0)) { closeMenu(); return toast("That file isn't a Generator Spotter export"); }
+    const get = (r, n) => col(n) < 0 ? '' : (r[col(n)] || '').trim();
+    const qmap = { 'address match':'matched', 'estimated #':'estimate', 'street only':'street' };
+    let added = 0, dup = 0;
+    rows.forEach(r => {
+      const lat = parseFloat(get(r, 'Latitude')), lon = parseFloat(get(r, 'Longitude'));
+      if (isNaN(lat) || isNaN(lon)) return;
+      let time = get(r, 'Timestamp'); if (!time || isNaN(Date.parse(time))) { const d = new Date(get(r, 'Date')); time = isNaN(d) ? new Date().toISOString() : d.toISOString(); }
+      const id = get(r, 'Pin ID') || ('imp' + lat + lon + time);
+      if (pins.some(p => p.id === id || (Math.abs(p.lat - lat) < 1e-6 && Math.abs(p.lon - lon) < 1e-6 && p.time === time))) { dup++; return; }
+      const ql = get(r, 'Address Quality');
+      const p = { id, side:get(r, 'Side').toLowerCase() === 'even' ? 'even' : 'odd', lat, lon, acc:parseInt(get(r, 'GPS Accuracy (m)'), 10) || 0, time,
+        num:get(r, 'House #'), street:get(r, 'Street'), city:get(r, 'City'), state:get(r, 'State'), zip:get(r, 'ZIP'),
+        notes:get(r, 'Notes'), mailed:/^y/i.test(get(r, 'Mailed')), who:get(r, 'Spotter'),
+        status: ql === 'looking up' ? 'pending' : 'done', quality: qmap[ql] || (get(r, 'House #') ? 'matched' : 'street') };
+      pins.push(p); addMarker(p); if (p.status === 'pending') enqueue(p.id); added++;
+    });
+    pins.sort((a, b) => b.time.localeCompare(a.time)); save(); renderAll(); closeMenu();
+    toast(`Imported ${added} pin${added === 1 ? '' : 's'}${dup ? ` · ${dup} duplicate${dup === 1 ? '' : 's'} skipped` : ''}`);
+  };
+  function setWho(n){ who = n.trim(); store.set(STORE_KEY + '.who', who); $('whoLabel').textContent = who ? '· ' + who : '· ElectricAce'; }
+  $('mWho').onclick = () => { const n = prompt("Who's spotting on this phone?", who); if (n && n.trim()) { setWho(n); toast('Spotter: ' + who); } closeMenu(); };
+
   $('mWake').onclick = () => { wakeWanted = !wakeWanted; store.set(STORE_KEY + '.wake', wakeWanted); applyWake(); };
   $('mClear').onclick = () => {
     if (!pins.length) return closeMenu();
@@ -571,7 +820,16 @@
   // ---------- Start ----------
   pins.forEach(addMarker); renderAll();
   if (pins.length) map.fitBounds(L.latLngBounds(pins.map(p => [p.lat, p.lon])).pad(0.2));
+  setWho(who);
+  const wi = $('whoInput'); wi.value = who;
+  const syncStart = () => { $('btnStart').disabled = !wi.value.trim(); };
+  wi.addEventListener('input', syncStart); syncStart();
+  wi.addEventListener('keydown', e => { if (e.key === 'Enter' && wi.value.trim()) $('btnStart').click(); });
+  importFromLink();
+  window.addEventListener('hashchange', importFromLink);
   $('btnStart').onclick = () => {
+    if (!wi.value.trim()) return wi.focus();
+    setWho(wi.value);
     $('start').style.display = 'none';
     startGPS(); applyWake();
     pins.filter(p => p.status === 'pending').forEach(p => enqueue(p.id));
