@@ -430,6 +430,8 @@
     <div class="grid">
       <div><label class="f" for="range">Cooking</label>
         <select id="range" name="range"><option value="gas">Gas / propane range</option><option value="elec">Electric range / cooktop</option><option value="induction">Induction cooktop</option></select></div>
+      <div><label class="f" for="wallOven">Separate wall oven(s)</label>
+        <select id="wallOven" name="wallOven"><option value="0">None</option><option value="1">1 electric wall oven</option><option value="2">Double electric wall oven (or 2 ovens)</option><option value="gas">Gas wall oven</option></select></div>
       <div><label class="f" for="dryer">Clothes dryer</label>
         <select id="dryer" name="dryer"><option value="gas">Gas / propane</option><option value="elec" selected>Electric</option><option value="none">None</option></select></div>
       <div><label class="f" for="fridges">Refrigerators</label>
@@ -784,6 +786,9 @@ if(EA_EMBED){
     const rg = val('range');
     if(rg==='elec') add('Electric range / oven', 5000, 0, 'shed', chk('ess_cook'), 12000, 'appl');
     if(rg==='induction') add('Induction cooktop / range', 6000, 0, 'shed', chk('ess_cook'), 12000, 'appl');
+    const wo = val('wallOven');
+    if(wo==='1') add('Electric wall oven', 3000, 0, 'shed', chk('ess_cook'), 5000, 'appl');
+    if(wo==='2') add('Double electric wall oven', 5000, 0, 'shed', chk('ess_cook'), 9600, 'appl');
     if(val('dryer')==='elec') add('Electric dryer', 5000, 0, 'shed', chk('ess_dryer'), 5000, 'appl');
     if(chk('micro')) add('Microwave (built-in, dedicated circuit)', 1200, 0, 'core', true, 1500, 'appl');
     if(chk('dish')) add('Dishwasher', 1500, 0, 'core', false, 1200, 'appl');
