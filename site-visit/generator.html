@@ -2639,9 +2639,11 @@ up();})();<\/script>
   })();
 </script>
 <script src="visit.js"></script>
+<script src="gps.js"></script>
 <script>
 { try{ EAVisit.bar('generator');
-  EAVisit.link({customer:'customer', address:'address', date:'idate', prepby:'prepby', jobno:'jobno', meterNo:'meterNo', utility:'radio:util'}, true); }catch(e){} }
+  EAVisit.link({customer:'customer', address:'address', date:'idate', prepby:'prepby', jobno:'jobno', meterNo:'meterNo', utility:'radio:util'}, true); }catch(e){}
+  try{ EAGps.attach(document.getElementById('address')); }catch(e){} }
 </script>
 <script src="send.js"></script>
 <script>

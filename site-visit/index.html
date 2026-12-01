@@ -83,6 +83,7 @@
 <footer>ElectricAce · 845.299.9635 · electricace.com</footer>
 
 <script src="visit.js"></script>
+<script src="gps.js"></script>
 <script>
 {
   const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
@@ -105,6 +106,7 @@
   ids.forEach(k => document.getElementById('v_' + k).addEventListener('input', paint));
   if(!EAVisit.info().customer) document.getElementById('visitBox').open = true;
   EAVisit.bar(null);
+  if(window.EAGps) EAGps.attach(document.getElementById('v_address'));
   window.addEventListener('pageshow', paint);
   paint();
 }

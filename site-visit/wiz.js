@@ -282,6 +282,7 @@ window.Wiz = function(P){
   if(window.EASend) EASend.mount(document.getElementById('finish'), finishData);
   push();
   go(st.cur, false);
+  if(window.EAGps) document.querySelectorAll('input[data-id="address"]').forEach(el => EAGps.attach(el));
   EAVisit.bar(P.id);
 };
 /* Job info fields every new path starts with; tied to the shared visit. */

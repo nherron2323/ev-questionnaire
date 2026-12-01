@@ -1715,9 +1715,11 @@
 })();
 </script>
 <script src="visit.js"></script>
+<script src="gps.js"></script>
 <script>
 { try{ EAVisit.bar('ev');
   EAVisit.link({address:'addrSearch'}, false);
+  try{ EAGps.attach(document.getElementById('addrSearch'), {onFound: () => document.getElementById('addrSearch').focus()}); }catch(e){}
   EAVisit.link({customer:'name', email:'email', phone:'phone', address:'address'}, true); }catch(e){} }
 </script>
 <script src="send.js"></script>
