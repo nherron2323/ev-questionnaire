@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Generator Spotter — master list
  *
@@ -22,6 +23,9 @@ const HEADERS = ['Pin ID', 'Date', 'Time', 'Spotter', 'Side', 'House #', 'Street
   'Full Address', 'Latitude', 'Longitude', 'GPS Accuracy (m)', 'Address Quality', 'Notes', 'Mailed',
   'Street View', 'Submitted At', 'Timestamp'];
 const QUALITY = { 'address match': 'matched', 'estimated #': 'estimate', 'street only': 'street' };
+
+// Run once from the editor to create the Master tab and grant permissions.
+function setup() { sheet_(); }
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
