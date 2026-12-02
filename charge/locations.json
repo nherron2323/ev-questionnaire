@@ -46,6 +46,33 @@
           "code": "RB-2"
         }
       ]
+    },
+    {
+      "id": "american-hotel",
+      "name": "The American Hotel",
+      "address": "192 Main St",
+      "town": "Sharon Springs, NY 13459",
+      "lat": 42.793433,
+      "lon": -74.61687,
+      "hours": "",
+      "price": "",
+      "notes": "",
+      "status": "coming-soon",
+      "hidden": false,
+      "chargers": [
+        {
+          "sn": "",
+          "code": "AH-1",
+          "label": "Charger 1",
+          "kw": 11.2
+        },
+        {
+          "sn": "",
+          "code": "AH-2",
+          "label": "Charger 2",
+          "kw": 11.2
+        }
+      ]
     }
   ]
 }
