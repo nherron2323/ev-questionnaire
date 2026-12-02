@@ -78,11 +78,11 @@ function render(){
       <div class="bar"></div>
       <div class="site">${esc(s.name)}${(s.chargers || []).length > 1 ? ' · ' + esc(c.label || '') : ''}</div>
       <div class="num">${esc(id)}</div>
-      <div class="specs">Level 2 · ${esc(c.kw || 11.5)} kW · ${esc(c.connector || 'J1772')}${!soon && s.price ? ' · ' + esc(s.price) : ''}</div>
+      <div class="specs">Level 2 · ${esc(c.kw || 11.5)} kW · ${esc(c.connector || 'J1772')}</div>
       <div class="qr">${svg}</div>
       <div class="scan">${soon ? 'Coming soon · scan for updates' : 'Scan to charge'}</div>
       <div class="typed">Can’t scan? Go to <strong>${esc(typed)}</strong></div>
-      <div class="small">${soon ? 'Display unit. Scan to tell us you would charge here.' : 'Plug in, scan, and follow the prompts to pay.'}<br>Help: (917) 722-6277 · nick@evcsplus.com</div>
+      <div class="small">${soon ? 'Display unit · ' : ''}Help: (917) 722-6277</div>
       <a class="dl" href="${file}" download="${esc((s.id + '-' + (c.label || c.sn)).replace(/\s+/g, '-').toLowerCase())}-qr.svg">Download QR (SVG)</a>
     </div>`);
   }));
