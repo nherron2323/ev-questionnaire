@@ -760,7 +760,9 @@
   const esc = t => String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   // ---------- embedded mode (inside an iframe on electricace.com) ----------
-  let EMBED = false; try{ EMBED = window.self !== window.top; }catch(e){ EMBED = true; }
+  // Installer copy: always runs full-page (also when the worksheet is shown inside the password page on electricace.com),
+  // so it keeps its logo bar and scrolls itself. The public EV form keeps its own iframe mode.
+  let EMBED = false;
   function toParent(msg){ try{ window.parent.postMessage(msg, '*'); }catch(e){} }
   if(EMBED){
     document.documentElement.classList.add('embedded');
