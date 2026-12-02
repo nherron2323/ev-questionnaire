@@ -2,7 +2,9 @@
      The locator is hosted on GitHub Pages (charge/ folder); edit charge/locations.json on GitHub to add sites and chargers.
      Charger QR codes point at this page with ?c=<serial>, e.g. https://evcsplus.com/ev-charging-locations?c=BOA1261010000210
      and this code passes that on to the locator so the driver lands on the exact charger.
-     ?suggest=1 (e.g. on a flyer) opens the page straight to the Suggest a charger location form. -->
+     ?suggest=1 (e.g. on a flyer) opens the page straight to the Suggest a charger location form.
+     Short charger links: make a page named after the charger number (evcsplus.com/evc001) and paste this same
+     code on it; it opens that charger directly. -->
 <div style="max-width:800px;margin:0 auto;">
   <iframe id="evcs-charge-frame" title="evcsPLUS EV charging locations"
     allow="geolocation; payment" style="width:100%;height:900px;border:0;display:block;"></iframe>
@@ -13,6 +15,9 @@
   var f = document.getElementById('evcs-charge-frame');
   var p = new URLSearchParams(location.search), q = new URLSearchParams();
   ['c', 'site', 'pick', 'suggest'].forEach(function (k) { if (p.get(k)) q.set(k, p.get(k)); });
+  // Short charger pages (evcsplus.com/evc001): the page name is the charger number.
+  var m = location.pathname.match(/\/(evc\d{3,})\/?$/i);
+  if (m && !q.get('c')) q.set('c', m[1].toUpperCase());
   f.src = BASE + (q.toString() ? '?' + q.toString() : '');
   window.addEventListener('message', function (e) {
     if (e.source !== f.contentWindow || !e.data || typeof e.data.type !== 'string') return;
