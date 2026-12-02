@@ -60,7 +60,7 @@ function render(){
   const base = document.getElementById('base').value.trim();
   const pick = document.getElementById('site').value;
   const out = [];
-  DATA.sites.filter(s => !pick || s.id === pick).forEach(s => (s.chargers || []).forEach(c => {
+  DATA.sites.filter(s => !pick || s.id === pick).forEach(s => (s.chargers || []).filter(c => c.sn).forEach(c => {
     const url = base + (base.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(c.sn);
     const svg = qrSvg(url);
     const file = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));

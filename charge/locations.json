@@ -1,5 +1,5 @@
 {
-  "_help": "One entry per host site. lat/lon: right-click the spot in Google Maps and copy the numbers. Each charger needs its Bobacharge serial number (sn), printed on the unit and shown in the Bobacharge app. Set hidden:true to keep a site off the public list (its QR codes still work).",
+  "_help": "One entry per host site. lat/lon: right-click the spot in Google Maps and copy the numbers. Each charger needs its Bobacharge serial number (sn), printed on the unit and shown in the Bobacharge app. Set hidden:true to keep a site off the public list (its QR codes still work). Set status:\"coming-soon\" for a site that is not open yet; it shows in a Coming soon list with no start button (serials can be added later).",
   "sites": [
     {
       "id": "location-1",
@@ -13,7 +13,36 @@
       "notes": "",
       "hidden": false,
       "chargers": [
-        { "sn": "BOA1261010000210", "label": "Charger 1", "kw": 11.2 }
+        {
+          "sn": "BOA1261010000210",
+          "label": "Charger 1",
+          "kw": 11.2
+        }
+      ]
+    },
+    {
+      "id": "rhinebeck-spring-brook",
+      "name": "Rhinebeck \u00b7 Spring Brook Ave",
+      "address": "6571 Spring Brook Ave",
+      "town": "Rhinebeck, NY 12572",
+      "lat": 41.938014,
+      "lon": -73.909463,
+      "hours": "",
+      "price": "",
+      "notes": "",
+      "status": "coming-soon",
+      "hidden": false,
+      "chargers": [
+        {
+          "sn": "",
+          "label": "Charger 1",
+          "kw": 11.2
+        },
+        {
+          "sn": "",
+          "label": "Charger 2",
+          "kw": 11.2
+        }
       ]
     }
   ]

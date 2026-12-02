@@ -58,6 +58,9 @@
   .fact{font-size:12.5px;font-weight:600;background:var(--tint);border:1px solid var(--tint-line);color:var(--ink2);border-radius:99px;padding:3px 10px}
   .actions{display:flex;gap:8px;flex-wrap:wrap}
   .actions .btn{flex:1;min-width:140px}
+  .soon-h{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+  .site.soon{background:#fbfcfb;border-style:dashed}
+  .tag.soon{background:var(--gray);color:#fff}
   .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
 
   .back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--green-t);font-weight:700;padding:6px 0;margin-bottom:10px;font-size:14.5px}
@@ -115,6 +118,7 @@ const ICON = {
 };
 const chargerUrl = sn => CONFIG.chargerUrl.replace('{sn}', encodeURIComponent(sn));
 const hasCoords = s => typeof s.lat === 'number' && typeof s.lon === 'number';
+const isSoon = s => s.status === 'coming-soon';
 const fullAddr = s => [s.address, s.town].filter(Boolean).join(', ');
 function miles(a, b){
   const R = 3958.8, rad = x => x * Math.PI / 180;
@@ -152,7 +156,7 @@ window.addEventListener('popstate', route);
 function findCharger(sn){
   const want = String(sn).trim().toUpperCase();
   for (const site of DATA.sites) for (const c of site.chargers || [])
-    if (String(c.sn).toUpperCase() === want) return {site, charger: c};
+    if (c.sn && String(c.sn).toUpperCase() === want) return {site, charger: c};
   return null;
 }
 
@@ -160,11 +164,13 @@ function route(){
   const p = params();
   if (p.get('c')) {
     const hit = findCharger(p.get('c'));
+    if (hit && isSoon(hit.site)) return viewSoon(hit.site);
     return hit ? viewCharger(hit.site, hit.charger) : viewNotFound('charger', p.get('c'));
   }
   if (p.get('site')) {
     const site = DATA.sites.find(s => s.id === p.get('site'));
     if (!site) return viewNotFound('location', p.get('site'));
+    if (isSoon(site)) return viewSoon(site);
     if ((site.chargers || []).length === 1 && p.get('pick') !== '1') return viewCharger(site, site.chargers[0]);
     return viewSite(site);
   }
@@ -183,7 +189,8 @@ function viewList(){
       <label class="search">${ICON.search}<input id="q" type="search" placeholder="Search by town or name" value="${esc(QUERY)}" aria-label="Search by town or name"></label>
     </div>
     <div class="status" id="status"></div>
-    <ul class="list" id="list"></ul>`;
+    <ul class="list" id="list"></ul>
+    <div id="soonwrap" hidden><h2 class="soon-h">Coming soon</h2><ul class="list" id="soon"></ul></div>`;
   document.getElementById('locate').onclick = locate;
   document.getElementById('q').oninput = e => { QUERY = e.target.value; renderList(); };
   renderList();
@@ -193,12 +200,33 @@ function viewList(){
 function renderList(){
   const ul = document.getElementById('list'); if (!ul) return;
   const q = QUERY.trim().toLowerCase();
-  let sites = DATA.sites.filter(s => !s.hidden);
-  if (q) sites = sites.filter(s => [s.name, s.address, s.town].join(' ').toLowerCase().includes(q));
-  sites = sites.map(s => ({s, d: HERE && hasCoords(s) ? miles(HERE, s) : null}));
-  sites.sort((a, b) => (a.d == null) - (b.d == null) || (a.d - b.d) || a.s.name.localeCompare(b.s.name));
+  let all = DATA.sites.filter(s => !s.hidden);
+  if (q) all = all.filter(s => [s.name, s.address, s.town].join(' ').toLowerCase().includes(q));
+  all = all.map(s => ({s, d: HERE && hasCoords(s) ? miles(HERE, s) : null}));
+  all.sort((a, b) => (a.d == null) - (b.d == null) || (a.d - b.d) || a.s.name.localeCompare(b.s.name));
+  const sites = all.filter(x => !isSoon(x.s)), soon = all.filter(x => isSoon(x.s));
+  const sw = document.getElementById('soonwrap');
+  sw.hidden = !soon.length;
+  document.getElementById('soon').innerHTML = soon.map(({s, d}) => {
+    const n = (s.chargers || []).length;
+    return `<li class="site soon">
+      <div class="site-head">
+        <div>
+          <span class="tag soon">Coming soon</span>
+          <h2>${esc(s.name)}</h2>
+          ${fullAddr(s) ? `<div class="addr">${esc(fullAddr(s))}</div>` : ''}
+        </div>
+        ${d != null ? `<div class="dist">${d < 10 ? d.toFixed(1) : Math.round(d)}<small>miles</small></div>` : ''}
+      </div>
+      <div class="facts">
+        ${n ? `<span class="fact">${n} charger${n === 1 ? '' : 's'}</span>` : ''}
+        ${(s.chargers || [])[0] && s.chargers[0].kw ? `<span class="fact">Level 2 · ${esc(s.chargers[0].kw)} kW</span>` : ''}
+      </div>
+      ${s.notes ? `<div class="addr">${esc(s.notes)}</div>` : ''}
+    </li>`;
+  }).join('');
   if (!sites.length) {
-    ul.innerHTML = `<li class="empty">${q ? 'No locations match “' + esc(QUERY) + '”.' : 'No public chargers are listed yet.'}</li>`;
+    ul.innerHTML = `<li class="empty">${q ? 'No open locations match “' + esc(QUERY) + '”.' : 'No public chargers are open yet.'}</li>`;
     return;
   }
   ul.innerHTML = sites.map(({s, d}, i) => {
@@ -314,6 +342,13 @@ function viewCharger(site, c){
     <div class="frame"><iframe src="${esc(url)}" title="Start charging at ${esc(c.label || 'this charger')}" allow="payment; geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
     <p class="direct">Page not loading? <a href="${esc(url)}" target="_blank" rel="noopener">Open this charger directly</a></p>`;
   document.getElementById('back').onclick = () => go(multi ? 'site=' + encodeURIComponent(site.id) + '&pick=1' : '');
+}
+
+function viewSoon(site){
+  $app.innerHTML = `
+    <button class="back" id="back">${ICON.back}All locations</button>
+    <div class="empty"><strong style="color:var(--ink2)">${esc(site.name)} is coming soon.</strong><br>These chargers aren’t open yet. Check the list for chargers you can use today.</div>`;
+  document.getElementById('back').onclick = () => go('');
 }
 
 function viewNotFound(kind, id){
