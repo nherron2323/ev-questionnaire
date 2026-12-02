@@ -76,7 +76,7 @@
   </details>
 
   <div class="bottom">
-    <span class="hint">Everything saves on this device as you go. <b>Clear &amp; start over</b> (top of every page) erases the visit and all four worksheets.</span>
+    <span class="hint">Everything saves on this device as you go. <b>Clear &amp; start over</b> (top of every page) erases the visit and all four worksheets. <br>Worksheet version <b id="verTag"></b></span>
   </div>
 </div>
 </div></main>
@@ -103,10 +103,11 @@
   const v = EAVisit.info();
   if(!v.date){ const n = new Date(); EAVisit.save({date: n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0')}); }
   EAVisit.link(Object.fromEntries(ids.map(k => [k, 'v_' + k])));
+  if(window.EAGps) EAGps.attach(document.getElementById('v_address'));
   ids.forEach(k => document.getElementById('v_' + k).addEventListener('input', paint));
   if(!EAVisit.info().customer) document.getElementById('visitBox').open = true;
   EAVisit.bar(null);
-  if(window.EAGps) EAGps.attach(document.getElementById('v_address'));
+  document.getElementById('verTag').textContent = EAVisit.VERSION;
   window.addEventListener('pageshow', paint);
   paint();
 }

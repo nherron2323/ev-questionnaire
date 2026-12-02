@@ -1,6 +1,7 @@
 /* Shared visit state for every ElectricAce site-visit worksheet.
    One visit = one customer/address, any number of project paths. */
 window.EAVisit = (function(){
+  const VERSION = '2026.12.02';   // bump on every change so the office can tell which worksheet a report came from
   const K = 'ea-visit', P = 'ea-visit-projects';
   const PATHS = {
     residential: {t:'Residential electrical', href:'residential.html', stores:['ea-res-v1','ea-res-v1-photos']},
@@ -11,6 +12,8 @@ window.EAVisit = (function(){
   const get = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
   const info = () => get(K, {});
+  /* single-file build: the start page hosts each project in a frame and handles navigation */
+  function hub(){ try{ if(window.EAHub) return window.EAHub; if(window.parent !== window && window.parent.EAHub) return window.parent.EAHub; }catch(e){} return null; }
   function save(patch){ const v = Object.assign(info(), patch); put(K, v); refreshBar(); return v; }
   function mark(id){ const p = get(P, {}); p[id] = p[id] || {started: Date.now()}; p[id].updated = Date.now(); put(P, p); }
   const projects = () => get(P, {});
@@ -57,7 +60,13 @@ window.EAVisit = (function(){
     document.getElementById('eaClr').onclick = () => { m.classList.add('show'); m.querySelector('.no').focus(); };
     m.querySelector('.no').onclick = () => m.classList.remove('show');
     m.addEventListener('click', e => { if(e.target === m) m.classList.remove('show'); });
-    m.querySelector('.yes').onclick = () => { reset(); location.href = 'index.html'; };
+    m.querySelector('.yes').onclick = () => { reset(); const h = hub(); if(h) h.home(true); else location.href = 'index.html'; };
+    const H = hub();
+    if(H) document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
+      const mm = (a.getAttribute('href') || '').match(/^(index|residential|generator|ev|heatpump)\.html$/); if(!mm) return;
+      e.preventDefault(); if(mm[1] === 'index') H.home(); else H.open(mm[1]);
+    }, true);
     refreshBar();
   }
   /* Tie a page's own inputs to the visit: fill when empty, write back when typed.
@@ -78,5 +87,5 @@ window.EAVisit = (function(){
       el.addEventListener('input', w); el.addEventListener('change', w);
     });
   }
-  return {PATHS, info, save, mark, projects, reset, bar, link, esc};
+  return {PATHS, info, save, mark, projects, reset, bar, link, esc, hub, VERSION};
 })();

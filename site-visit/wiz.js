@@ -221,10 +221,47 @@ window.Wiz = function(P){
     try{ await navigator.clipboard.writeText(reportText()); msg('Copied. Paste it into Jobber or an email.'); }
     catch(e){ msg('Copy was blocked here. Use Download report instead.', 'err'); }
   }
+  /* The full report: a styled page (logo, job header, key numbers, notes, answers, materials, photos).
+     Sent to the office as a PDF and used for Download report. */
+  function reportPage(){
+    const {R, groups} = mats();
+    const logo = (document.querySelector('.logobar img') || {}).src || '';
+    const strip = x => String(x == null ? '' : x).replace(/<small>/g, ' ').replace(/<[^>]+>/g, '');
+    const job = [['Customer', v.customer], ['Site address', v.address], ['Phone', v.phone], ['Email', v.email], ['Visit date', v.date ? new Date(v.date + 'T12:00').toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}) : ''], ['Prepared by', v.prepby], ['Job / request #', v.jobno]].filter(x => x[1]);
+    const all = Object.values(photos).flat();
+    let o = `<header class="top">${logo ? `<img class="logo" src="${logo}" alt="ElectricAce">` : ''}<div><div class="kind">${esc(P.title)}</div><h1>Site visit report</h1></div></header>`;
+    o += `<table class="job">${job.map(([k, x]) => `<tr><th>${esc(k)}</th><td>${esc(x)}</td></tr>`).join('')}</table>`;
+    if(R.hero && R.hero.length) o += `<div class="hero">${R.hero.map(([l, bg, sm]) => `<div class="stat"><div class="l">${esc(l)}</div><div class="b">${esc(strip(bg))}</div>${sm ? `<div class="s">${esc(strip(sm))}</div>` : ''}</div>`).join('')}</div>`;
+    if(R.notes && R.notes.length) o += `<section class="keep"><h2>Notes &amp; checks</h2><ul class="notes">${R.notes.map(n => `<li class="${n[0] === 'info' ? 'info' : 'warn'}">${esc(strip(n[1]))}</li>`).join('')}</ul></section>`;
+    const inHeader = new Set(job.map(x => x[0]).concat(['Customer', 'Site address', 'Phone', 'Email', 'Visit date', 'Prepared by', 'Job / request #']));
+    answers().forEach(g => {
+      const rows = g.title === 'Job' ? g.rows.filter(([k]) => !inHeader.has(k)) : g.rows;
+      if(!rows.length) return;
+      o += `<section class="keep"><h2>${esc(g.title === 'Job' ? 'Property' : g.title)}</h2><table class="kv">${rows.map(([k, x]) => `<tr><th>${esc(k)}</th><td>${esc(x)}</td></tr>`).join('')}</table></section>`;
+    });
+    const mg = groups.map(g => ({cat: g.cat, items: g.items.filter(i => +i.qty > 0)})).filter(g => g.items.length);
+    if(mg.length) o += `<section class="keep"><h2>Materials takeoff</h2><table class="mat"><thead><tr><th class="q">Qty</th><th>Unit</th><th>Item</th><th>Size / spec</th></tr></thead><tbody>` + mg.map(g => `<tr class="cat"><td colspan="4">${esc(g.cat)}</td></tr>` + g.items.map(i => `<tr><td class="q">${fmtQ(+i.qty)}</td><td>${esc(i.unit || 'ea')}</td><td>${esc(i.name)}</td><td class="sp">${esc(i.spec || '')}</td></tr>`).join('')).join('') + `</tbody></table></section>`;
+    const fig = p => `<figure><img src="${p.d}" alt=""><figcaption>${esc(p.c || '')}</figcaption></figure>`;
+    if(all.length) o += `<section class="keep"><h2>Photos (${all.length})</h2><div class="photos">${all.slice(0, 2).map(fig).join('')}</div></section>` + (all.length > 2 ? `<div class="photos">${all.slice(2).map(fig).join('')}</div>` : '');
+    o += `<footer>ElectricAce · 845.299.9635 · electricace.com · ${esc(new Date().toLocaleDateString())} · worksheet ${esc((window.EAVisit && EAVisit.VERSION) || '')}</footer>`;
+    const css = `*{box-sizing:border-box}body{font-family:Helvetica,Arial,sans-serif;color:#1b2430;max-width:860px;margin:0 auto;padding:20px;line-height:1.4;font-size:13px}
+      .top{display:flex;align-items:center;gap:18px;border-bottom:4px solid #eeb500;padding-bottom:12px;margin-bottom:14px}.logo{height:62px}
+      .kind{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#5d6b7c}h1{margin:2px 0 0;font-size:24px;color:#0f1f33}
+      h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#0f1f33;margin:20px 0 6px;padding-bottom:4px;border-bottom:1px solid #dde3ea}
+      table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 6px;vertical-align:top;border-bottom:1px solid #eef2f6}
+      .job th,.kv th{width:36%;color:#5d6b7c;font-weight:600}.job{background:#f6f8fb;border-radius:8px}
+      .hero{display:flex;gap:10px;margin:14px 0 4px;background:#0f1f33;color:#fff;border-radius:10px;padding:14px}.stat{flex:1}
+      .stat .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#a9bbd0}.stat .b{font-size:22px;font-weight:800;color:#eeb500}.stat .s{font-size:11px;color:#c9d5e3}
+      .notes{list-style:none;padding:0;margin:0}.notes li{padding:7px 10px;margin:0 0 5px;border-left:4px solid #eeb500;background:#fff8ea;border-radius:4px}.notes li.info{border-color:#4a7fd1;background:#eef5ff}
+      .mat th{font-size:10.5px;text-transform:uppercase;color:#5d6b7c;border-bottom:2px solid #dde3ea}.mat .q{width:52px;text-align:right}.mat .cat td{font-weight:700;color:#0f1f33;background:#f6f8fb}.mat .sp{color:#5d6b7c}
+      .photos{display:flex;flex-wrap:wrap;gap:10px}.photos figure{margin:0;width:calc(50% - 5px)}.photos img{width:100%;border-radius:6px;border:1px solid #dde3ea}figcaption{font-size:11px;color:#5d6b7c}
+      footer{margin-top:22px;padding-top:8px;border-top:1px solid #dde3ea;color:#5d6b7c;font-size:11px}`;
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title())}</title><style>${css}</style></head><body>${o}</body></html>`;
+  }
+  const reportName = () => (title().replace(/[^\w\- ]+/g, '').trim() || 'site-visit') + '.html';
   async function download(){
-    const page = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title())}</title><style>body{font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#1b2430;max-width:860px;margin:0 auto;padding:20px;line-height:1.45}h2{color:#0f1f33;border-bottom:4px solid #eeb500;padding-bottom:8px}h3{color:#17304f;text-transform:uppercase;font-size:14px;letter-spacing:.5px;margin-top:22px}table{width:100%;font-size:14px}td,th{border-color:#dde3ea;text-align:left}</style></head><body>${reportHtml(true)}</body></html>`;
-    const name = (title().replace(/[^\w\- ]+/g, '').trim() || 'site-visit') + '.html';
-    const blob = new Blob([page], {type: 'text/html'});
+    const name = reportName();
+    const blob = new Blob([reportPage()], {type: 'text/html'});
     try{
       if(dlApi) await dlApi.save({filename: name, data: blob});
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
@@ -275,14 +312,15 @@ window.Wiz = function(P){
       path: P.title, title: title(), text: reportText(), html: reportHtml(false),
       requestTitle: `${P.title} site visit${scope ? ' — ' + scope : ''}${v.date ? ' (' + v.date + (v.prepby ? ', ' + v.prepby : '') + ')' : ''}`,
       photos: Object.entries(photos).flatMap(([id, arr]) => { const f = allFields.find(x => x.id === id) || {}, lab = (f.short || f.label || 'Photo').replace(/<[^>]+>/g, ''); return (arr || []).map((p, i) => ({d: p.d, c: p.c || lab + ' ' + (i + 1)})); }),
+      file: (() => { const n = Object.values(photos).flat().length; return {html: reportPage(), name: reportName(), what: n ? n + ' photo' + (n > 1 ? 's' : '') : ''}; })(),
       materials: groups.flatMap(g => g.items).filter(i => +i.qty > 0).map(i => ({name: i.name, spec: i.spec, qty: +i.qty, unit: i.unit || 'ea'})),
       visit: {customer: v.customer || '', phone: v.phone || '', email: v.email || '', address: v.address || '', date: v.date || '', prepby: v.prepby || ''}
     };
   }
   if(window.EASend) EASend.mount(document.getElementById('finish'), finishData);
+  if(window.EAGps) document.querySelectorAll('input[data-id="address"]').forEach(el => EAGps.attach(el));
   push();
   go(st.cur, false);
-  if(window.EAGps) document.querySelectorAll('input[data-id="address"]').forEach(el => EAGps.attach(el));
   EAVisit.bar(P.id);
 };
 /* Job info fields every new path starts with; tied to the shared visit. */
