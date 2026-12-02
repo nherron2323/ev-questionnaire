@@ -16,7 +16,7 @@
         {
           "sn": "BOA1261010000210",
           "label": "Charger 1",
-          "kw": 11.2
+          "kw": 11.5
         }
       ]
     },
@@ -36,13 +36,13 @@
         {
           "sn": "",
           "label": "Charger 1",
-          "kw": 11.2,
+          "kw": 11.5,
           "code": "RB-1"
         },
         {
           "sn": "",
           "label": "Charger 2",
-          "kw": 11.2,
+          "kw": 11.5,
           "code": "RB-2"
         }
       ]
@@ -64,13 +64,13 @@
           "sn": "",
           "code": "AH-1",
           "label": "Charger 1",
-          "kw": 11.2
+          "kw": 11.5
         },
         {
           "sn": "",
           "code": "AH-2",
           "label": "Charger 2",
-          "kw": 11.2
+          "kw": 11.5
         }
       ]
     }
