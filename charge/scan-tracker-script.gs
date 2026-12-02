@@ -1,4 +1,3 @@
-/** @OnlyCurrentDoc */
 /**
  * evcsPLUS charger QR scan tracker (market study for display chargers)
  *
@@ -23,6 +22,11 @@
  * Nobody can read the sheet through this link; it only adds rows. You can add your own columns to the right.
  */
 
+// Leave empty when this script is attached to the Sheet (Extensions → Apps Script).
+// For a standalone script (script.google.com), put the Sheet's ID here.
+const SHEET_ID = '1etDU_JLWQ4rodEY2RY537bD2gFTN94E-6hGLY388rdY';   // evcsPLUS QR Scans
+const ss_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+
 const TABS = {
   Scans: ['Timestamp', 'Date', 'Time', 'Site ID', 'Site', 'Status', 'Unit', 'QR code', 'Source',
     'Visitor ID', 'First visit', 'Device', 'Language', 'Referrer'],
@@ -38,7 +42,7 @@ function setup() {
 }
 
 function tab_(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   let sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
   if (sh.getLastRow() === 0) {
@@ -51,7 +55,7 @@ function tab_(name) {
 
 // Summary tab: one row per site, live formulas over the Scans and Interest tabs.
 function summary_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   let sh = ss.getSheetByName('Summary');
   if (!sh) sh = ss.insertSheet('Summary', 0);
   sh.clear();
