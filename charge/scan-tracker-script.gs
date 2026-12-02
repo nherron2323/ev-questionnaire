@@ -37,8 +37,20 @@ const TABS = {
 };
 
 function setup() {
+  const ss = ss_();
+  ss.setSpreadsheetTimeZone('America/New_York');
+  ss.setSpreadsheetLocale('en_US');
   Object.keys(TABS).forEach(tab_);
+  removeTestRows_();
   summary_();
+}
+
+// Rows sent as a connection test (Source = "test") are cleared each time setup runs.
+function removeTestRows_() {
+  const sh = tab_('Scans');
+  const vals = sh.getDataRange().getValues();
+  const col = TABS.Scans.indexOf('Source');
+  for (let r = vals.length - 1; r >= 1; r--) if (vals[r][col] === 'test') sh.deleteRow(r + 1);
 }
 
 function tab_(name) {
