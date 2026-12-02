@@ -75,6 +75,14 @@
   .use span{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;background:#fff}
   .use input:checked+span{border-color:var(--green);background:var(--tint)}
   .use input:focus-visible+span{box-shadow:0 0 0 3px rgba(84,195,18,.35)}
+  .suggest{margin-top:30px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+  .sg-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .sg-head h2{font-size:18px}
+  .sg-head .btn{flex:none}
+  .fl textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-weight:400;color:var(--ink);resize:vertical}
+  .fl textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(84,195,18,.2)}
+  [hidden]{display:none!important}
+  #sgloc:empty{display:none}
   .thanks{margin-top:14px;background:var(--tint);border:1px solid var(--tint-line);border-radius:12px;padding:16px;font-size:15px}
   .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
 
@@ -119,7 +127,9 @@ const CONFIG = {
   locationsFile: 'locations.json',
   // Google Sheet web app (/exec link) that logs QR scans and Coming soon sign-ups. See scan-tracker-script.gs.
   // Leave empty to turn tracking off.
-  trackUrl: ''
+  trackUrl: '',
+  // Used only while trackUrl is empty: form entries open the visitor's email app addressed here.
+  formEmail: 'nick@evcsplus.com'
 };
 
 /* ---------- Helpers ---------- */
@@ -158,7 +168,14 @@ const VISITOR = (() => {
   } catch (e) { return {id: '', first: true}; }
 })();
 function track(payload){
-  if (!CONFIG.trackUrl) return Promise.resolve();
+  if (!CONFIG.trackUrl) {
+    // Sheet not connected yet: hand form entries to the driver's email app so nothing is lost. Scans are skipped.
+    if (payload.kind !== 'scan') {
+      const lines = Object.entries(payload).filter(([k, v]) => v !== '' && v != null && k !== 'kind').map(([k, v]) => k + ': ' + v);
+      window.top.location.href = 'mailto:' + CONFIG.formEmail + '?subject=' + encodeURIComponent('evcsPLUS ' + payload.kind) + '&body=' + encodeURIComponent(lines.join('\n'));
+    }
+    return Promise.resolve();
+  }
   const body = JSON.stringify(Object.assign({visitor: VISITOR.id}, payload));
   try {
     if (payload.kind === 'scan' && navigator.sendBeacon && navigator.sendBeacon(CONFIG.trackUrl, new Blob([body], {type: 'text/plain'}))) return Promise.resolve();
@@ -237,10 +254,13 @@ function viewList(){
     </div>
     <div class="status" id="status"></div>
     <ul class="list" id="list"></ul>
-    <div id="soonwrap" hidden><h2 class="soon-h">Coming soon</h2><ul class="list" id="soon"></ul></div>`;
+    <div id="soonwrap" hidden><h2 class="soon-h">Coming soon</h2><ul class="list" id="soon"></ul></div>
+    ${suggestHtml()}`;
   document.getElementById('locate').onclick = locate;
   document.getElementById('q').oninput = e => { QUERY = e.target.value; renderList(); };
   renderList();
+  wireSuggest();
+  if (params().get('suggest')) openSuggest(true);
   if (!HERE) autoLocate();
 }
 
@@ -303,6 +323,92 @@ function renderList(){
     </li>`;
   }).join('');
   ul.querySelectorAll('[data-site]').forEach(b => b.onclick = () => go('site=' + encodeURIComponent(b.dataset.site) + '&pick=1'));
+}
+
+/* ---------- Suggest a new charger location ---------- */
+function suggestHtml(){
+  return `<section class="suggest" id="suggest">
+    <div class="sg-head">
+      <div>
+        <h2>Suggest a charger location</h2>
+        <p class="addr">Know a spot that needs charging? Business owners: we can install and run chargers at no cost to you.</p>
+      </div>
+      <button class="btn btn-s" id="sgopen" aria-expanded="false" aria-controls="sgform">Suggest a spot</button>
+    </div>
+    <form id="sgform" class="notify" novalidate hidden>
+      <fieldset class="use">
+        <legend>I’m a…</legend>
+        <label><input type="radio" name="who" value="Driver" checked><span>Driver</span></label>
+        <label><input type="radio" name="who" value="Business owner / manager"><span>Business owner or manager</span></label>
+      </fieldset>
+      <label class="fl">Place or business name<input name="place" type="text" required placeholder="e.g. a hotel, restaurant, shop or lot"></label>
+      <label class="fl">Address or town<input name="where" type="text" required autocomplete="street-address"></label>
+      <button class="btn btn-s" type="button" id="sghere" style="justify-self:start">${ICON.gps}<span>I’m there now</span></button>
+      <div class="status" id="sgloc"></div>
+      <fieldset class="use" id="sgoften">
+        <legend>How often would you charge there?</legend>
+        <label><input type="radio" name="often" value="Weekly or more"><span>Weekly or more</span></label>
+        <label><input type="radio" name="often" value="A few times a month"><span>A few times a month</span></label>
+        <label><input type="radio" name="often" value="Now and then"><span>Now and then</span></label>
+      </fieldset>
+      <div class="two">
+        <label class="fl">Name <span class="opt" data-req>optional</span><input name="name" type="text" autocomplete="name"></label>
+        <label class="fl">Your EV <span class="opt">optional</span><input name="vehicle" type="text" placeholder="e.g. Tesla Model Y"></label>
+      </div>
+      <div class="two">
+        <label class="fl">Email <span class="opt" data-req>optional</span><input name="email" type="email" autocomplete="email" inputmode="email"></label>
+        <label class="fl">Phone <span class="opt" data-req>optional</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+      </div>
+      <label class="fl">Anything else? <span class="opt">optional</span><textarea name="notes" rows="3"></textarea></label>
+      <div class="status" id="sgmsg"></div>
+      <button class="btn btn-p" type="submit" style="width:100%">Send suggestion</button>
+    </form>
+  </section>`;
+}
+let SG_COORDS = null;
+function openSuggest(scroll){
+  const form = document.getElementById('sgform'), btn = document.getElementById('sgopen');
+  if (!form) return;
+  form.hidden = false; btn.hidden = true; btn.setAttribute('aria-expanded', 'true');
+  if (scroll) setTimeout(() => {
+    if (EMBEDDED) parent.postMessage({type: 'evcs-scroll', offset: document.getElementById('suggest').offsetTop}, '*');
+    else document.getElementById('suggest').scrollIntoView({behavior: 'smooth'});
+  }, 50);
+}
+function wireSuggest(){
+  const form = document.getElementById('sgform'); if (!form) return;
+  document.getElementById('sgopen').onclick = () => openSuggest(false);
+  const owner = () => form.who.value !== 'Driver';
+  const sync = () => {
+    document.getElementById('sgoften').hidden = owner();
+    form.querySelectorAll('[data-req]').forEach(el => el.textContent = owner() ? (el.parentNode.textContent.startsWith('Name') ? 'required' : 'email or phone') : 'optional');
+  };
+  form.querySelectorAll('input[name=who]').forEach(r => r.onchange = sync); sync();
+  document.getElementById('sghere').onclick = async () => {
+    const m = document.getElementById('sgloc'); m.classList.remove('err'); m.textContent = 'Getting your location…';
+    try {
+      const pos = await getPosition();
+      SG_COORDS = {lat: +pos.coords.latitude.toFixed(5), lon: +pos.coords.longitude.toFixed(5)};
+      m.textContent = 'Location added (' + SG_COORDS.lat + ', ' + SG_COORDS.lon + ').';
+    } catch (e) { m.textContent = 'Couldn’t get your location. The address is enough.'; m.classList.add('err'); }
+  };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(form), v = k => String(f.get(k) || '').trim(), msg = document.getElementById('sgmsg');
+    const fail = t => { msg.textContent = t; msg.classList.add('err'); };
+    if (!v('place') || (!v('where') && !SG_COORDS)) return fail('Add the place name and its address or town.');
+    const okEmail = /^\S+@\S+\.\S+$/.test(v('email')), okPhone = v('phone').replace(/\D/g, '').length >= 10;
+    if (owner() && (!v('name') || (!okEmail && !okPhone))) return fail('Add your name and an email or phone so we can follow up.');
+    if (v('email') && !okEmail) return fail('Check the email address.');
+    form.querySelector('button[type=submit]').disabled = true;
+    await track({kind: 'suggestion', who: v('who'), place: v('place'), where: v('where'),
+      lat: SG_COORDS ? SG_COORDS.lat : '', lon: SG_COORDS ? SG_COORDS.lon : '',
+      often: owner() ? '' : v('often'), name: v('name'), email: v('email'), phone: v('phone'),
+      vehicle: v('vehicle'), notes: v('notes').slice(0, 1000)});
+    form.outerHTML = `<div class="thanks"><strong>Thanks for the suggestion.</strong> ${owner()
+      ? 'We’ll be in touch about hosting chargers at ' + esc(v('place')) + '.'
+      : 'Every suggestion helps us decide where to install next.'}</div>`;
+  };
 }
 
 function setStatus(msg, err){

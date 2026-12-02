@@ -3,13 +3,15 @@
  * evcsPLUS charger QR scan tracker (market study for display chargers)
  *
  * The charger locator (charge/index.html) sends a row here every time someone opens it from a charger QR code,
- * and another row when someone at a Coming soon site asks to be told when it opens.
+ * another row when someone at a Coming soon site asks to be told when it opens, and a row on the Suggestions
+ * tab when someone suggests a new charger location (business owners there are hosting leads).
  *
  * Setup (once):
  *  1. Make a new Google Sheet (e.g. "evcsPLUS QR Scans").
  *  2. Extensions → Apps Script. Delete what's there and paste this whole file.
  *  3. Pick the "setup" function in the toolbar and click Run (approve the permission screens).
- *     This makes the Scans, Interest and Summary tabs.
+ *     This makes the Scans, Interest, Suggestions and Summary tabs. (Already set up? Run setup again to add
+     any new tab; it leaves your rows alone.)
  *  4. Deploy → New deployment → type "Web app".
  *       Execute as: Me      Who has access: Anyone
  *     Click Deploy and copy the Web app URL (ends in /exec).
@@ -25,7 +27,9 @@ const TABS = {
   Scans: ['Timestamp', 'Date', 'Time', 'Site ID', 'Site', 'Status', 'Unit', 'QR code', 'Source',
     'Visitor ID', 'First visit', 'Device', 'Language', 'Referrer'],
   Interest: ['Timestamp', 'Date', 'Site ID', 'Site', 'Unit', 'Name', 'Email', 'Phone', 'Vehicle',
-    'Would use it', 'Visitor ID']
+    'Would use it', 'Visitor ID'],
+  Suggestions: ['Timestamp', 'Date', 'From', 'Place', 'Address or town', 'Latitude', 'Longitude',
+    'How often', 'Name', 'Email', 'Phone', 'Vehicle', 'Notes', 'Visitor ID', 'Follow-up']
 };
 
 function setup() {
@@ -91,6 +95,10 @@ function doPost(e) {
       tab_('Interest').appendRow([now, date, clip_(d.siteId, 80), clip_(d.site, 120), clip_(d.unit, 60),
         clip_(d.name, 80), clip_(d.email, 120), clip_(d.phone, 40), clip_(d.vehicle, 80), clip_(d.useIt, 40),
         clip_(d.visitor, 40)]);
+    } else if (d.kind === 'suggestion') {
+      tab_('Suggestions').appendRow([now, date, clip_(d.who, 40), clip_(d.place, 120), clip_(d.where, 200),
+        clip_(d.lat, 20), clip_(d.lon, 20), clip_(d.often, 40), clip_(d.name, 80), clip_(d.email, 120),
+        clip_(d.phone, 40), clip_(d.vehicle, 80), clip_(d.notes, 1000), clip_(d.visitor, 40), '']);
     } else {
       return out_({ ok: false });
     }
