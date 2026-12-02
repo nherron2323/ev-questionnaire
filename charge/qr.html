@@ -27,6 +27,7 @@
   .label .num{font-family:Montserrat,Inter,sans-serif;font-weight:700;font-size:30px;line-height:1.1;margin:2px 0 .1in}
   .label .qr svg{width:2.5in;height:2.5in;display:block}
   .label .scan{font-family:Montserrat,Inter,sans-serif;font-weight:700;font-size:19px;margin-top:.1in}
+  .label .specs{font-size:12.5px;font-weight:600;color:var(--green-t);margin:-.04in 0 .1in}
   .label .typed{font-size:12.5px;color:var(--gray);margin-top:4px;word-break:break-all}
   .label .typed strong{font-family:Montserrat,Inter,sans-serif;color:var(--ink);font-size:14px}
   .label .small{font-size:10.5px;color:var(--muted);margin-top:auto;line-height:1.4;word-break:break-all}
@@ -46,8 +47,8 @@
   <p>One label per charger from locations.json. Each code opens that exact charger on the evcsPLUS page, so drivers skip the location steps. Print on letter paper (two labels per row) or download a single code as SVG for a sign shop.</p>
   <div class="row">
     <div><label for="mode">QR link</label><select id="mode">
-      <option value="short">Short: evcsplus.com/evc001 (needs that page on the website)</option>
-      <option value="long">Long: evcsplus.com/ev-charging-locations?c=EVC001 (works now)</option>
+      <option value="short">Short: go.evcsplus.com/evc001</option>
+      <option value="long">Long: evcsplus.com/ev-charging-locations?c=EVC001</option>
     </select></div>
     <div><label for="site">Location</label><select id="site"></select></div>
   </div>
@@ -67,7 +68,7 @@ function render(){
   const out = [];
   DATA.sites.filter(s => !pick || s.id === pick).forEach(s => (s.chargers || []).filter(c => c.sn || c.code).forEach(c => {
     const soon = s.status === 'coming-soon', id = c.code || c.sn;
-    const url = mode === 'short' && c.code ? 'https://evcsplus.com/' + c.code.toLowerCase()
+    const url = mode === 'short' && c.code ? 'https://go.evcsplus.com/' + c.code.toLowerCase()
       : 'https://evcsplus.com/ev-charging-locations?c=' + encodeURIComponent(id);
     const typed = url.replace(/^https:\/\//, '');
     const svg = qrSvg(url);
@@ -75,12 +76,13 @@ function render(){
     out.push(`<div class="label">
       <img class="logo" src="evcsplus-logo.png" alt="evcsPLUS">
       <div class="bar"></div>
-      <div class="site">${esc(s.name)}</div>
-      <div class="num">${esc(c.label || c.sn)}</div>
+      <div class="site">${esc(s.name)}${(s.chargers || []).length > 1 ? ' · ' + esc(c.label || '') : ''}</div>
+      <div class="num">${esc(id)}</div>
+      <div class="specs">Level 2 · ${esc(c.kw || 11.5)} kW · ${esc(c.connector || 'J1772')}${!soon && s.price ? ' · ' + esc(s.price) : ''}</div>
       <div class="qr">${svg}</div>
       <div class="scan">${soon ? 'Coming soon · scan for updates' : 'Scan to charge'}</div>
       <div class="typed">Can’t scan? Go to <strong>${esc(typed)}</strong></div>
-      <div class="small">${soon ? 'Display unit. Scan to tell us you would charge here.' : 'Plug in, scan, and follow the prompts to pay.'}<br>Help: (917) 722-6277 · Charger ${esc(id)}</div>
+      <div class="small">${soon ? 'Display unit. Scan to tell us you would charge here.' : 'Plug in, scan, and follow the prompts to pay.'}<br>Help: (917) 722-6277 · nick@evcsplus.com</div>
       <a class="dl" href="${file}" download="${esc((s.id + '-' + (c.label || c.sn)).replace(/\s+/g, '-').toLowerCase())}-qr.svg">Download QR (SVG)</a>
     </div>`);
   }));
