@@ -60,8 +60,9 @@ function render(){
   const base = document.getElementById('base').value.trim();
   const pick = document.getElementById('site').value;
   const out = [];
-  DATA.sites.filter(s => !pick || s.id === pick).forEach(s => (s.chargers || []).filter(c => c.sn).forEach(c => {
-    const url = base + (base.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(c.sn);
+  DATA.sites.filter(s => !pick || s.id === pick).forEach(s => (s.chargers || []).filter(c => c.sn || c.code).forEach(c => {
+    const soon = s.status === 'coming-soon', id = c.sn || c.code;
+    const url = base + (base.includes('?') ? '&' : '?') + 'c=' + encodeURIComponent(id);
     const svg = qrSvg(url);
     const file = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
     out.push(`<div class="label">
@@ -70,8 +71,8 @@ function render(){
       <div class="site">${esc(s.name)}</div>
       <div class="num">${esc(c.label || c.sn)}</div>
       <div class="qr">${svg}</div>
-      <div class="scan">Scan to charge</div>
-      <div class="small">Plug in, scan, and follow the prompts to pay.<br>Help: (917) 722-6277 · Charger #${esc(c.sn)}</div>
+      <div class="scan">${soon ? 'Coming soon · scan for updates' : 'Scan to charge'}</div>
+      <div class="small">${soon ? 'Display unit. Scan to tell us you would charge here.' : 'Plug in, scan, and follow the prompts to pay.'}<br>Help: (917) 722-6277 · ${soon ? 'Code ' : 'Charger #'}${esc(id)}</div>
       <a class="dl" href="${file}" download="${esc((s.id + '-' + (c.label || c.sn)).replace(/\s+/g, '-').toLowerCase())}-qr.svg">Download QR (SVG)</a>
     </div>`);
   }));

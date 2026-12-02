@@ -1,5 +1,5 @@
 {
-  "_help": "One entry per host site. lat/lon: right-click the spot in Google Maps and copy the numbers. Each charger needs its Bobacharge serial number (sn), printed on the unit and shown in the Bobacharge app. Set hidden:true to keep a site off the public list (its QR codes still work). Set status:\"coming-soon\" for a site that is not open yet; it shows in a Coming soon list with no start button (serials can be added later).",
+  "_help": "One entry per host site. lat/lon: right-click the spot in Google Maps and copy the numbers. Each charger needs its Bobacharge serial number (sn), printed on the unit and shown in the Bobacharge app. Set hidden:true to keep a site off the public list (its QR codes still work). Set status:\"coming-soon\" for a site that is not open yet; it shows in a Coming soon list with no start button (serials can be added later). Display chargers at Coming soon sites use a short code (e.g. RB-1) in place of a serial so their QR scans can be counted.",
   "sites": [
     {
       "id": "location-1",
@@ -36,12 +36,14 @@
         {
           "sn": "",
           "label": "Charger 1",
-          "kw": 11.2
+          "kw": 11.2,
+          "code": "RB-1"
         },
         {
           "sn": "",
           "label": "Charger 2",
-          "kw": 11.2
+          "kw": 11.2,
+          "code": "RB-2"
         }
       ]
     }

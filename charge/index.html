@@ -61,6 +61,21 @@
   .soon-h{font-size:17px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
   .site.soon{background:#fbfcfb;border-style:dashed}
   .tag.soon{background:var(--gray);color:#fff}
+  .notify{display:grid;gap:12px;margin-top:14px}
+  .fl{display:grid;gap:5px;font-weight:600;font-size:14px}
+  .fl .opt{font-weight:400;color:var(--muted);font-size:12.5px}
+  .fl input{height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-weight:400;color:var(--ink);background:#fff}
+  .fl input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(84,195,18,.2)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.two{grid-template-columns:1fr}}
+  .use{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+  .use legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+  .use label{position:relative}
+  .use input{position:absolute;opacity:0}
+  .use span{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;background:#fff}
+  .use input:checked+span{border-color:var(--green);background:var(--tint)}
+  .use input:focus-visible+span{box-shadow:0 0 0 3px rgba(84,195,18,.35)}
+  .thanks{margin-top:14px;background:var(--tint);border:1px solid var(--tint-line);border-radius:12px;padding:16px;font-size:15px}
   .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
 
   .back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--green-t);font-weight:700;padding:6px 0;margin-bottom:10px;font-size:14.5px}
@@ -101,7 +116,10 @@ const CONFIG = {
   // 'embed' keeps drivers on the evcsPLUS page with Bobacharge shown inside it.
   // 'redirect' sends them straight to Bobacharge after they pick a charger.
   startMode: 'embed',
-  locationsFile: 'locations.json'
+  locationsFile: 'locations.json',
+  // Google Sheet web app (/exec link) that logs QR scans and Coming soon sign-ups. See scan-tracker-script.gs.
+  // Leave empty to turn tracking off.
+  trackUrl: ''
 };
 
 /* ---------- Helpers ---------- */
@@ -131,6 +149,31 @@ function directions(s){
   return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest);
 }
 
+/* ---------- Scan tracking (market study) ---------- */
+const VISITOR = (() => {
+  try {
+    let id = localStorage.getItem('evcs.visitor'), first = false;
+    if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('evcs.visitor', id); first = true; }
+    return {id, first};
+  } catch (e) { return {id: '', first: true}; }
+})();
+function track(payload){
+  if (!CONFIG.trackUrl) return Promise.resolve();
+  const body = JSON.stringify(Object.assign({visitor: VISITOR.id}, payload));
+  try {
+    if (payload.kind === 'scan' && navigator.sendBeacon && navigator.sendBeacon(CONFIG.trackUrl, new Blob([body], {type: 'text/plain'}))) return Promise.resolve();
+  } catch (e) {}
+  return fetch(CONFIG.trackUrl, {method: 'POST', mode: 'no-cors', headers: {'Content-Type': 'text/plain'}, body}).catch(() => {});
+}
+function logScan(site, charger, source){
+  let ref = '';
+  try { ref = document.referrer || ''; } catch (e) {}
+  track({kind: 'scan', siteId: site.id, site: site.name, status: site.status || 'open',
+    unit: charger ? (charger.label || '') : '', code: charger ? (charger.code || charger.sn || '') : '',
+    source, firstVisit: VISITOR.first, lang: navigator.language || '', referrer: ref,
+    device: /iphone|ipad|ipod/i.test(navigator.userAgent) ? 'iPhone/iPad' : /android/i.test(navigator.userAgent) ? 'Android' : 'Computer/other'});
+}
+
 /* ---------- Sizing and URL sync with the host page (evcsplus.com) ---------- */
 function postHeight(){
   if (!EMBEDDED) return;
@@ -143,6 +186,7 @@ function toTop(){ if (EMBEDDED) parent.postMessage({type: 'evcs-top'}, '*'); els
 let DATA = {sites: []};
 let HERE = null;          // {lat, lon} once the driver shares location
 let QUERY = '';
+let FIRST_ROUTE = true;   // only the page load that came from a QR code or shared link counts as a scan
 const params = () => new URLSearchParams(location.search);
 
 function go(query){
@@ -156,21 +200,24 @@ window.addEventListener('popstate', route);
 function findCharger(sn){
   const want = String(sn).trim().toUpperCase();
   for (const site of DATA.sites) for (const c of site.chargers || [])
-    if (c.sn && String(c.sn).toUpperCase() === want) return {site, charger: c};
+    if ((c.sn && String(c.sn).toUpperCase() === want) || (c.code && String(c.code).toUpperCase() === want)) return {site, charger: c};
   return null;
 }
 
 function route(){
   const p = params();
+  const first = FIRST_ROUTE; FIRST_ROUTE = false;
   if (p.get('c')) {
     const hit = findCharger(p.get('c'));
-    if (hit && isSoon(hit.site)) return viewSoon(hit.site);
+    if (hit && first) logScan(hit.site, hit.charger, 'qr');
+    if (hit && isSoon(hit.site)) return viewSoon(hit.site, hit.charger);
     return hit ? viewCharger(hit.site, hit.charger) : viewNotFound('charger', p.get('c'));
   }
   if (p.get('site')) {
     const site = DATA.sites.find(s => s.id === p.get('site'));
     if (!site) return viewNotFound('location', p.get('site'));
-    if (isSoon(site)) return viewSoon(site);
+    if (first) logScan(site, null, 'link');
+    if (isSoon(site)) return viewSoon(site, null);
     if ((site.chargers || []).length === 1 && p.get('pick') !== '1') return viewCharger(site, site.chargers[0]);
     return viewSite(site);
   }
@@ -344,11 +391,53 @@ function viewCharger(site, c){
   document.getElementById('back').onclick = () => go(multi ? 'site=' + encodeURIComponent(site.id) + '&pick=1' : '');
 }
 
-function viewSoon(site){
+function viewSoon(site, charger){
+  document.title = site.name + ' — coming soon — evcsPLUS';
+  const n = (site.chargers || []).length;
   $app.innerHTML = `
     <button class="back" id="back">${ICON.back}All locations</button>
-    <div class="empty"><strong style="color:var(--ink2)">${esc(site.name)} is coming soon.</strong><br>These chargers aren’t open yet. Check the list for chargers you can use today.</div>`;
+    <div class="panel">
+      <span class="tag soon">Coming soon</span>
+      <h1>EV charging is coming to ${esc(site.name)}</h1>
+      ${fullAddr(site) ? `<div class="addr">${esc(fullAddr(site))}</div>` : ''}
+      <div class="facts" style="margin-top:10px">
+        ${n ? `<span class="fact">${n} charger${n === 1 ? '' : 's'}</span>` : ''}
+        ${(site.chargers || [])[0] && site.chargers[0].kw ? `<span class="fact">Level 2 · ${esc(site.chargers[0].kw)} kW</span>` : ''}
+      </div>
+      <p class="lead" style="margin:14px 0 4px">${charger ? 'This is a display unit. ' : ''}These chargers aren’t open yet. Leave your email or phone and we’ll tell you when you can charge here.</p>
+      <form id="notify" class="notify" novalidate>
+        <fieldset class="use">
+          <legend>Would you charge here?</legend>
+          <label><input type="radio" name="use" value="Regularly"><span>Regularly</span></label>
+          <label><input type="radio" name="use" value="Sometimes"><span>Sometimes</span></label>
+          <label><input type="radio" name="use" value="Just curious"><span>Just curious</span></label>
+        </fieldset>
+        <label class="fl">Email<input name="email" type="email" autocomplete="email" inputmode="email"></label>
+        <label class="fl">Phone (for a text)<input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+        <div class="two">
+          <label class="fl">Name <span class="opt">optional</span><input name="name" type="text" autocomplete="name"></label>
+          <label class="fl">Your EV <span class="opt">optional</span><input name="vehicle" type="text" placeholder="e.g. Tesla Model Y"></label>
+        </div>
+        <div class="status" id="nmsg"></div>
+        <button class="btn btn-p" type="submit" style="width:100%">Notify me when it opens</button>
+      </form>
+    </div>
+    <p class="direct">Need a charge today? <a href="#" id="open">See chargers that are open now</a></p>`;
   document.getElementById('back').onclick = () => go('');
+  document.getElementById('open').onclick = e => { e.preventDefault(); go(''); };
+  const form = document.getElementById('notify'), msg = document.getElementById('nmsg');
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const email = String(f.get('email') || '').trim(), phone = String(f.get('phone') || '').trim();
+    if (!/^\S+@\S+\.\S+$/.test(email) && phone.replace(/\D/g, '').length < 10) {
+      msg.textContent = 'Add an email or a phone number so we can reach you.'; msg.classList.add('err'); return;
+    }
+    form.querySelector('button').disabled = true;
+    await track({kind: 'interest', siteId: site.id, site: site.name, unit: charger ? charger.label || '' : '',
+      name: f.get('name') || '', email, phone, vehicle: f.get('vehicle') || '', useIt: f.get('use') || ''});
+    form.outerHTML = `<div class="thanks"><strong>Thanks, you’re on the list.</strong> We’ll let you know as soon as ${esc(site.name)} is open for charging.</div>`;
+  };
 }
 
 function viewNotFound(kind, id){
