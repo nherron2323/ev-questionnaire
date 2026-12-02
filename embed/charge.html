@@ -1,0 +1,28 @@
+<!-- evcsPLUS charger locator: paste into a custom code / HTML embed block on https://evcsplus.com/ev-charging-locations
+     The locator is hosted on GitHub Pages (charge/ folder); edit charge/locations.json on GitHub to add sites and chargers.
+     Charger QR codes point at this page with ?c=<serial>, e.g. https://evcsplus.com/ev-charging-locations?c=BOA1261010000210
+     and this code passes that on to the locator so the driver lands on the exact charger. -->
+<div style="max-width:800px;margin:0 auto;">
+  <iframe id="evcs-charge-frame" title="evcsPLUS EV charging locations"
+    allow="geolocation; payment" style="width:100%;height:900px;border:0;display:block;"></iframe>
+</div>
+<script>
+(function () {
+  var BASE = 'https://nherron2323.github.io/ev-questionnaire/charge/';
+  var f = document.getElementById('evcs-charge-frame');
+  var p = new URLSearchParams(location.search), q = new URLSearchParams();
+  ['c', 'site', 'pick'].forEach(function (k) { if (p.get(k)) q.set(k, p.get(k)); });
+  f.src = BASE + (q.toString() ? '?' + q.toString() : '');
+  window.addEventListener('message', function (e) {
+    if (e.source !== f.contentWindow || !e.data || typeof e.data.type !== 'string') return;
+    var top = f.getBoundingClientRect().top + window.pageYOffset;
+    if (e.data.type === 'evcs-height') f.style.height = Math.max(e.data.height + 10, 500) + 'px';
+    else if (e.data.type === 'evcs-top') window.scrollTo({ top: top - 90, behavior: 'smooth' });
+    else if (e.data.type === 'evcs-nav') {
+      var u = new URL(location.href); ['c', 'site', 'pick'].forEach(function (k) { u.searchParams.delete(k); });
+      new URLSearchParams(e.data.query || '').forEach(function (v, k) { u.searchParams.set(k, v); });
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+    }
+  });
+})();
+</script>

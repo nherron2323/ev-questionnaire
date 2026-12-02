@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#54C312">
+<title>EV Charging Locations — evcsPLUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#54C312; --green-d:#47a70f; --green-t:#337A0C; --gray:#414A49;
+    --ink:#14211B; --ink2:#2B3231; --muted:#5b6865; --line:#dfe6e2;
+    --tint:#F2FBEA; --tint-line:#D6EFC4; --bg:#f6f8f7; --card:#fff; --warn:#b4410c;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  body.embedded{background:transparent}
+  h1,h2,h3{font-family:Montserrat,Inter,sans-serif;color:var(--ink2);letter-spacing:-.01em;margin:0}
+  a{color:var(--green-t)}
+  button{font:inherit;cursor:pointer}
+  .top{background:#fff;border-bottom:5px solid var(--green);padding:14px 18px}
+  .top img{height:30px;display:block}
+  body.embedded .top,body.embedded .foot{display:none}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}
+  .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green-t);margin-bottom:4px}
+  h1{font-size:28px;line-height:1.15}
+  .lead{color:var(--muted);margin:6px 0 18px}
+
+  .finder{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:12px 18px;font-weight:700;font-size:15px;text-decoration:none;min-height:48px}
+  .btn svg{width:19px;height:19px;flex:none}
+  .btn-p{background:var(--green);color:var(--ink)}
+  .btn-p:hover{background:var(--green-d)}
+  .btn-s{background:#fff;color:var(--ink2);border:1.5px solid var(--line)}
+  .btn-s:hover{border-color:#b9c6c0}
+  .btn[disabled]{opacity:.6;cursor:progress}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:11px;padding:0 14px 0 40px;font:inherit;background:#fff;color:var(--ink)}
+  .search input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(84,195,18,.2)}
+  .search svg{position:absolute;left:13px;top:15px;width:18px;height:18px;color:var(--muted)}
+  .status{font-size:13.5px;color:var(--muted);min-height:20px;margin:4px 0 14px}
+  .status.err{color:var(--warn)}
+
+  .list{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+  .site{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+  .site.nearest{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+  .site-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .site h2{font-size:18px;line-height:1.25}
+  .addr{font-size:14px;color:var(--muted);margin-top:2px}
+  .dist{flex:none;text-align:right;font-family:Montserrat,Inter,sans-serif;font-weight:700;font-size:18px;color:var(--ink2);line-height:1.1}
+  .dist small{display:block;font-family:Inter,sans-serif;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;background:var(--green);color:var(--ink);border-radius:99px;padding:2px 9px;margin-bottom:6px}
+  .facts{display:flex;flex-wrap:wrap;gap:6px}
+  .fact{font-size:12.5px;font-weight:600;background:var(--tint);border:1px solid var(--tint-line);color:var(--ink2);border-radius:99px;padding:3px 10px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .actions .btn{flex:1;min-width:140px}
+  .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
+
+  .back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--green-t);font-weight:700;padding:6px 0;margin-bottom:10px;font-size:14.5px}
+  .back svg{width:17px;height:17px}
+  .panel{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+  .pick-title{font-size:16px;margin:18px 0 10px}
+  .chargers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .chg{background:#fff;border:2px solid var(--line);border-radius:13px;padding:16px 12px;text-align:center;display:grid;gap:4px;color:var(--ink)}
+  .chg:hover,.chg:focus-visible{border-color:var(--green);outline:none;background:var(--tint)}
+  .chg .n{font-family:Montserrat,Inter,sans-serif;font-weight:700;font-size:22px;color:var(--ink2)}
+  .chg .s{font-size:12px;color:var(--muted)}
+  .hint{font-size:13px;color:var(--muted);margin-top:12px}
+
+  .charger-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--tint);border:1px solid var(--tint-line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .charger-bar .big{font-family:Montserrat,Inter,sans-serif;font-weight:700;font-size:20px;color:var(--ink2);line-height:1.2}
+  .charger-bar .sm{font-size:13px;color:var(--muted)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px;padding:0;list-style:none}
+  .steps li{display:flex;gap:8px;line-height:1.25;align-items:center;font-size:13.5px;font-weight:600;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .steps b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gray);color:#fff;display:grid;place-items:center;font-size:12.5px}
+  .frame{border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff}
+  .frame iframe{display:block;width:100%;height:760px;border:0}
+  .direct{margin-top:10px;font-size:13.5px;color:var(--muted);text-align:center}
+  .foot{text-align:center;font-size:12.5px;color:var(--muted);padding:0 16px 30px}
+  .foot a{color:var(--muted)}
+  @media (max-width:520px){h1{font-size:24px}.steps li{font-size:12.5px;padding:8px}.frame iframe{height:700px}}
+</style>
+</head>
+<body>
+<div class="top"><a href="https://evcsplus.com" target="_top"><img src="evcsplus-logo.png" alt="evcsPLUS"></a></div>
+<main class="wrap" id="app" aria-live="polite"></main>
+<div class="foot">evcsPLUS · An ElectricAce.com company · <a href="tel:+19177226277">(917) 722-6277</a></div>
+
+<script>
+/* ---------- Settings ---------- */
+const CONFIG = {
+  // Bobacharge's driver page for one charger. {sn} is replaced with the charger's serial number.
+  chargerUrl: 'https://web.bobacharge.com/?sn={sn}',
+  // 'embed' keeps drivers on the evcsPLUS page with Bobacharge shown inside it.
+  // 'redirect' sends them straight to Bobacharge after they pick a charger.
+  startMode: 'embed',
+  locationsFile: 'locations.json'
+};
+
+/* ---------- Helpers ---------- */
+const $app = document.getElementById('app');
+const EMBEDDED = window.self !== window.top;
+if (EMBEDDED) document.body.classList.add('embedded');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON = {
+  gps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  nav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8z"/></svg>'
+};
+const chargerUrl = sn => CONFIG.chargerUrl.replace('{sn}', encodeURIComponent(sn));
+const hasCoords = s => typeof s.lat === 'number' && typeof s.lon === 'number';
+const fullAddr = s => [s.address, s.town].filter(Boolean).join(', ');
+function miles(a, b){
+  const R = 3958.8, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function directions(s){
+  const dest = hasCoords(s) ? s.lat + ',' + s.lon : fullAddr(s) || s.name;
+  return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest);
+}
+
+/* ---------- Sizing and URL sync with the host page (evcsplus.com) ---------- */
+function postHeight(){
+  if (!EMBEDDED) return;
+  parent.postMessage({type: 'evcs-height', height: document.documentElement.scrollHeight}, '*');
+}
+new ResizeObserver(postHeight).observe(document.body);
+function toTop(){ if (EMBEDDED) parent.postMessage({type: 'evcs-top'}, '*'); else window.scrollTo(0, 0); }
+
+/* ---------- State and routing ---------- */
+let DATA = {sites: []};
+let HERE = null;          // {lat, lon} once the driver shares location
+let QUERY = '';
+const params = () => new URLSearchParams(location.search);
+
+function go(query){
+  const url = location.pathname + (query ? '?' + query : '');
+  history.pushState(null, '', url);
+  if (EMBEDDED) parent.postMessage({type: 'evcs-nav', query: query || ''}, '*');
+  route(); toTop();
+}
+window.addEventListener('popstate', route);
+
+function findCharger(sn){
+  const want = String(sn).trim().toUpperCase();
+  for (const site of DATA.sites) for (const c of site.chargers || [])
+    if (String(c.sn).toUpperCase() === want) return {site, charger: c};
+  return null;
+}
+
+function route(){
+  const p = params();
+  if (p.get('c')) {
+    const hit = findCharger(p.get('c'));
+    return hit ? viewCharger(hit.site, hit.charger) : viewNotFound('charger', p.get('c'));
+  }
+  if (p.get('site')) {
+    const site = DATA.sites.find(s => s.id === p.get('site'));
+    if (!site) return viewNotFound('location', p.get('site'));
+    if ((site.chargers || []).length === 1 && p.get('pick') !== '1') return viewCharger(site, site.chargers[0]);
+    return viewSite(site);
+  }
+  viewList();
+}
+
+/* ---------- View: list of locations ---------- */
+function viewList(){
+  document.title = 'EV Charging Locations — evcsPLUS';
+  $app.innerHTML = `
+    <div class="eyebrow">Charge on the go</div>
+    <h1>Find a charger near you</h1>
+    <p class="lead">Share your location to see the closest evcsPLUS chargers first, then pick a charger to start a session.</p>
+    <div class="finder">
+      <button class="btn btn-p" id="locate">${ICON.gps}<span>Use my location</span></button>
+      <label class="search">${ICON.search}<input id="q" type="search" placeholder="Search by town or name" value="${esc(QUERY)}" aria-label="Search by town or name"></label>
+    </div>
+    <div class="status" id="status"></div>
+    <ul class="list" id="list"></ul>`;
+  document.getElementById('locate').onclick = locate;
+  document.getElementById('q').oninput = e => { QUERY = e.target.value; renderList(); };
+  renderList();
+  if (!HERE) autoLocate();
+}
+
+function renderList(){
+  const ul = document.getElementById('list'); if (!ul) return;
+  const q = QUERY.trim().toLowerCase();
+  let sites = DATA.sites.filter(s => !s.hidden);
+  if (q) sites = sites.filter(s => [s.name, s.address, s.town].join(' ').toLowerCase().includes(q));
+  sites = sites.map(s => ({s, d: HERE && hasCoords(s) ? miles(HERE, s) : null}));
+  sites.sort((a, b) => (a.d == null) - (b.d == null) || (a.d - b.d) || a.s.name.localeCompare(b.s.name));
+  if (!sites.length) {
+    ul.innerHTML = `<li class="empty">${q ? 'No locations match “' + esc(QUERY) + '”.' : 'No public chargers are listed yet.'}</li>`;
+    return;
+  }
+  ul.innerHTML = sites.map(({s, d}, i) => {
+    const n = (s.chargers || []).length;
+    const kw = (s.chargers || [])[0] && s.chargers[0].kw;
+    const nearest = i === 0 && d != null;
+    return `<li class="site${nearest ? ' nearest' : ''}">
+      <div class="site-head">
+        <div>
+          ${nearest ? '<span class="tag">Closest to you</span>' : ''}
+          <h2>${esc(s.name)}</h2>
+          ${fullAddr(s) ? `<div class="addr">${esc(fullAddr(s))}</div>` : ''}
+        </div>
+        ${d != null ? `<div class="dist">${d < 10 ? d.toFixed(1) : Math.round(d)}<small>miles</small></div>` : ''}
+      </div>
+      <div class="facts">
+        <span class="fact">${n} charger${n === 1 ? '' : 's'}</span>
+        ${kw ? `<span class="fact">Level 2 · ${esc(kw)} kW</span>` : ''}
+        ${s.price ? `<span class="fact">${esc(s.price)}</span>` : ''}
+        ${s.hours ? `<span class="fact">${esc(s.hours)}</span>` : ''}
+      </div>
+      ${s.notes ? `<div class="addr">${esc(s.notes)}</div>` : ''}
+      <div class="actions">
+        <button class="btn btn-p" data-site="${esc(s.id)}">${ICON.bolt}<span>Start charging</span></button>
+        <a class="btn btn-s" href="${directions(s)}" target="_blank" rel="noopener">${ICON.nav}<span>Directions</span></a>
+      </div>
+    </li>`;
+  }).join('');
+  ul.querySelectorAll('[data-site]').forEach(b => b.onclick = () => go('site=' + encodeURIComponent(b.dataset.site) + '&pick=1'));
+}
+
+function setStatus(msg, err){
+  const el = document.getElementById('status'); if (!el) return;
+  el.textContent = msg || ''; el.classList.toggle('err', !!err);
+}
+function getPosition(){
+  return new Promise((res, rej) => {
+    if (!('geolocation' in navigator)) return rej({code: 0});
+    navigator.geolocation.getCurrentPosition(res, rej, {enableHighAccuracy: false, timeout: 15000, maximumAge: 300000});
+  });
+}
+async function locate(){
+  const btn = document.getElementById('locate');
+  if (btn) btn.disabled = true;
+  setStatus('Finding your location…');
+  try {
+    const pos = await getPosition();
+    HERE = {lat: pos.coords.latitude, lon: pos.coords.longitude};
+    setStatus('Sorted by distance from you.');
+    renderList();
+  } catch (e) {
+    setStatus(e && e.code === 1
+      ? 'Location is turned off for this page. Search by town instead, or allow location in your browser settings.'
+      : 'Couldn’t get your location. Search by town instead.', true);
+  } finally { if (btn) btn.disabled = false; }
+}
+// Sort right away if the driver already allowed location before; otherwise wait for the button.
+async function autoLocate(){
+  try {
+    if (!navigator.permissions) return;
+    const st = await navigator.permissions.query({name: 'geolocation'});
+    if (st.state === 'granted') locate();
+  } catch (e) {}
+}
+
+/* ---------- View: one location, pick a charger ---------- */
+function viewSite(site){
+  document.title = site.name + ' — evcsPLUS charging';
+  const chargers = site.chargers || [];
+  $app.innerHTML = `
+    <button class="back" id="back">${ICON.back}All locations</button>
+    <div class="panel">
+      <div class="eyebrow">evcsPLUS charging</div>
+      <h1>${esc(site.name)}</h1>
+      ${fullAddr(site) ? `<div class="addr">${esc(fullAddr(site))}</div>` : ''}
+      <div class="facts" style="margin-top:10px">
+        ${site.price ? `<span class="fact">${esc(site.price)}</span>` : ''}
+        ${site.hours ? `<span class="fact">${esc(site.hours)}</span>` : ''}
+      </div>
+      <h3 class="pick-title">Which charger are you plugged into?</h3>
+      <div class="chargers">
+        ${chargers.map(c => `<button class="chg" data-sn="${esc(c.sn)}">
+          <span class="n">${esc(c.label || c.sn)}</span>
+          <span class="s">${c.kw ? esc(c.kw) + ' kW · ' : ''}#${esc(String(c.sn).slice(-4))}</span>
+        </button>`).join('')}
+      </div>
+      <p class="hint">The charger number is on the label on the front of each unit.</p>
+      <div class="actions" style="margin-top:14px"><a class="btn btn-s" href="${directions(site)}" target="_blank" rel="noopener">${ICON.nav}<span>Directions</span></a></div>
+    </div>`;
+  document.getElementById('back').onclick = () => go('');
+  $app.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => go('c=' + encodeURIComponent(b.dataset.sn)));
+}
+
+/* ---------- View: one charger (QR codes land here) ---------- */
+function viewCharger(site, c){
+  const url = chargerUrl(c.sn);
+  document.title = (c.label || 'Charger') + ' · ' + site.name + ' — evcsPLUS';
+  if (CONFIG.startMode === 'redirect') { window.top.location.href = url; return; }
+  const multi = (site.chargers || []).length > 1;
+  $app.innerHTML = `
+    <button class="back" id="back">${ICON.back}${multi ? 'Pick a different charger' : 'All locations'}</button>
+    <div class="charger-bar">
+      <div>
+        <div class="big">${esc(c.label || 'Charger')} · ${esc(site.name)}</div>
+        <div class="sm">${[fullAddr(site), c.kw ? c.kw + ' kW Level 2' : '', site.price].filter(Boolean).map(esc).join(' · ')}</div>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><b>1</b>Plug in your car</li>
+      <li><b>2</b>Pay below</li>
+      <li><b>3</b>Charging starts</li>
+    </ol>
+    <div class="frame"><iframe src="${esc(url)}" title="Start charging at ${esc(c.label || 'this charger')}" allow="payment; geolocation" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <p class="direct">Page not loading? <a href="${esc(url)}" target="_blank" rel="noopener">Open this charger directly</a></p>`;
+  document.getElementById('back').onclick = () => go(multi ? 'site=' + encodeURIComponent(site.id) + '&pick=1' : '');
+}
+
+function viewNotFound(kind, id){
+  $app.innerHTML = `
+    <button class="back" id="back">${ICON.back}All locations</button>
+    <div class="empty">We couldn’t find that ${kind} (${esc(id)}). Pick your location from the list, or call <a href="tel:+19177226277">(917) 722-6277</a>.</div>`;
+  document.getElementById('back').onclick = () => go('');
+}
+
+/* ---------- Start ---------- */
+fetch(CONFIG.locationsFile, {cache: 'no-cache'})
+  .then(r => r.json())
+  .then(d => { DATA = d; route(); })
+  .catch(() => { $app.innerHTML = '<div class="empty">Charger list didn’t load. Please refresh, or call <a href="tel:+19177226277">(917) 722-6277</a>.</div>'; });
+</script>
+</body>
+</html>

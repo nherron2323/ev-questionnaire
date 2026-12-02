@@ -1,0 +1,20 @@
+{
+  "_help": "One entry per host site. lat/lon: right-click the spot in Google Maps and copy the numbers. Each charger needs its Bobacharge serial number (sn), printed on the unit and shown in the Bobacharge app. Set hidden:true to keep a site off the public list (its QR codes still work).",
+  "sites": [
+    {
+      "id": "location-1",
+      "name": "Charger Location 1",
+      "address": "",
+      "town": "",
+      "lat": null,
+      "lon": null,
+      "hours": "Open 24/7",
+      "price": "",
+      "notes": "",
+      "hidden": false,
+      "chargers": [
+        { "sn": "BOA1261010000210", "label": "Charger 1", "kw": 11.2 }
+      ]
+    }
+  ]
+}
