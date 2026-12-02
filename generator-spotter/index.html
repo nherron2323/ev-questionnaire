@@ -135,8 +135,8 @@
   </div>
 
   <div class="pad">
-    <button class="big odd" id="btnOdd">ODD<span>1 · 3 · 5 side</span></button>
-    <button class="big even" id="btnEven">EVEN<span>2 · 4 · 6 side</span></button>
+    <button class="big odd" id="btnOdd">LEFT<span>driver side</span></button>
+    <button class="big even" id="btnEven">RIGHT<span>passenger side</span></button>
   </div>
 </div>
 
@@ -223,6 +223,7 @@
     <button id="mGeo">Export map file (GeoJSON)<small>For mapping tools that take GeoJSON</small></button>
     <button id="mFit">Zoom map to all pins<small>See every generator you've marked</small></button>
     <button id="mRetry">Retry address lookups<small>Re-runs any pins still waiting for an address</small></button>
+    <button id="mMode">Buttons: <b id="modeState">Left / Right</b><small>Switch between Left / Right (uses travel direction) and Odd / Even</small></button>
     <button id="mWake">Keep screen on: <b id="wakeState">off</b><small>Stops the phone from sleeping while you drive</small></button>
     <button class="danger" id="mClear">Delete all pins<small>Can't be undone — export first</small></button>
     <input type="file" id="importFile" accept=".csv,text/csv" style="display:none">
@@ -233,8 +234,8 @@
 <!-- Start screen (needed so the phone allows GPS + screen-awake) -->
 <div class="start" id="start">
   <h2>Generator Spotter</h2>
-  <p>Drive past a standby generator, tap the side of the street it's on. Each tap saves your GPS position and finds the nearest odd or even address.</p>
-  <div class="legend"><div style="background:var(--odd)">ODD</div><div style="background:var(--even)">EVEN</div></div>
+  <p>Drive past a standby generator and tap the side of the road it's on. Each tap saves your GPS position, works out which way you're driving, and finds the house on that side.</p>
+  <div class="legend" id="startLegend"><div style="background:var(--odd)">LEFT</div><div style="background:var(--even)">RIGHT</div></div>
   <input id="whoInput" placeholder="Who's spotting today?" autocomplete="name" enterkeyhint="go">
   <button id="btnStart" disabled>Start</button>
   <p style="font-size:13px;margin-top:18px">Mount the phone or hand it to a passenger. Safety first.</p>
@@ -261,6 +262,8 @@
   const save = () => store.set(STORE_KEY, pins);
   let fix = null, follow = true, filter = 'all', editingId = null, editSide = 'odd';
   let who = store.get(STORE_KEY + '.who', ''), dateF = 'all', whoF = 'all', rmap = null, rlayer = null;
+  let mode = store.get(STORE_KEY + '.mode', 'lr');
+  const track = [];
   let view = 'phone', masterPins = store.get(STORE_KEY + '.master', []), masterLoaded = false, teamCode = store.get(STORE_KEY + '.code', '');
   const dayKey = iso => { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
   const dayLabel = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString([], { weekday:'short', month:'short', day:'numeric', year:'numeric' }); };
@@ -280,7 +283,8 @@
   const markers = {};
   map.on('dragstart', () => setFollow(false));
 
-  function colorFor(p){ return p.side === 'odd' ? '#2f7cf6' : '#f08a24'; }
+  function colorFor(p){ return p.side === 'odd' ? '#2f7cf6' : p.side === 'even' ? '#f08a24' : '#8fa0b2'; }
+  const sideText = p => [p.dir ? p.dir.toUpperCase() : '', p.side ? p.side.toUpperCase() : ''].filter(Boolean).join(' · ') || '?';
   function addressLine(p){
     if (p.status === 'pending') return 'Looking up address…';
     const s = [p.num, p.street].filter(Boolean).join(' ');
@@ -296,7 +300,7 @@
 
   function popupHtml(p){
     return `<b>${esc(addressLine(p))}</b><br>${esc([p.city, p.state, p.zip].filter(Boolean).join(', '))}
-      <br><span style="color:#666">${p.side.toUpperCase()} side · ${qualityLabel(p)}<br>${new Date(p.time).toLocaleDateString()}${p.who ? ' · ' + esc(p.who) : ''}</span>
+      <br><span style="color:#666">${sideText(p)} · ${qualityLabel(p)}<br>${new Date(p.time).toLocaleDateString()}${p.who ? ' · ' + esc(p.who) : ''}</span>
       ${p.notes ? `<br><i>${esc(p.notes)}</i>` : ''}
       <div class="pop-acts"><a href="${streetView(p)}" target="_blank" rel="noopener">Street View</a>
       ${pins.some(x => x.id === p.id) ? `<a href="#" data-edit="${p.id}">Edit</a>` : ''}</div>`;
@@ -327,6 +331,7 @@
       const c = pos.coords;
       const first = !fix;
       fix = { lat:c.latitude, lon:c.longitude, acc:c.accuracy, speed:c.speed, heading:c.heading, t:Date.now() };
+      if (c.accuracy <= 40) { track.push({ lat:fix.lat, lon:fix.lon, t:fix.t }); while (track.length && fix.t - track[0].t > 60000) track.shift(); }
       const mph = c.speed != null && c.speed >= 0 ? Math.round(c.speed * 2.237) + ' mph' : '';
       const acc = Math.round(c.accuracy);
       gpsStatus(`GPS ±${acc} m${mph ? ' · ' + mph : ''}`, acc <= 20 ? 'ok' : acc <= 50 ? 'warn' : 'bad');
@@ -360,23 +365,62 @@
     const now = Date.now();
     if (now - lastTap < 600) return;   // ignore accidental double-taps
     lastTap = now;
-    buzz(side === 'odd' ? 40 : [30, 60, 30]);
+    buzz(side === 'odd' || side === 'left' ? 40 : [30, 60, 30]);
     let f = fix;
     if (!f || now - f.t > 15000) {
       try { f = await oneShot(); } catch(e){ return toast('No GPS fix yet — wait a few seconds and try again'); }
     }
+    const lr = side === 'left' || side === 'right';
+    const hdg = lr ? travelHeading(f) : null;
     const p = {
       id: now.toString(36) + Math.random().toString(36).slice(2, 6),
-      side, lat:+f.lat.toFixed(6), lon:+f.lon.toFixed(6), acc:Math.round(f.acc || 0),
+      side: lr ? '' : side, dir: lr ? side : '', heading: hdg == null ? null : Math.round(hdg),
+      lat:+f.lat.toFixed(6), lon:+f.lon.toFixed(6), acc:Math.round(f.acc || 0),
       time:new Date(now).toISOString(), status:'pending', quality:'',
       num:'', street:'', city:'', state:'', zip:'', notes:'', mailed:false, who
     };
     pins.unshift(p); save(); addMarker(p); renderAll();
-    toast(`${side.toUpperCase()} side saved · finding address…`, 'Undo', () => deletePin(p.id, true));
+    toast(`${side.toUpperCase()} side saved · ${lr && hdg == null ? 'no travel direction yet, will check nearest' : 'finding address…'}`, 'Undo', () => deletePin(p.id, true));
     enqueue(p.id);
   }
-  $('btnOdd').onclick = () => mark('odd');
-  $('btnEven').onclick = () => mark('even');
+  $('btnOdd').onclick = () => mark(mode === 'lr' ? 'left' : 'odd');
+  $('btnEven').onclick = () => mark(mode === 'lr' ? 'right' : 'even');
+
+  // Direction of travel: the GPS heading when moving, otherwise the bearing over the last stretch driven.
+  function bearing(a, b){
+    const r = Math.PI / 180, y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r);
+    const x = Math.cos(a.lat * r) * Math.sin(b.lat * r) - Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  }
+  function travelHeading(f){
+    if (f.heading != null && !isNaN(f.heading) && f.speed != null && f.speed > 2) return f.heading;
+    for (let i = track.length - 1; i >= 0; i--) {
+      const q = track[i];
+      if (f.t - q.t > 45000) break;
+      if (dist(q, f) >= 15) return bearing(q, f);
+    }
+    return null;
+  }
+  // Offset of point c from p, in metres along and across the direction of travel (cross > 0 = right side).
+  function relPos(p, c, h){
+    const r = Math.PI / 180;
+    const dx = (c.lon - p.lon) * 111320 * Math.cos(p.lat * r), dy = (c.lat - p.lat) * 110540;
+    const hx = Math.sin(h * r), hy = Math.cos(h * r);
+    return { along: dx * hx + dy * hy, cross: dx * hy - dy * hx };
+  }
+  function offsetPoint(p, h, dir, m){
+    const r = Math.PI / 180, s = dir === 'right' ? 1 : -1;
+    const hx = Math.sin(h * r), hy = Math.cos(h * r);
+    const dx = s * m * hy, dy = -s * m * hx;
+    return { lat: p.lat + dy / 110540, lon: p.lon + dx / (111320 * Math.cos(p.lat * r)) };
+  }
+  function applyMode(){
+    const lr = mode === 'lr';
+    $('btnOdd').innerHTML = lr ? 'LEFT<span>driver side</span>' : 'ODD<span>1 · 3 · 5 side</span>';
+    $('btnEven').innerHTML = lr ? 'RIGHT<span>passenger side</span>' : 'EVEN<span>2 · 4 · 6 side</span>';
+    $('startLegend').innerHTML = lr ? '<div style="background:var(--odd)">LEFT</div><div style="background:var(--even)">RIGHT</div>' : '<div style="background:var(--odd)">ODD</div><div style="background:var(--even)">EVEN</div>';
+    $('modeState').textContent = lr ? 'Left / Right' : 'Odd / Even';
+  }
 
   // ---------- Address lookup (OpenStreetMap, free, no key) ----------
   const queue = []; let working = false;
@@ -435,6 +479,39 @@
   const norm = s => String(s || '').toLowerCase().replace(/\b(road|rd|street|st|avenue|ave|lane|ln|drive|dr|route|rte|highway|hwy|turnpike|tpke|court|ct|place|pl)\b\.?/g, '').replace(/[^a-z0-9]/g, '');
   const STATE_ABBR = { 'new york':'NY','connecticut':'CT','new jersey':'NJ','massachusetts':'MA','pennsylvania':'PA','vermont':'VT' };
 
+  async function resolveLR(p, cands, ctx){
+    const { road, city, st, zip, a } = ctx;
+    const sideOf = n => { const q = parity(n); return q === 1 ? 'odd' : q === 0 ? 'even' : ''; };
+    const mismatch = c => road && c.street && norm(c.street) !== norm(road) ? 60 : 0;
+    const h = p.heading;
+    if (h == null) {
+      // No direction of travel: nearest address on either side, flagged to check.
+      const c = cands.map(c => ({ ...c, score: dist(p, c) + mismatch(c) })).sort((x, y) => x.score - y.score)[0];
+      if (c) return { num:c.num, side:sideOf(c.num), street:c.street || road, city:c.city || city, state:c.state || st, zip:c.zip || zip, quality:'estimate' };
+      return { num:a.house_number || '', side:sideOf(a.house_number), street:road, city, state:st, zip, quality:a.house_number ? 'estimate' : 'street' };
+    }
+    // Houses on the tapped side, closest to straight across (taps land a few metres after passing).
+    const want = p.dir === 'right' ? 1 : -1;
+    const scored = cands.map(c => ({ ...c, ...relPos(p, c, h) }))
+      .filter(c => c.cross * want > 3)
+      .map(c => ({ ...c, score: Math.abs(c.along + 8) + Math.abs(c.cross) * 0.4 + mismatch(c) }))
+      .sort((x, y) => x.score - y.score);
+    if (scored.length) {
+      const c = scored[0];
+      return { num:c.num, side:sideOf(c.num), street:c.street || road, city:c.city || city, state:c.state || st, zip:c.zip || zip, quality:'matched' };
+    }
+    // Nothing on file that side: look up a point 30 m off the road on that side.
+    await sleep(1100);
+    const o = offsetPoint(p, h, p.dir, 30);
+    const n2 = await nominatim(o.lat, o.lon);
+    const b = n2.address || {};
+    const road2 = b.road || road;
+    if (b.house_number && (!road || norm(road2) === norm(road))) {
+      return { num:b.house_number, side:sideOf(b.house_number), street:road2, city, state:st, zip:b.postcode || zip, quality:'estimate' };
+    }
+    return { num:'', side:'', street:road, city, state:st, zip, quality:'street' };
+  }
+
   async function resolvePin(p){
     const want = p.side === 'odd' ? 1 : 0;
     const nom = await nominatim(p.lat, p.lon);          // throws if offline → stays queued
@@ -453,7 +530,9 @@
     })).sort((x, y) => x.score - y.score);
 
     let out;
-    if (scored.length) {
+    if (p.dir) {
+      out = await resolveLR(p, cands, { road, city, st, zip, a });
+    } else if (scored.length) {
       const c = scored[0];
       out = { num:c.num, street:c.street || road, city:c.city || city, state:c.state || st, zip:c.zip || zip, quality:'matched' };
     } else if (a.house_number && parity(a.house_number) === want) {
@@ -469,7 +548,7 @@
     Object.assign(p, out, { status:'done' });
     save(); refreshMarker(p); renderAll();
     if (toastFor === p.id || !$('toast').classList.contains('show')) {
-      toast(`${p.side.toUpperCase()}: ${addressLine(p)}${p.quality !== 'matched' ? ' (check)' : ''}`, 'Edit', () => openEdit(p.id));
+      toast(`${sideText(p)}: ${addressLine(p)}${p.quality !== 'matched' ? ' (check)' : ''}`, 'Edit', () => openEdit(p.id));
       toastFor = null;
     }
   }
@@ -525,7 +604,7 @@
       g.items.map(p => {
       const when = new Date(p.time).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
       return `<div class="item">
-        <div class="top"><span class="badge ${p.side}">${p.side}</span>
+        <div class="top"><span class="badge ${p.side}">${esc(sideText(p))}</span>
           <div class="addr">${esc(addressLine(p))}</div>
           <span class="q ${qualityClass(p)}">${qualityLabel(p)}</span></div>
         <div class="meta">${esc([p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.city || p.zip ? ' · ' : ''}${when}${p.who ? ' · ' + esc(p.who) : ''} · GPS ±${p.acc} m${view === 'phone' && p.submitted ? ' · <span class="sent">✓ submitted</span>' : ''}</div>
@@ -583,11 +662,12 @@
   $('btnList').onclick = openSheet; $('btnCloseList').onclick = closeSheet;
 
   // ---------- Edit ----------
+  let editTouched = false;
   function setEditSide(s){ editSide = s; [...$('editSide').children].forEach(b => b.classList.toggle('on', b.dataset.s === s)); }
-  $('editSide').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setEditSide(b.dataset.s); });
+  $('editSide').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { editTouched = true; setEditSide(b.dataset.s); } });
   function openEdit(id){
     const p = pins.find(x => x.id === id); if (!p) return;
-    editingId = id; setEditSide(p.side);
+    editingId = id; editTouched = false; setEditSide(p.side || 'odd');
     $('fNum').value = p.num; $('fStreet').value = p.street; $('fCity').value = p.city;
     $('fState').value = p.state; $('fZip').value = p.zip; $('fNotes').value = p.notes;
     $('editModal').classList.add('open');
@@ -597,14 +677,14 @@
   $('btnSaveEdit').onclick = () => {
     const p = pins.find(x => x.id === editingId); if (!p) return closeEdit();
     const changedAddr = p.num !== $('fNum').value.trim() || p.street !== $('fStreet').value.trim();
-    Object.assign(p, { side:editSide, num:$('fNum').value.trim(), street:$('fStreet').value.trim(), city:$('fCity').value.trim(),
+    Object.assign(p, { side:p.dir && !editTouched ? (parity($('fNum').value) === 1 ? 'odd' : parity($('fNum').value) === 0 ? 'even' : p.side) : editSide, num:$('fNum').value.trim(), street:$('fStreet').value.trim(), city:$('fCity').value.trim(),
       state:$('fState').value.trim(), zip:$('fZip').value.trim(), notes:$('fNotes').value.trim() });
     if (changedAddr && p.status === 'done') p.quality = 'matched';   // you confirmed it by hand
     save(); refreshMarker(p); renderAll(); closeEdit();
   };
   $('btnRelookup').onclick = () => {
     const p = pins.find(x => x.id === editingId); if (!p) return;
-    p.side = editSide; p.status = 'pending'; save(); refreshMarker(p); renderAll(); closeEdit(); enqueue(p.id);
+    if (!p.dir) p.side = editSide; p.status = 'pending'; save(); refreshMarker(p); renderAll(); closeEdit(); enqueue(p.id);
     toast('Looking up again…');
   };
 
@@ -623,9 +703,9 @@
   }
   const stamp = () => new Date().toISOString().slice(0, 10);
   function buildCSV(list){
-    const head = ['Date','Spotter','Side','House #','Street','City','State','ZIP','Full Address','Latitude','Longitude','GPS Accuracy (m)','Address Quality','Mailed','Notes','Street View','Map Link','Timestamp','Pin ID'];
+    const head = ['Date','Spotter','Side','Road Side','House #','Street','City','State','ZIP','Full Address','Latitude','Longitude','GPS Accuracy (m)','Address Quality','Mailed','Notes','Street View','Map Link','Timestamp','Pin ID'];
     const rows = list.slice().sort((a, b) => a.time.localeCompare(b.time)).map(p => [
-      new Date(p.time).toLocaleString(), p.who || '', p.side.toUpperCase(), p.num, p.street, p.city, p.state, p.zip, fullAddress(p),
+      new Date(p.time).toLocaleString(), p.who || '', (p.side || '').toUpperCase(), (p.dir || '').toUpperCase(), p.num, p.street, p.city, p.state, p.zip, fullAddress(p),
       p.lat, p.lon, p.acc, qualityLabel(p), p.mailed ? 'Yes' : 'No', p.notes, streetView(p), mapsLink(p), p.time, p.id]);
     return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
   }
@@ -638,7 +718,7 @@
     if (!pins.length) return toast('Nothing to export yet');
     const gj = { type:'FeatureCollection', features:pins.map(p => ({ type:'Feature',
       geometry:{ type:'Point', coordinates:[p.lon, p.lat] },
-      properties:{ address:fullAddress(p), spotter:p.who || '', side:p.side, quality:qualityLabel(p), mailed:p.mailed, notes:p.notes, date:p.time } })) };
+      properties:{ address:fullAddress(p), spotter:p.who || '', side:p.side, roadSide:p.dir || '', quality:qualityLabel(p), mailed:p.mailed, notes:p.notes, date:p.time } })) };
     deliver(JSON.stringify(gj, null, 1), `generator-leads-${stamp()}.geojson`, 'application/geo+json');
   }
   $('btnExport2').onclick = exportCSV;
@@ -800,7 +880,7 @@
     const file = e.target.files[0]; e.target.value = ''; if (!file) return;
     const rows = parseCSV(await file.text());
     const h = rows.shift() || []; const col = n => h.indexOf(n);
-    const need = ['Latitude','Longitude','Side'];
+    const need = ['Latitude','Longitude'];
     if (need.some(n => col(n) < 0)) { closeMenu(); return toast("That file isn't a Generator Spotter export"); }
     const get = (r, n) => col(n) < 0 ? '' : (r[col(n)] || '').trim();
     const qmap = { 'address match':'matched', 'estimated #':'estimate', 'street only':'street' };
@@ -812,7 +892,8 @@
       const id = get(r, 'Pin ID') || ('imp' + lat + lon + time);
       if (pins.some(p => p.id === id || (Math.abs(p.lat - lat) < 1e-6 && Math.abs(p.lon - lon) < 1e-6 && p.time === time))) { dup++; return; }
       const ql = get(r, 'Address Quality');
-      const p = { id, side:get(r, 'Side').toLowerCase() === 'even' ? 'even' : 'odd', lat, lon, acc:parseInt(get(r, 'GPS Accuracy (m)'), 10) || 0, time,
+      const sd = get(r, 'Side').toLowerCase();
+      const p = { id, side:sd === 'even' ? 'even' : sd === 'odd' ? 'odd' : '', dir:get(r, 'Road Side').toLowerCase(), lat, lon, acc:parseInt(get(r, 'GPS Accuracy (m)'), 10) || 0, time,
         num:get(r, 'House #'), street:get(r, 'Street'), city:get(r, 'City'), state:get(r, 'State'), zip:get(r, 'ZIP'),
         notes:get(r, 'Notes'), mailed:/^y/i.test(get(r, 'Mailed')), who:get(r, 'Spotter'),
         status: ql === 'looking up' ? 'pending' : 'done', quality: qmap[ql] || (get(r, 'House #') ? 'matched' : 'street') };
@@ -824,6 +905,7 @@
   function setWho(n){ who = n.trim(); store.set(STORE_KEY + '.who', who); $('whoLabel').textContent = who ? '· ' + who : '· ElectricAce'; }
   $('mWho').onclick = () => { const n = prompt("Who's spotting on this phone?", who); if (n && n.trim()) { setWho(n); toast('Spotter: ' + who); } closeMenu(); };
 
+  $('mMode').onclick = () => { mode = mode === 'lr' ? 'oe' : 'lr'; store.set(STORE_KEY + '.mode', mode); applyMode(); closeMenu(); toast(mode === 'lr' ? 'Buttons: LEFT / RIGHT' : 'Buttons: ODD / EVEN'); };
   $('mWake').onclick = () => { wakeWanted = !wakeWanted; store.set(STORE_KEY + '.wake', wakeWanted); applyWake(); };
   $('mClear').onclick = () => {
     if (!pins.length) return closeMenu();
@@ -834,6 +916,7 @@
   // ---------- Start ----------
   pins.forEach(addMarker); renderAll();
   if (pins.length) map.fitBounds(L.latLngBounds(pins.map(p => [p.lat, p.lon])).pad(0.2));
+  applyMode();
   setWho(who);
   const wi = $('whoInput'); wi.value = who;
   const syncStart = () => { $('btnStart').disabled = !wi.value.trim(); };
