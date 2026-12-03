@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Detail — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css?v=20261203k">
+<script src="gate.js?v=20261203k" data-gate></script>
+<script src="../site-visit/gps.js?v=20261203k"></script>
+<style>
+#lock[hidden],#form[hidden],#done[hidden],#share[hidden]{display:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.seg label{text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:11px 6px;font-weight:600;font-size:14px;cursor:pointer;background:#fff}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){border-color:var(--navy);background:var(--navy);color:#fff}
+.seg label.hot:has(input:checked){border-color:#c2410c;background:#c2410c}
+legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
+fieldset{border:0;padding:0;margin:0}
+.ph{border:2px dashed #c8d2de;border-radius:12px;padding:12px;margin:0 0 16px;background:#f8fafc}
+.shots{display:grid;gap:10px;margin-bottom:8px}
+.shots:empty{display:none}
+.shot{display:grid;grid-template-columns:88px minmax(0,1fr) 34px;gap:10px;align-items:center}
+.shot img{width:88px;height:88px;object-fit:cover;border-radius:8px}
+.shot input{min-height:44px}
+.shot button{width:34px;height:34px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:18px;cursor:pointer}
+.addrow{display:flex;flex-wrap:wrap;gap:8px}
+.addrow label{flex:1;min-width:140px;min-height:44px;cursor:pointer;background:#fff;border:1.5px solid var(--line);color:var(--navy2);font-size:14px}
+.big{width:100%;margin-top:10px;text-decoration:none}
+.alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.alt .btn{flex:1;min-width:140px;text-decoration:none}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lockcard{max-width:420px}
+</style>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Task detail</h1><p>Write up a task with photos for a staffer on short notice. It makes a PDF you can save to Files or send straight to them.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <form id="lock" class="lockcard" novalidate>
+    <h2 style="margin:0 0 6px">Office password</h2>
+    <p class="hint" style="margin:0 0 12px">Task Detail is for Nick, Mary and Carter.</p>
+    <label class="f" for="tpw">Password</label>
+    <input id="tpw" type="password" autocomplete="current-password">
+    <label style="display:flex;gap:8px;align-items:center;margin:12px 0;font-size:14px"><input id="tkeep" type="checkbox" style="width:18px;height:18px"> Keep me signed in on this phone</label>
+    <button class="btn go" type="submit" style="width:100%">Unlock</button>
+    <div class="err" id="lerr" role="alert"></div>
+  </form>
+
+  <form id="form" novalidate hidden>
+    <div class="grid">
+      <div><label class="f" for="by">Created by</label><select id="by"><option value="">Choose…</option><option>Nick</option><option>Mary</option><option>Carter</option></select></div>
+      <div><label class="f" for="to">Assign to</label><input id="to" type="text"></div>
+      <div class="full"><label class="f" for="title">Task</label><input id="title" type="text" placeholder="e.g. Swap the failed GFCI in the kitchen at the Smith job"></div>
+    </div>
+    <fieldset><legend>Priority</legend>
+      <div class="seg">
+        <label class="hot"><input type="radio" name="pri" value="Urgent: drop what you're doing"> Urgent</label>
+        <label><input type="radio" name="pri" value="Today" checked> Today</label>
+        <label><input type="radio" name="pri" value="This week"> This week</label>
+      </div>
+    </fieldset>
+    <div class="grid">
+      <div><label class="f" for="due">Due / arrive by <span class="hint">(optional)</span></label><input id="due" type="datetime-local"></div>
+      <div><label class="f" for="cust">Customer / job name</label><input id="cust" type="text"></div>
+      <div class="full"><label class="f" for="addr">Address</label><input id="addr" type="text" autocomplete="street-address"></div>
+      <div><label class="f" for="onsite">On-site contact <span class="hint">(name)</span></label><input id="onsite" type="text"></div>
+      <div><label class="f" for="phone">Their phone</label><input id="phone" type="tel" inputmode="tel"></div>
+      <div class="full"><label class="f" for="access">Access / gate code / where to park <span class="hint">(optional)</span></label><input id="access" type="text"></div>
+    </div>
+    <label class="f" for="det">Details</label>
+    <textarea id="det" rows="5" placeholder="What's going on, what the customer said, anything they should know before they get there"></textarea>
+    <label class="f" for="steps" style="margin-top:14px">Checklist <span class="hint">(one item per line; shows as tick boxes on the PDF)</span></label>
+    <textarea id="steps" rows="4" placeholder="Kill the circuit and verify dead&#10;Replace GFCI (20 A, WR)&#10;Test downstream outlets&#10;Photo of the finished work"></textarea>
+    <label class="f" for="mat" style="margin-top:14px">Material &amp; tools to bring <span class="hint">(optional)</span></label>
+    <textarea id="mat" rows="2"></textarea>
+
+    <legend style="margin-top:16px">Photos <span class="hint">(up to 8; add a caption to each)</span></legend>
+    <div class="ph"><div class="shots" id="shots"></div>
+      <div class="addrow">
+        <label class="btn quiet"><input type="file" accept="image/*" capture="environment" hidden>📷 Take photo</label>
+        <label class="btn quiet"><input type="file" accept="image/*" multiple hidden>⬆ Upload photo</label>
+      </div>
+    </div>
+    <button class="btn go" type="submit" id="make" style="width:100%">Create the task PDF</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+
+  <div id="done" hidden>
+    <h2 style="margin:0 0 6px">Task PDF is ready</h2>
+    <p class="hint" style="margin:0 0 6px" id="fname"></p>
+    <p class="hint" style="margin:0 0 10px">Tap <b>Save or send</b>, then choose <b>Save to Files</b> to keep it on your phone, or Messages to send it to the staffer.</p>
+    <button class="btn go big" type="button" id="share">📤 Save or send the PDF</button>
+    <div class="alt">
+      <a class="btn quiet" id="dl" href="#" download>⬇ Download PDF</a>
+      <a class="btn quiet" id="open" href="#" target="_blank" rel="noopener">Open PDF</a>
+    </div>
+    <p class="hint" id="shareNote" style="margin-top:10px"></p>
+    <div class="alt">
+      <button class="btn quiet" type="button" id="edit">← Edit this task</button>
+      <button class="btn quiet" type="button" id="newt">New task</button>
+    </div>
+  </div>
+</div></div></main>
+<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span><span><b>Nick</b> · Technical · <a href="tel:+18457892952">845.789.2952</a></span><span><b>Mary</b> · Admin · <a href="tel:+18456947115">845.694.7115</a></span></footer>
+
+<script>
+(function(){
+  /* Second password for this page only. Stored as a salted SHA-256 hash, never the password itself. */
+  var TSALT = 'electricace-taskdetail-v1:';
+  var THASH = 'ebb121791d5dbe2d6708f18986c17d95f0c9aebb2313cc99a8b334d10296a90d';
+  var TKEY = 'ea-taskdetail', DRAFT = 'ea-task-draft', MAX = 8;
+  var H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+  async function sha(t){ var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TSALT + t)); return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2, '0'); }).join(''); }
+  function unlocked(){ try{ return (localStorage.getItem(TKEY) || sessionStorage.getItem(TKEY)) === THASH; }catch(e){ return false; } }
+  function show(){ var u = unlocked(); $('lock').hidden = u; $('form').hidden = !u; EA.sendH(); }
+  $('lock').onsubmit = async function(e){
+    e.preventDefault(); $('lerr').textContent = '';
+    var h = await sha($('tpw').value);
+    if(h !== THASH){ $('lerr').textContent = 'That password isn’t right.'; return; }
+    try{ ($('tkeep').checked ? localStorage : sessionStorage).setItem(TKEY, h); }catch(x){}
+    $('tpw').value = ''; show();
+  };
+
+  EA.staffPicker($('to'));
+  var toSel = $('toPick'); if(toSel){ toSel.setAttribute('aria-label', 'Assign to'); toSel.options[0].textContent = 'Choose the staffer…'; }
+  if(window.EAGps) EAGps.attach($('addr'), {onFound: function(){ saveDraft(); EA.sendH(); }});
+
+  // photos with captions
+  var shots = [];
+  function shrink(file){
+    return new Promise(function(res){
+      var r = new FileReader();
+      r.onload = function(){ var img = new Image(); img.onload = function(){ var k = Math.min(1, 1400 / Math.max(img.width, img.height)); var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .75)); }; img.onerror = function(){ res(null); }; img.src = r.result; };
+      r.onerror = function(){ res(null); }; r.readAsDataURL(file);
+    });
+  }
+  function drawShots(){
+    var box = $('shots'); box.innerHTML = '';
+    shots.forEach(function(s, i){
+      var d = document.createElement('div'); d.className = 'shot';
+      d.innerHTML = '<img alt="Photo ' + (i + 1) + '" src="' + s.src + '"><input type="text" placeholder="Caption (what to look at)" value="' + esc(s.cap) + '" aria-label="Caption for photo ' + (i + 1) + '"><button type="button" aria-label="Remove photo">×</button>';
+      d.querySelector('input').oninput = function(e){ s.cap = e.target.value; };
+      d.querySelector('button').onclick = function(){ shots.splice(i, 1); drawShots(); };
+      box.appendChild(d);
+    });
+    EA.sendH();
+  }
+  document.querySelectorAll('.addrow input[type=file]').forEach(function(inp){
+    inp.onchange = async function(e){
+      var f = e.target.files;
+      for(var i = 0; i < f.length && shots.length < MAX; i++){ var d = await shrink(f[i]); if(d) shots.push({src: d, cap: ''}); }
+      e.target.value = ''; drawShots();
+    };
+  });
+
+  // keep a text draft (not photos) in case the page reloads
+  var FIELDS = ['by', 'to', 'title', 'due', 'cust', 'addr', 'onsite', 'phone', 'access', 'det', 'steps', 'mat'];
+  function saveDraft(){ var d = {}; FIELDS.forEach(function(k){ d[k] = $(k).value; }); d.pri = (document.querySelector('input[name=pri]:checked') || {}).value; try{ localStorage.setItem(DRAFT, JSON.stringify(d)); }catch(e){} }
+  function loadDraft(){
+    try{ var d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if(!d) return;
+      FIELDS.forEach(function(k){ if(d[k] != null) $(k).value = d[k]; });
+      document.querySelectorAll('input[name=pri]').forEach(function(r){ r.checked = r.value === d.pri; });
+      $('to').dispatchEvent(new Event('change'));
+    }catch(e){}
+  }
+  loadDraft();
+  $('form').addEventListener('input', saveDraft); $('form').addEventListener('change', saveDraft);
+
+  function val(k){ return $(k).value.trim(); }
+  function fmtDue(v){ if(!v) return ''; var d = new Date(v); return isNaN(d) ? v : d.toLocaleString('en-US', {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}); }
+  function pdfHtml(t){
+    var row = function(l, v){ return v ? '<tr><td>' + l + '</td><td>' + esc(v) + '</td></tr>' : ''; };
+    var lines = function(s){ return s.split(/\n+/).map(function(x){ return x.replace(/^[-*•\s\d.)]+/, '').trim(); }).filter(Boolean); };
+    var hot = /^Urgent/.test(t.pri);
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' +
+      'body{font-family:Helvetica,Arial,sans-serif;color:#1b2430;font-size:12.5px;line-height:1.45;margin:0}' +
+      '.hd{background:#0f1f33;color:#fff;padding:14px 20px;border-bottom:5px solid #eeb500}.hd .k{margin:0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#eeb500}.hd h1{margin:3px 0 0;font-size:20px}.hd p{margin:4px 0 0;color:#c9d5e3;font-size:11.5px}' +
+      '.pri{margin:12px 20px 0;padding:9px 12px;border-left:5px solid ' + (hot ? '#c2410c;background:#fff1ea' : '#eeb500;background:#fff8ea') + ';font-weight:700}' +
+      '.sec{padding:8px 20px}.sec h2{font-size:13.5px;color:#17304f;border-bottom:1px solid #dde3ea;padding-bottom:4px;margin:8px 0 8px;page-break-after:avoid;break-after:avoid}' +
+      'table{border-collapse:collapse;width:100%}td{padding:5px 6px;border-bottom:1px solid #eef2f6;vertical-align:top}td:first-child{color:#5d6b7c;width:150px}' +
+      '.txt{white-space:pre-wrap}ul.ck{list-style:none;padding:0;margin:0}ul.ck li{padding:5px 0 5px 26px;position:relative;border-bottom:1px solid #f0f3f7}ul.ck li:before{content:"";position:absolute;left:2px;top:6px;width:13px;height:13px;border:1.6px solid #17304f;border-radius:2px}' +
+      '.photos figure{display:inline-block;width:48%;margin:0 1% 10px;vertical-align:top}.photos img{width:100%;max-height:300px;object-fit:contain;background:#f6f8fb;border-radius:4px}.photos figcaption{font-size:11px;color:#3d4a5a;margin-top:3px}' +
+      '.sig td{border:0;padding-top:22px}.ln{border-bottom:1px solid #8a96a6;height:18px}' +
+      '</style></head><body>' +
+      '<div class="hd"><p class="k">ElectricAce task detail</p><h1>' + esc(t.title) + '</h1><p>For ' + esc(t.to) + ' • from ' + esc(t.by) + ' • ' + esc(t.made) + '</p></div>' +
+      '<div class="pri">Priority: ' + esc(t.pri) + (t.due ? ' • Due ' + esc(t.due) : '') + '</div>' +
+      '<div class="sec"><h2>Job</h2><table>' + row('Customer / job', t.cust) + row('Address', t.addr) + row('On-site contact', [t.onsite, t.phone].filter(Boolean).join(' • ')) + row('Access / parking', t.access) + row('Assigned to', t.to) + row('Created by', t.by) + '</table></div>' +
+      (t.det ? '<div class="sec"><h2>Details</h2><div class="txt">' + esc(t.det) + '</div></div>' : '') +
+      (t.steps ? '<div class="sec"><h2>Checklist</h2><ul class="ck">' + lines(t.steps).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (t.mat ? '<div class="sec"><h2>Material &amp; tools</h2><div class="txt">' + esc(t.mat) + '</div></div>' : '') +
+      (t.shots.length ? '<div class="sec"><h2>Photos</h2><div class="photos">' + t.shots.map(function(s, i){ return '<figure><img src="' + s.src + '"><figcaption><b>Fig. ' + (i + 1) + '</b>' + (s.cap ? ' — ' + esc(s.cap) : '') + '</figcaption></figure>'; }).join('') + '</div></div>' : '') +
+      '<div class="sec"><table class="sig"><tr><td style="width:auto;color:#5d6b7c">Done by</td><td><div class="ln"></div></td><td style="width:60px;color:#5d6b7c">Date</td><td style="width:140px"><div class="ln"></div></td></tr></table></div>' +
+      '<div class="sec" style="color:#5d6b7c;font-size:10.5px">ElectricAce · 845.232.2135 · Nick (technical) 845.789.2952 · Mary (admin) 845.694.7115</div></body></html>';
+  }
+  async function renderPdf(html){
+    var fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+    fr.style.cssText = 'position:fixed;left:-12000px;top:0;width:816px;height:1056px;border:0;';
+    fr.srcdoc = html.replace('</head>', '<script src="' + H2P + '"><\/script></head>');
+    document.body.appendChild(fr);
+    try{
+      await new Promise(function(res, rej){ fr.onload = res; setTimeout(function(){ rej(new Error('timed out')); }, 30000); });
+      var w = fr.contentWindow, doc = fr.contentDocument;
+      for(var i = 0; i < 150 && !w.html2pdf; i++) await sleep(100);
+      if(!w.html2pdf) throw new Error('the PDF tool could not load (no signal?)');
+      await Promise.all(Array.prototype.map.call(doc.images, function(im){ return im.complete ? 0 : new Promise(function(r){ im.onload = im.onerror = r; setTimeout(r, 8000); }); }));
+      var opts = w.JSON.parse(JSON.stringify({margin:[24,20,30,20], image:{type:'jpeg', quality:.82}, html2canvas:{scale:1.6, backgroundColor:'#ffffff', windowWidth:816, logging:false},
+        jsPDF:{unit:'pt', format:'letter', orientation:'portrait', compress:true}, pagebreak:{mode:['css','legacy'], avoid:['figure','tr','li','h2','.pri']}}));
+      return await w.html2pdf().set(opts).from(doc.body).outputPdf('blob');
+    } finally { fr.remove(); }
+  }
+
+  var pdfFile = null, pdfUrl = '';
+  $('form').onsubmit = async function(e){
+    e.preventDefault(); var err = $('err'); err.textContent = '';
+    if(!val('by')){ err.textContent = 'Pick who’s creating the task.'; $('by').focus(); return; }
+    if(!val('to')){ err.textContent = 'Pick who it’s for.'; return; }
+    if(!val('title')){ err.textContent = 'Give the task a short title.'; $('title').focus(); return; }
+    if(!val('det') && !val('steps')){ err.textContent = 'Add the details or a checklist.'; $('det').focus(); return; }
+    var t = {by: val('by'), to: val('to'), title: val('title'), pri: (document.querySelector('input[name=pri]:checked') || {}).value || 'Today', due: fmtDue(val('due')),
+      cust: val('cust'), addr: val('addr'), onsite: val('onsite'), phone: val('phone'), access: val('access'), det: val('det'), steps: val('steps'), mat: val('mat'), shots: shots,
+      made: new Date().toLocaleString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'})};
+    var btn = $('make'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Building the PDF…';
+    try{
+      var blob = await renderPdf(pdfHtml(t));
+      var name = 'Task-' + t.to.replace(/[^A-Za-z0-9 ]+/g, '').trim().replace(/\s+/g, '-') + '-' + t.title.replace(/[^A-Za-z0-9 ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
+      pdfFile = new File([blob], name, {type: 'application/pdf'});
+      if(pdfUrl) URL.revokeObjectURL(pdfUrl);
+      pdfUrl = URL.createObjectURL(blob);
+      $('dl').href = pdfUrl; $('dl').download = name; $('open').href = pdfUrl; $('fname').textContent = name;
+      var canShare = !!(navigator.canShare && navigator.canShare({files: [pdfFile]}));
+      $('share').hidden = !canShare;
+      $('shareNote').textContent = canShare ? '' : 'This browser can’t open the share sheet here. Use Download PDF (it goes to Files › Downloads on iPhone), or Open PDF and tap the share button.';
+      $('form').hidden = true; $('done').hidden = false; EA.sendH(); EA.toTop(); window.scrollTo(0, 0);
+    }catch(x){ err.textContent = 'Couldn’t build the PDF: ' + x.message + '. Try again.'; }
+    btn.disabled = false; btn.textContent = 'Create the task PDF';
+  };
+  $('share').onclick = async function(){
+    try{ await navigator.share({files: [pdfFile], title: pdfFile.name}); $('shareNote').textContent = ''; }
+    catch(x){ if(x && x.name !== 'AbortError') $('shareNote').textContent = 'The share sheet didn’t open (' + x.message + '). Use Download PDF or Open PDF instead.'; }
+  };
+  $('edit').onclick = function(){ $('done').hidden = true; $('form').hidden = false; EA.sendH(); };
+  $('newt').onclick = function(){
+    FIELDS.forEach(function(k){ if(k !== 'by') $(k).value = ''; }); $('to').dispatchEvent(new Event('change'));
+    document.querySelectorAll('input[name=pri]').forEach(function(r){ r.checked = r.value === 'Today'; });
+    shots = []; drawShots(); saveDraft(); $('done').hidden = true; $('form').hidden = false; EA.sendH(); window.scrollTo(0, 0);
+  };
+  show();
+})();
+</script>
+</body>
+</html>
