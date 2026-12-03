@@ -94,7 +94,8 @@
     refEls = Array.prototype.slice.call(card.children).filter(function(x){ return x !== host; });
   }
   function showGuide(on){
-    host.hidden = !on; refEls.forEach(function(x){ x.style.display = on ? 'none' : ''; });
+    host.hidden = !on;
+    Array.prototype.forEach.call(host.parentNode.children, function(x){ if(x !== host) x.style.display = on ? 'none' : ''; });
     EA.sendH(); EA.toTop(); if(!on || !document.documentElement.classList.contains('embedded')) window.scrollTo(0, 0);
   }
 
@@ -355,6 +356,8 @@
       EA.sendH();
     }
   }
+
+  window.EATrouble = {start: start};
 
   // ---------- hook into the page ----------
   document.addEventListener('DOMContentLoaded', function(){
