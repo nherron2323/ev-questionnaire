@@ -68,18 +68,19 @@
     var w = document.createElement('div'); w.className = 'tg-photo';
     function draw(){
       w.innerHTML = '<div class="tg-ph-h"><b>📷 ' + esc(label) + '</b></div><div class="tg-thumbs"></div>' +
-        '<label class="btn quiet tg-add"><input type="file" accept="image/*" capture="environment" multiple hidden>' + (list.length ? 'Add another photo' : 'Take photo') + '</label>';
+        '<div class="tg-addrow"><label class="btn quiet tg-add"><input type="file" accept="image/*" capture="environment" hidden>\ud83d\udcf7 ' + (list.length ? 'Take another' : 'Take photo') + '</label>' +
+        '<label class="btn quiet tg-add"><input type="file" accept="image/*" multiple hidden>\u2b06 Upload photo</label></div>';
       var th = $('.tg-thumbs', w);
       list.forEach(function(src, i){
         var f = document.createElement('figure'); f.innerHTML = '<img alt="Photo ' + (i + 1) + '" src="' + src + '"><button type="button" aria-label="Remove photo">×</button>';
         $('button', f).onclick = function(){ list.splice(i, 1); draw(); onChange(); };
         th.appendChild(f);
       });
-      $('input', w).onchange = async function(e){
+      w.querySelectorAll('input[type=file]').forEach(function(inp){ inp.onchange = async function(e){
         var files = Array.prototype.slice.call(e.target.files || []);
         for(var i = 0; i < files.length; i++){ var d = await shrink(files[i]); if(d) list.push(d); }
         draw(); onChange();
-      };
+      }; });
       EA.sendH();
     }
     draw();

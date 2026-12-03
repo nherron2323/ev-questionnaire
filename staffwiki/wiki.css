@@ -128,7 +128,8 @@ html.embedded main{padding-bottom:16px}
 .tg-thumbs figure{position:relative;margin:0;width:88px;height:88px}
 .tg-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:8px}
 .tg-thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:16px;line-height:1;cursor:pointer}
-.tg-add{display:inline-flex;cursor:pointer;background:#fff;border:1.5px solid var(--line);color:var(--navy2)}
+.tg-addrow{display:flex;flex-wrap:wrap;gap:8px}
+.tg-add{display:inline-flex;cursor:pointer;background:#fff;border:1.5px solid var(--line);color:var(--navy2);flex:1;min-width:140px;min-height:44px;font-size:14px}
 .tg-log{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
 .tg-log h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .tg-log ol{margin:0;padding-left:22px}
