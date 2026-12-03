@@ -105,6 +105,12 @@ window.EA_PLATES = {
         'Mitsubishi': {add:'Mitsubishi: S2–S3 reads a DC voltage that moves around while the units talk. Steady or zero means no communication.'},
         '*': {add:'Use the terminal voltages in this model’s service manual.'}
       },
+      'ofan.s4': {
+        'Fujitsu': {add:'Fujitsu (code 97): check the main PCB output at the fan connector against the outdoor wiring diagram; the control supply should be 15 V \u00b1 1.5 V. If it isn\u2019t, Fujitsu says replace the main PCB.'}
+      },
+      'ofan.s1': {
+        'Fujitsu': {add:'Fujitsu (code 97): with the unit off, check the fan isn\u2019t caught, dropped off the shaft or locked. A bad fan or bearing gets replaced.'}
+      },
       'comms.s4': {
         'Tosot': {add:'Inspect the whole run, not just the ends.'}
       }

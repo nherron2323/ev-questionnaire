@@ -57,7 +57,7 @@
             (src ? '<a class="csrc" href="' + src[1] + '" target="_blank" rel="noopener">Source: ' + esc(src[0]) + '</a>' : '') + '</div></div>';
         }).join('');
         out.querySelectorAll('.cgo').forEach(function(btn){
-          btn.onclick = function(){ var r = res[+btn.getAttribute('data-i')].r; EATrouble.start(r[5], r[0] + ' code ' + (r[2] || '') + ': ' + r[3]); };
+          btn.onclick = function(){ var r = res[+btn.getAttribute('data-i')].r; EATrouble.start(r[5], r[0] + ' code ' + (r[2] || '') + ': ' + r[3], {brand: r[0], code: r[2] || '\u2014', name: r[3], check: r[4]}); };
         });
       }
       if(window.EA) EA.sendH();

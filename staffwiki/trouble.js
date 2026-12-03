@@ -100,10 +100,10 @@
     EA.sendH(); EA.toTop(); if(!on || !document.documentElement.classList.contains('embedded')) window.scrollTo(0, 0);
   }
 
-  function start(flowId, symptom){
+  function start(flowId, symptom, code){
     var tech = ''; try{ tech = localStorage.getItem('ea-staff-name') || ''; }catch(e){}
     S = {flow: flowId, job: {tech: tech, customer:'', address:'', equip:'', complaint: symptom || ''},
-         started: new Date().toISOString(), cur: null, log: [], pending: [], endPhotos: [], intake: {plate:[], equip:[], issue:[]}, intakeDone: false, work:'', status:'', chain: [flowId]};
+         code: code || null, started: new Date().toISOString(), cur: null, log: [], pending: [], endPhotos: [], intake: {plate:[], equip:[], issue:[]}, intakeDone: false, work:'', status:'', chain: [flowId]};
     if(INTAKE){
       S.intake = JSON.parse(JSON.stringify(P.intake));
       if(P.unit) S.unit = JSON.parse(JSON.stringify(P.unit));
@@ -345,6 +345,7 @@
     var num = S.log.length + 1, warned = false;
     host.innerHTML =
       '<div class="tg-top"><button type="button" class="btn quiet" data-back>' + (S.log.length ? '← Previous step' : INTAKE ? '← Equipment photos' : '← Job details') + '</button><span class="tg-tag">Step ' + num + '</span></div>' +
+      (S.code ? '<p class="tg-codebar">Chasing <b>' + esc(S.code.brand) + ' code ' + esc(S.code.code) + '</b>: ' + esc(S.code.name) + '</p>' : '') +
       '<div class="tg-step"><h2 class="tg-h">' + esc(n.t) + '</h2>' + (n.d ? '<p class="tg-d">' + n.d + '</p>' : '') +
       (function(){ var nt = noteFor(id), w = nt && nt.warn ? nt.warn : n.warn;
         return (w ? '<div class="callout stop">' + w + '</div>' : '') + (nt && nt.add ? '<p class="tg-bnote">' + esc(nt.add) + '</p>' : ''); })() +
@@ -437,7 +438,7 @@
       'ul{margin:4px 0 0;padding-left:18px}</style></head><body>' +
       '<div class="hd"><h1>ElectricAce troubleshooting visit</h1><p>' + esc(PAGE) + ' · ' + esc(titles) + '</p></div>' +
       '<div class="sec"><h2>Job</h2><table class="kv">' +
-      [['Customer', j.customer], ['Service address', j.address + (j.gps ? ' (GPS ' + j.gps + ')' : '')], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Equipment / location', j.equip], ['Unit (from data plate)', S.unit && S.unit.brand ? [S.unit.brand, S.unit.series, S.unit.model && 'model ' + S.unit.model, S.unit.serial && 'serial ' + S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' \u00b7 ') : ''], ['Complaint', j.complaint]]
+      [['Customer', j.customer], ['Service address', j.address + (j.gps ? ' (GPS ' + j.gps + ')' : '')], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Equipment / location', j.equip], ['Unit (from data plate)', S.unit && S.unit.brand ? [S.unit.brand, S.unit.series, S.unit.model && 'model ' + S.unit.model, S.unit.serial && 'serial ' + S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' \u00b7 ') : ''], ['Error code', S.code ? S.code.brand + ' ' + S.code.code + ': ' + S.code.name : ''], ['Complaint', j.complaint]]
         .map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1] || '—') + '</td></tr>'; }).join('') + '</table></div>' +
       equipHtml() +
       '<div class="sec"><h2>Result</h2><div class="find"><b>' + esc(f.t) + '</b>' + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +

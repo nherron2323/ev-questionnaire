@@ -82,3 +82,82 @@ Object.assign(window.EA_FLOWS._ends, {
   e_size: {end:true, t:'Wire or breaker doesn’t match the nameplate', fix:['Correct the wire or breaker size before leaving.']},
   e_done: {end:true, t:'Installation checked and running', fix:['Photos of nameplate, disconnect and terminals are on this report.']}
 });
+
+/* ---------- component tests, reached from error codes ---------- */
+Object.assign(window.EA_FLOWS, {
+  ofan: {title:'Outdoor fan motor fault', equip:'Make, model, error code', start:'s1', steps:{
+    s1: {t:'Spin the fan by hand', d:'Unit off at the disconnect. Turn the outdoor fan by hand. Is it caught on something, loose on the shaft, iced in, or is the motor locked or rough?', warn:'Disconnect off and wait the label time for the inverter to discharge before reaching in.', photo:'Fan blade and motor', opts:[['Blocked, iced, or blade loose','e_fanblock'],['Motor locked, rough or noisy bearing','e_ofanmotor'],['Spins freely','s2']]},
+    s2: {t:'Check heat around the motor and coil', d:'Is the coil packed with debris, or is something next to the unit (dryer vent, another condenser, sun-baked wall) making it very hot around the motor?', photo:'Outdoor coil and surroundings', opts:[['Coil blocked or heat source nearby','e_ofanheat'],['Normal','s3']]},
+    s3: {t:'Check the fan motor connector', d:'Power off. At the outdoor board, check the fan motor plug: seated fully, no burnt, corroded or pushed-back pins, wires not chafed through the cabinet.', photo:'Fan motor connector at the board', opts:[['Loose, burnt or damaged','e_ofanconn'],['Good','s4']]},
+    s4: {t:'Check the board output to the fan', d:'Power on with a call for heat or cool. At the board side of the fan connector, measure the outputs shown on the unit’s wiring diagram: the low-voltage control supply (many boards use 15 V DC), the speed signal, and the high-voltage DC motor supply on DC-fan units.', warn:'High-voltage DC on inverter boards. Meter rated CAT III, one hand, no jewelry.', read:'Control V / speed signal / motor supply V', photo:'Meter on the fan connector', opts:[['Outputs missing or out of range','e_ofanboard'],['Outputs correct, fan doesn’t run','e_ofanmotor'],['Fan runs now','s5']]},
+    s5: {t:'Watch it run', d:'Let it run 10 minutes. Does the fan keep running at steady speed, and does the code stay clear?', opts:[['Runs and stays clear','e_ofanok'],['Stops or the code comes back','e_ofanmotor']]}
+  }},
+
+  ifan: {title:'Indoor fan motor fault', equip:'Make, model, error code', start:'s1', steps:{
+    s1: {t:'Check the blower wheel', d:'Power off. Open the front and turn the blower wheel by hand. Look for a dirty or moldy wheel, something caught, a wheel loose on the shaft, or a rough motor.', photo:'Blower wheel', opts:[['Dirty, blocked or loose wheel','e_ifanclean'],['Motor rough or locked','e_ifanmotor'],['Turns freely and clean','s2']]},
+    s2: {t:'Check the fan motor connector', d:'At the indoor board, check the fan motor plug for loose, burnt or corroded pins and chafed wires.', photo:'Fan motor connector', opts:[['Bad connector','e_ifanconn'],['Good','s3']]},
+    s3: {t:'Check the board output to the fan', d:'Power on and call for operation. Measure the fan connector outputs listed on the wiring diagram: control supply, speed signal and motor supply. Check the motor’s feedback signal if the diagram shows one.', warn:'Line and high-voltage DC on the board.', read:'Readings at the fan connector', opts:[['Outputs missing','e_ifanboard'],['Outputs correct, fan doesn’t run or no feedback','e_ifanmotor'],['Runs normally now','e_ofanok']]}
+  }},
+
+  sensor: {title:'Temperature sensor (thermistor) fault', equip:'Make, model, error code', start:'s1', steps:{
+    s1: {t:'Find the sensor', d:'Use the error code to identify which sensor (room, indoor coil, outdoor air, outdoor coil, discharge, heat sink). Locate it and trace its wire back to the board.', photo:'The sensor and its connector', opts:[['Found it','s2']]},
+    s2: {t:'Inspect wire and connector', d:'Power off. Check the plug at the board and the wire along its run: pinched, chewed, melted on a hot line, or a corroded pin.', opts:[['Damage found','e_sensorwire'],['Looks good','s3']]},
+    s3: {t:'Measure the sensor', d:'Unplug the sensor and measure its resistance. Note the temperature where the sensor sits (thermometer on the pipe or in the air). Compare to the resistance-temperature chart in the service manual.', read:'Ohms / temperature at sensor', photo:'Meter reading', opts:[['Open (OL) or near 0 Ω','e_sensorbad'],['Way off the chart','e_sensorbad'],['Matches the chart','s4']]},
+    s4: {t:'Reconnect and retest', d:'Plug it back in firmly, power cycle for 3 minutes, and run the unit. Does the code return?', opts:[['Code returns with a good sensor','e_sensorboard'],['Clears and stays clear','e_sensorok']]}
+  }},
+
+  ipm: {title:'Overcurrent, voltage or power module fault', equip:'Make, model, error code', start:'s1', steps:{
+    s1: {t:'Measure supply voltage', d:'At the outdoor unit terminal block, measure L1–L2 at rest, then during compressor start. It should stay within about 10% of the nameplate voltage.', read:'Volts at rest / during start', photo:'Meter at the terminal block', opts:[['Low, high or drops hard on start','e_ipmsupply'],['Steady and in range','s2']]},
+    s2: {t:'Check connections', d:'Power off. Tighten the supply and interconnect terminals at both units and the disconnect. Look for heat discoloration.', photo:'Terminal block', opts:[['Loose or burnt terminal','e_ipmconn'],['Tight and clean','s3']]},
+    s3: {t:'Check airflow and fans', d:'Outdoor coil clean, outdoor fan running, indoor filters and coil clean? A blocked coil makes the compressor draw high current.', opts:[['Dirty coil, filters, or a fan not running','e_ipmairflow'],['Airflow is good','s4']]},
+    s4: {t:'Test the compressor windings', d:'Power off, wait for the inverter to discharge, unplug the compressor leads. Measure resistance between the three terminals (should be low and equal) and megger each terminal to ground.', warn:'Wait the label time and measure the DC bus before unplugging anything.', read:'U–V / V–W / W–U ohms, MΩ to ground', opts:[['Unequal, open, or shorted to ground','e_ipmcomp'],['Equal and no short to ground','s5']]},
+    s5: {t:'When does it trip?', d:'Reconnect, power cycle and run. Note when the code appears.', opts:[['Right at compressor start','e_ipmboard'],['After running a while','e_ipmload']]}
+  }},
+
+  press: {title:'Pressure, discharge temperature or charge fault', equip:'Make, model, error code', start:'s1', steps:{
+    s1: {t:'Check the service valves', d:'Especially on a new install: are both service valves at the outdoor unit fully open (back-seated)?', photo:'Service valves', opts:[['A valve is closed or partly closed','e_pressvalve'],['Both fully open','s2']]},
+    s2: {t:'Check airflow', d:'Outdoor coil clean and clear of plants, outdoor fan running, indoor filters and coil clean, indoor fan running?', opts:[['Airflow problem found','e_pressair'],['Airflow is good','s3']]},
+    s3: {t:'Look for a leak', d:'Check flare joints indoors and out, the service valve caps and the line set for oil stains or frost. Note any refrigerant smell.', photo:'Any oil stain or suspect joint', opts:[['Oil stain or suspected leak','e_handoff'],['Nothing visible','s4']]},
+    s4: {t:'Power cycle and run', d:'Power cycle for 3 minutes, then run 15 minutes. Does the code return?', opts:[['Code returns','e_handoff'],['Stays clear','e_pressok']]}
+  }},
+
+  valve4: {title:'Reversing (4-way) valve fault', equip:'Make, model, error code', start:'s1', steps:{
+    s1: {t:'Check the coil signal', d:'Run in heat (or the mode the manual says energizes the valve). Measure the voltage at the 4-way valve coil connector on the outdoor board.', read:'Volts at coil', opts:[['No voltage when it should be on','e_valveboard'],['Voltage present','s2']]},
+    s2: {t:'Check the coil', d:'Power off. Unplug and measure the coil resistance; check the coil is seated on the valve body.', read:'Coil ohms', photo:'Valve coil', opts:[['Open or shorted coil','e_valvecoil'],['Coil good','e_handoff']]}
+  }},
+
+  board: {title:'Control board or memory (EEPROM) fault', equip:'Make, model, error code', start:'s1', steps:{
+    s1: {t:'Power cycle', d:'Turn off at the disconnect for 3 minutes, then back on. Does the code return?', opts:[['Clears and stays clear','e_boardok'],['Comes back','s2']]},
+    s2: {t:'Inspect the board', d:'Look for water, burn marks, swollen capacitors, insects, or loose plugs. After a board swap, check that jumpers or address/capacity settings were moved from the old board.', photo:'The board', opts:[['Loose plug or settings wrong','e_boardfix'],['Damage or nothing found','e_boardreplace']]}
+  }}
+});
+Object.assign(window.EA_FLOWS._ends, {
+  e_fanblock: {end:true, t:'Fan blocked, iced or blade loose', fix:['Clear the obstruction or ice; tighten or replace the blade.','If it iced up, check defrost operation.']},
+  e_ofanheat: {end:true, t:'Outdoor coil blocked or too hot around the unit', fix:['Clean the coil, clear the area, fix any heat source.','Clear the code and confirm the fan runs steady.']},
+  e_ofanconn: {end:true, t:'Fan motor connector or wiring fault', fix:['Repair or replace the connector or wiring.','Retest; check the board output if it returns.']},
+  e_ofanboard: {end:true, t:'Outdoor board not driving the fan', fix:['Replace the outdoor main board (match the part number).','Confirm the fan motor isn’t shorted first so it doesn’t kill the new board.']},
+  e_ofanmotor: {end:true, t:'Outdoor fan motor failed', fix:['Replace the outdoor fan motor; photograph its label for the part number.','Some makers (Fujitsu) say to replace the main board with it. Check the service manual.']},
+  e_ofanok: {end:true, t:'Fan running normally', fix:['Record the readings. If the code returns, the motor or board is intermittent.']},
+  e_ifanclean: {end:true, t:'Blower wheel dirty, blocked or loose', fix:['Clean the wheel and coil, tighten the set screw.','Retest airflow.']},
+  e_ifanconn: {end:true, t:'Indoor fan connector or wiring fault', fix:['Repair the connector or wiring and retest.']},
+  e_ifanboard: {end:true, t:'Indoor board not driving the fan', fix:['Replace the indoor control board.']},
+  e_ifanmotor: {end:true, t:'Indoor fan motor failed', fix:['Replace the indoor fan motor (part number from its label).']},
+  e_sensorwire: {end:true, t:'Sensor wire or connector damaged', fix:['Repair the wire or replace the sensor; secure it away from hot lines.']},
+  e_sensorbad: {end:true, t:'Failed temperature sensor', fix:['Replace the sensor with the correct part; clip it in the original spot and insulate it.']},
+  e_sensorboard: {end:true, t:'Sensor tests good, board misreading it', fix:['Replace the control board that reads that sensor.']},
+  e_sensorok: {end:true, t:'Cleared after reseating', fix:['Likely a loose connection. Note it; replace the sensor if it returns.']},
+  e_ipmsupply: {end:true, t:'Supply voltage problem', fix:['Fix the supply: loose connections, undersized wire, utility voltage.','Record readings for the office.']},
+  e_ipmconn: {end:true, t:'Loose or burnt terminal', fix:['Repair or replace the terminal block and wiring; torque.']},
+  e_ipmairflow: {end:true, t:'Airflow causing high current', fix:['Clean coils and filters; fix any fan that isn’t running.']},
+  e_ipmcomp: {end:true, t:'Compressor winding fault', fix:['Compressor is shorted or open. Refer to the HVAC tech for compressor replacement.']},
+  e_ipmboard: {end:true, t:'Outdoor board / power module fault', fix:['Trips at start with good windings and supply: replace the outdoor inverter board (IPM).']},
+  e_ipmload: {end:true, t:'Overload after running', fix:['Recheck airflow and charge. Refer to the HVAC tech if airflow is good.']},
+  e_pressvalve: {end:true, t:'Service valve closed', fix:['Open both valves fully, replace the caps, and run the unit.','If it ran with a valve closed, have the HVAC tech check the compressor and charge.']},
+  e_pressair: {end:true, t:'Airflow causing the pressure fault', fix:['Clean coils and filters, clear plantings, fix fans.']},
+  e_pressok: {end:true, t:'Cleared after reset', fix:['Watch for the code to return; refer to the HVAC tech if it does.']},
+  e_valveboard: {end:true, t:'Board not energizing the valve', fix:['Replace the outdoor board.']},
+  e_valvecoil: {end:true, t:'Failed 4-way valve coil', fix:['Replace the coil.']},
+  e_boardok: {end:true, t:'Cleared after power cycle', fix:['Note it. Replace the board if it returns.']},
+  e_boardfix: {end:true, t:'Loose plug or board settings', fix:['Reseat plugs; move jumpers or set address/capacity to match the old board.']},
+  e_boardreplace: {end:true, t:'Control board fault', fix:['Replace the board with the exact part number.']}
+});

@@ -196,3 +196,6 @@ html.embedded main{padding-bottom:16px}
 .tg-uline{margin:6px 0 0;font-size:14.5px;color:var(--ok)}
 .tg-uline:empty{display:none}
 .cunit{margin:0 0 10px;font-size:14px;color:var(--navy2)}
+
+.tg-codebar{background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font-size:14px;margin:0 0 12px}
+.tg-codebar b{color:var(--amber)}
