@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HVAC Troubleshooting — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+<script src="gate.js" data-gate></script>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>HVAC troubleshooting</h1><p>Air-source heat pumps and mini-splits, electrical side. Refrigerant work goes to an EPA 608 certified tech.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <div class="callout stop"><b>Inverter units hold a charge.</b> After shutting the disconnect, wait the time on the unit's label and measure the DC bus before touching the board. Discharge run capacitors on conventional units before handling them.</div>
+  <div class="callout">Read the error code first: the indoor unit's blinking LED, the remote or the manufacturer's app. Look it up in that model's service manual; codes differ between brands and series.</div>
+  <div class="findbar"><input id="find" type="search" placeholder="Search: no power, communication, GFCI, thermostat…" aria-label="Search this page"></div>
+  <p id="none" hidden>Nothing matches that search.</p>
+
+  <div class="ref">
+
+  <details><summary>No power, nothing runs</summary><div class="body">
+    <ol>
+      <li>Breaker on? Disconnect on? Fuses in a fused disconnect good?</li>
+      <li>Measure 240 V at the disconnect line side, then load side, then at the outdoor unit's terminal block.</li>
+      <li>GFCI breaker tripped? See GFCI tripping below.</li>
+      <li>Mini-splits powered from the outdoor unit: confirm power at the outdoor block before chasing the indoor head.</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Indoor and outdoor won't talk (communication errors)</summary><div class="body">
+    <ul>
+      <li>Most ductless systems (Mitsubishi and many others) run power and signal on the same interconnect: <span class="kbd">S1</span>–<span class="kbd">S2</span> carry 240 V AC, <span class="kbd">S3</span> is the signal. On Mitsubishi, S2 to S3 reads a DC voltage that moves around while the units talk.</li>
+      <li>Wiring must match terminal for terminal at both ends. Swapped S2/S3 is the most common cause after a new install.</li>
+      <li>Use the cable the manufacturer specifies (typically 14/4 stranded with ground, or shielded where called for). No splices in the interconnect. Tighten every terminal.</li>
+      <li>Keep the interconnect away from line-voltage runs and long parallel runs with other cables where possible.</li>
+      <li>Power cycle at the disconnect for a full minute after fixing wiring; some systems only check comms on startup.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>GFCI breaker trips on the condenser</summary><div class="body">
+    <ul>
+      <li>210.8(F) puts outdoor outlets, including condensers, on GFCI. Inverter compressors leak small currents through their drive filters, and some GFCI breakers trip on it.</li>
+      <li>Confirm there's no real fault first: megger the compressor and line (unit disconnected) and look for water in the disconnect or whip.</li>
+      <li>Try a GFCI breaker the manufacturer has tested with that equipment, or ask the manufacturer for their guidance.</li>
+      <li>Talk to the inspector before changing protection. Write down the unit model and what you found on the worksheet.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Outdoor unit won't start, hums or clicks (conventional units)</summary><div class="body">
+    <ul>
+      <li>Check for 24 V across the contactor coil when there's a call. No 24 V: thermostat, low-voltage wiring, or a safety switch is open.</li>
+      <li>24 V present but contactor doesn't pull in: bad contactor. Pulled in but no 240 V out: burned contacts.</li>
+      <li>Fan or compressor hums but won't run: test the run capacitor with a meter that reads microfarads. Replace it if it's outside the tolerance printed on it.</li>
+      <li>Compressor still won't start with a good capacitor and voltage: hand off to the HVAC tech.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Thermostat and low-voltage wiring</summary><div class="body">
+    <div class="tbl"><table>
+      <tr><th>Terminal</th><th>What it does</th></tr>
+      <tr><td>R / Rc / Rh</td><td class="l">24 V hot from the transformer</td></tr>
+      <tr><td>C</td><td class="l">24 V common. Needed by most smart thermostats.</td></tr>
+      <tr><td>Y / Y1 / Y2</td><td class="l">Compressor, stage 1 / stage 2</td></tr>
+      <tr><td>G</td><td class="l">Indoor fan</td></tr>
+      <tr><td>O</td><td class="l">Reversing valve energized in cooling (most brands)</td></tr>
+      <tr><td>B</td><td class="l">Reversing valve energized in heating (Rheem/Ruud and some others)</td></tr>
+      <tr><td>W / W2 / AUX / E</td><td class="l">Backup or emergency heat</td></tr>
+    </table></div>
+    <ul>
+      <li>Heating blows cold and cooling blows warm: thermostat set to O when the system needs B, or the reverse.</li>
+      <li>Smart thermostat keeps rebooting or goes blank: no C wire, or a weak transformer. Add a C wire or an adapter.</li>
+      <li>Ductless units usually need the manufacturer's own interface to use a third-party thermostat.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>"It's blowing cold air in heat mode" and other normal behavior</summary><div class="body">
+    <ul>
+      <li><b>Defrost:</b> in cold, damp weather the outdoor unit stops its fan and may steam for a few minutes. The indoor unit may stop blowing during defrost. Normal.</li>
+      <li>Supply air from a heat pump feels cooler than a furnace (often 90–100 °F) even when it's working right.</li>
+      <li>Cold-climate units slow down and run long at low temperatures. That's how they're designed to run.</li>
+      <li>Unit stops for several minutes after a power cycle: built-in restart delay to protect the compressor.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Water leaking from an indoor head</summary><div class="body">
+    <p>Clogged drain line or pan, a condensate pump that's failed, or the head isn't level. Clear the drain and check the pump's float. If the coil is icing, the system may be low on refrigerant or the filters are blocked: clean the filters, then hand off to the HVAC tech.</p>
+  </div></details>
+
+  <details><summary>Before you leave</summary><div class="body">
+    <ul>
+      <li>Wire and breaker match the nameplate MCA and MOCP.</li>
+      <li>Disconnect within sight of the unit; whip and fittings tight and sealed.</li>
+      <li>Error code cleared and system run in heat and cool.</li>
+      <li>Photos of the nameplate, disconnect and terminal blocks on the worksheet.</li>
+    </ul>
+  </div></details>
+
+  </div>
+</div></div></main>
+<footer>ElectricAce · 845.299.9635 · electricace.com</footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Troubleshooting — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+<script src="gate.js" data-gate></script>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Generator troubleshooting</h1><p>Home standby generators and automatic transfer switches. Written around Generac air-cooled units; the logic holds for other brands.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <div class="callout stop"><b>Safety first:</b> put the controller in OFF and pull the 7.5 A control fuse before working on the engine or wiring. A unit in AUTO can start without warning. The transfer switch has utility power on it even with the generator off. Shut the gas off at the generator's valve before opening any fuel fitting.</div>
+  <div class="callout">Start every call by reading the controller's alarm log (or Mobile Link history) and writing the alarm, date and run hours on the worksheet. Use the model's own service manual for exact values.</div>
+  <div class="findbar"><input id="find" type="search" placeholder="Search: overcrank, low oil, battery, transfer…" aria-label="Search this page"></div>
+  <p id="none" hidden>Nothing matches that search.</p>
+
+  <div class="ref">
+
+  <details><summary>Overcrank (cranks but won't start)</summary><div class="body">
+    <ol>
+      <li><b>Gas:</b> is the valve at the unit open? Other gas appliances working? On propane, check tank level and that the tank valve is fully open.</li>
+      <li><b>Gas pressure at the unit:</b> measure static and running pressure at the test port with a manometer. Low running pressure means an undersized line, undersized meter or regulator, or a regulator that's freezing. Compare to the spec sheet range for natural gas or LP.</li>
+      <li><b>Fuel selection:</b> make sure the unit is set up for the fuel it's on (NG vs LP).</li>
+      <li><b>New install or after gas work:</b> air in the line. Bleed per the manual.</li>
+      <li><b>Battery:</b> slow cranking can cause overcrank. See Low battery.</li>
+      <li>Then check spark, air filter and the fuel solenoid (listen for it clicking, check its voltage while cranking).</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Low oil pressure</summary><div class="body">
+    <ul>
+      <li>Check the oil level on level ground. Top up with the oil type in the manual (synthetic for cold-weather starts).</li>
+      <li>If the level is right and it still trips: check the low oil pressure switch and its wire. Confirm actual pressure with a gauge before replacing the switch.</li>
+      <li>Oil loss between services: look for leaks, and note it. Burning oil can mean a worn engine.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>RPM sense loss, underspeed, overspeed</summary><div class="body">
+    <ul>
+      <li><b>RPM sense loss:</b> the controller can't see engine speed. Often a weak battery dropping voltage while cranking, a loose connection, or low fuel pressure making it stumble.</li>
+      <li><b>Underspeed:</b> fuel starving under load (gas pressure drops when it loads up), dirty air filter, overload, or a throttle/stepper motor issue.</li>
+      <li><b>Overspeed:</b> throttle or governor problem. Check the stepper motor and linkage. Don't keep restarting an overspeed unit.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Low battery, charger warning, battery problem</summary><div class="body">
+    <ul>
+      <li>The charger runs off 120 V utility power supplied from the transfer switch (the T1 circuit on Generac). No 120 V at the unit means no charging: check the fuse in the transfer switch and the T1 wiring.</li>
+      <li>Load test the battery. Air-cooled Generac units take a group 26R, 12 V; match CCA to the spec. Batteries usually need replacing every 3–4 years.</li>
+      <li>Clean and tighten the terminals; corrosion causes slow cranking and false alarms.</li>
+      <li>After replacing, clear the alarm and run a manual exercise.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>High temperature</summary><div class="body">
+    <ul>
+      <li>Blocked airflow: leaves, snow, mulch, plantings or a wall too close to the louvers. Check the install clearances.</li>
+      <li>Rodent nests in the enclosure. Clean them out and look for chewed wires.</li>
+      <li>Running overloaded for long periods. Check which loads the customer runs during outages and the load management setup.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Undervoltage or overvoltage</summary><div class="body">
+    <ul>
+      <li>Undervoltage while loaded: overload or engine bogging (see Underspeed). Clamp the output while loaded.</li>
+      <li>At no load: check the output breaker, the main line circuit breaker on the unit, and the alternator sense wiring. Measure at the output before going further.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Utility is out but the generator didn't start</summary><div class="body">
+    <ul>
+      <li>Is the controller in <b>AUTO</b>? OFF or a tripped alarm blocks automatic starts.</li>
+      <li>Is there an active alarm? Clear it only after fixing the cause.</li>
+      <li>Utility sense: the controller watches utility voltage through the sense wires (N1/N2 on Generac) from the transfer switch. A blown sense fuse or open wire can make it think utility is present, or absent.</li>
+      <li>Is the 7.5 A control fuse in and good?</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Generator runs but won't transfer, or transfers but house is dead</summary><div class="body">
+    <ul>
+      <li>Check the generator's main line breaker is ON.</li>
+      <li>Transfer signal: the control wires between the unit and the switch (23 and 194 on Generac). Check for the transfer signal at the switch when the unit is running.</li>
+      <li>Watch the transfer switch: does the solenoid pull in? A switch that hums but doesn't move needs inspection.</li>
+      <li>Transfers but no power in the house: voltage at the switch's load lugs, then at the panel's main. Check the panel main and any load management modules (they may be holding loads off on purpose).</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Won't go back to utility, or keeps running</summary><div class="body">
+    <p>After utility returns, the switch waits a set time, transfers back, then the engine cools down for a few minutes before stopping. If it stays on generator, measure utility voltage at the switch and check the utility sense wiring and fuse. Confirm the utility itself is steady (a brownout won't let it retransfer).</p>
+  </div></details>
+
+  <details><summary>Exercise not running, Mobile Link offline</summary><div class="body">
+    <ul>
+      <li>Exercise schedule resets if the controller lost power (battery removed). Reset the date, time and exercise day.</li>
+      <li>Mobile Link offline: Wi-Fi password changed, router moved, weak signal at the unit. Re-run the setup from the app. Cellular modules need an active subscription.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Maintenance checklist</summary><div class="body">
+    <ul>
+      <li>Oil and filter, air filter, spark plugs per the manual's interval (first oil change after the break-in hours, then on schedule or yearly).</li>
+      <li>Battery load test and terminals.</li>
+      <li>Clear vegetation and debris; check the pad is level.</li>
+      <li>Inspect the gas line, sediment trap and flex connector.</li>
+      <li>Test a real transfer: shut the utility disconnect in the transfer switch, confirm it starts, transfers and carries load, then restore.</li>
+      <li>Read and record the alarm log and run hours.</li>
+    </ul>
+  </div></details>
+
+  </div>
+</div></div></main>
+<footer>ElectricAce · 845.299.9635 · electricace.com</footer>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrical Troubleshooting — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+<script src="gate.js" data-gate></script>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Electrical troubleshooting</h1><p>Common residential service calls, in the order we check them.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <div class="callout stop"><b>Before you open anything:</b> test your meter on a known live source, test the circuit, then test the meter again (live-dead-live). Lock out and tag the breaker. Wear PPE rated for the panel you're in. Anyone can stop the job if it isn't safe.</div>
+  <div class="findbar"><input id="find" type="search" placeholder="Search: GFCI, flicker, neutral, aluminum…" aria-label="Search this page"></div>
+  <p id="none" hidden>Nothing matches that search.</p>
+
+  <div class="ref">
+
+  <details><summary>Dead outlet or dead circuit</summary><div class="body">
+    <ol>
+      <li><b>Ask what changed.</b> New appliance, storm, renovation, a breaker that tripped once?</li>
+      <li><b>Breakers:</b> look for one in the middle position. Reset fully off, then on. AFCI/GFCI breakers may show a trip indicator.</li>
+      <li><b>GFCI upstream:</b> a tripped GFCI in a bathroom, garage, basement or outdoors often feeds outlets in other rooms. Press reset on every GFCI you can find.</li>
+      <li><b>Measure at the outlet:</b> hot-to-neutral, hot-to-ground, neutral-to-ground. Hot-to-ground good but hot-to-neutral low or zero means an open neutral upstream.</li>
+      <li><b>Find the last good outlet</b> on the run and the first dead one. The fault is almost always at one of those two boxes: a burned backstab, loose wire nut or broken conductor.</li>
+      <li>Move any backstabbed wires to the screw terminals or pigtail them while you're in the box.</li>
+    </ol>
+  </div></details>
+
+  <details><summary>Lights flicker or dim, voltage swings</summary><div class="body">
+    <ul>
+      <li><b>One fixture:</b> lamp or dimmer compatibility (LED on an old dimmer), loose lamp, loose splice in that box.</li>
+      <li><b>One circuit:</b> loose connection on that circuit or at its breaker. Check with an IR camera under load, then tighten or replace.</li>
+      <li><b>Whole house, worse when big loads start:</b> measure each leg to neutral at the main. Normal is about 120/120 (114–126 V). If one leg goes high while the other goes low (for example 135/105) when a load runs, suspect a <b>lost or loose service neutral</b>.</li>
+    </ul>
+    <div class="callout stop">A lost service neutral can burn up electronics and overheat neutrals. Turn off sensitive loads, tell the customer, and call the utility (Central Hudson in most of our area) for the drop or meter side. Check and tighten the neutral at the meter base and main if it's on our side.</div>
+  </div></details>
+
+  <details><summary>Breaker keeps tripping</summary><div class="body">
+    <h4>Sort out which kind of trip</h4>
+    <ul>
+      <li><b>Overload:</b> trips after running a while, more with heaters, hair dryers, space heaters. Clamp the circuit. Move loads or add a circuit.</li>
+      <li><b>Short circuit:</b> trips instantly when reset or when one thing is switched on. Disconnect loads and isolate halves of the run.</li>
+      <li><b>Ground fault (GFCI):</b> moisture, damaged cord, a shared neutral, or a neutral touching ground somewhere down the line.</li>
+      <li><b>Arc fault (AFCI):</b> loose connections, damaged cable (nails, staples), shared neutrals, some motors and older vacuums. Read the breaker's trip indicator if it has one.</li>
+    </ul>
+    <h4>Tools</h4>
+    <ul>
+      <li>Insulation resistance test (megger) with the circuit off and loads unplugged: 500 V test on 120/240 V wiring. Healthy readings are well into the megohms; low readings point to damage or moisture.</li>
+      <li>Clamp meter on hot and neutral together: a reading other than zero means current is leaking to ground or the neutral is shared with another circuit.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>GFCI won't reset or trips with nothing plugged in</summary><div class="body">
+    <ul>
+      <li>No power to it: it won't reset without line voltage. Check the breaker first.</li>
+      <li>Line and load swapped: power on the LOAD terminals won't let it reset. Find which pair is the feed.</li>
+      <li>Moisture in an outdoor box or a downstream outlet. Dry it, replace with a weather-resistant (WR) device and an in-use cover.</li>
+      <li>Downstream neutral tied to another circuit's neutral, or a neutral-ground touch. Disconnect the LOAD side: if it holds, the fault is downstream.</li>
+      <li>GFCIs wear out. If it won't hold with LOAD disconnected and good voltage, replace it.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Hot outlet, burnt smell, discolored panel</summary><div class="body">
+    <ul>
+      <li>Shut the circuit off and tell the customer. Don't leave it energized.</li>
+      <li>IR scan the panel under load: compare breakers and lugs. A spot much hotter than its neighbors needs attention.</li>
+      <li>Replace damaged devices, cut back to clean copper, use the correct terminal and torque.</li>
+      <li>Melted bus stabs, scorched breakers or panels with known problems (Federal Pacific Stab-Lok, Zinsco): recommend a panel replacement and write it up on the site visit worksheet with photos.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Phantom or ghost voltage</summary><div class="body">
+    <p>A high-impedance meter can read 20–80 V on a disconnected wire next to a live one (capacitive coupling). Switch to the meter's LoZ mode or use a low-impedance tester. If the reading collapses to near zero, it's ghost voltage. If it holds, the wire is really energized from somewhere.</p>
+  </div></details>
+
+  <details><summary>Aluminum branch wiring and knob-and-tube</summary><div class="body">
+    <ul>
+      <li><b>Aluminum branch wiring</b> (homes from the mid-1960s to mid-1970s): look for "AL" on the cable. Repair with listed connectors made for Al-to-Cu (AlumiConn, COPALUM) or devices marked CO/ALR. Standard wire nuts and backstabs on aluminum are a fire risk.</li>
+      <li><b>Knob-and-tube:</b> no ground, often spliced into, insulation can be brittle. Don't bury it in insulation. Quote replacement of the circuits we touch and note it on the worksheet. Many insurers ask for it to be removed.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Normal readings</summary><div class="body">
+    <div class="tbl"><table>
+      <tr><th>Measurement</th><th>Expect</th></tr>
+      <tr><td>Hot to neutral</td><td>114–126 V (120 V ±5%)</td></tr>
+      <tr><td>Hot to hot (240 V)</td><td>228–252 V</td></tr>
+      <tr><td>Neutral to ground at outlet</td><td>Under 2 V under load</td></tr>
+      <tr><td>Hot to ground</td><td>Same as hot to neutral</td></tr>
+      <tr><td>Voltage drop under load</td><td>3% or less on a branch circuit</td></tr>
+    </table></div>
+  </div></details>
+
+  </div>
+</div></div></main>
+<footer>ElectricAce · 845.299.9635 · electricace.com</footer>
+</body>
+</html>

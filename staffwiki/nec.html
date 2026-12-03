@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEC Reference — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+<script src="gate.js" data-gate></script>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>NEC reference</h1><p>Quick field tables from the 2023 NEC, the edition New York's 2025 Uniform Code adopts.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <div class="callout warn"><b>Field aid, not the code book.</b> Values are from the 2023 NEC. The 2025 NYS Uniform Code took effect December 31, 2025, and its building code points to the 2023 NEC. Local amendments, the manufacturer's instructions and the inspector have the final word.</div>
+  <div class="findbar"><input id="find" type="search" placeholder="Search: ampacity, box fill, GFCI, 250.66…" aria-label="Search this page"></div>
+  <p id="none" hidden>Nothing matches that search.</p>
+
+  <div class="ref">
+
+  <details><summary>Conductor ampacity (Table 310.16)</summary><div class="body">
+    <p>Not more than three current-carrying conductors in raceway, cable or earth, 30 °C ambient. Apply ambient and fill adjustments before choosing the breaker.</p>
+    <div class="tbl"><table>
+      <tr><th>Size</th><th>Cu 60°C</th><th>Cu 75°C</th><th>Cu 90°C</th><th>Al 60°C</th><th>Al 75°C</th><th>Al 90°C</th></tr>
+      <tr><td>14</td><td>15</td><td>20</td><td>25</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>12</td><td>20</td><td>25</td><td>30</td><td>15</td><td>20</td><td>25</td></tr>
+      <tr><td>10</td><td>30</td><td>35</td><td>40</td><td>25</td><td>30</td><td>35</td></tr>
+      <tr><td>8</td><td>40</td><td>50</td><td>55</td><td>35</td><td>40</td><td>45</td></tr>
+      <tr><td>6</td><td>55</td><td>65</td><td>75</td><td>40</td><td>50</td><td>55</td></tr>
+      <tr><td>4</td><td>70</td><td>85</td><td>95</td><td>55</td><td>65</td><td>75</td></tr>
+      <tr><td>3</td><td>85</td><td>100</td><td>115</td><td>65</td><td>75</td><td>85</td></tr>
+      <tr><td>2</td><td>95</td><td>115</td><td>130</td><td>75</td><td>90</td><td>100</td></tr>
+      <tr><td>1</td><td>110</td><td>130</td><td>145</td><td>85</td><td>100</td><td>115</td></tr>
+      <tr><td>1/0</td><td>125</td><td>150</td><td>170</td><td>100</td><td>120</td><td>135</td></tr>
+      <tr><td>2/0</td><td>145</td><td>175</td><td>195</td><td>115</td><td>135</td><td>150</td></tr>
+      <tr><td>3/0</td><td>165</td><td>200</td><td>225</td><td>130</td><td>155</td><td>175</td></tr>
+      <tr><td>4/0</td><td>195</td><td>230</td><td>260</td><td>150</td><td>180</td><td>205</td></tr>
+      <tr><td>250</td><td>215</td><td>255</td><td>290</td><td>170</td><td>205</td><td>230</td></tr>
+      <tr><td>350</td><td>260</td><td>310</td><td>350</td><td>210</td><td>250</td><td>280</td></tr>
+      <tr><td>500</td><td>320</td><td>380</td><td>430</td><td>260</td><td>310</td><td>350</td></tr>
+    </table></div>
+    <h4>Rules that change the answer</h4>
+    <ul>
+      <li><b>Small conductors, 240.4(D):</b> 14 Cu 15 A, 12 Cu 20 A, 10 Cu 30 A; 12 Al 15 A, 10 Al 25 A, unless an article like 430 or 440 allows otherwise.</li>
+      <li><b>NM cable (Romex), 334.80:</b> use the 60 °C column. 90 °C can only be used for derating.</li>
+      <li><b>Terminations, 110.14(C):</b> 100 A and under (or 14–1 AWG) use 60 °C unless the equipment is marked 75 °C; over 100 A use 75 °C.</li>
+      <li><b>Continuous loads</b> (3 hours or more: EV charging, water heaters, heat strips): breaker and conductor at 125% of the load.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Dwelling service and feeder conductors (310.12)</summary><div class="body">
+    <p>For a single-phase 120/240 V dwelling service or main feeder, the conductor can be 83% of the service rating.</p>
+    <div class="tbl"><table>
+      <tr><th>Service</th><th>Copper</th><th>Aluminum</th></tr>
+      <tr><td>100 A</td><td>4 AWG</td><td>2 AWG</td></tr>
+      <tr><td>125 A</td><td>2 AWG</td><td>1/0 AWG</td></tr>
+      <tr><td>150 A</td><td>1 AWG</td><td>2/0 AWG</td></tr>
+      <tr><td>200 A</td><td>2/0 AWG</td><td>4/0 AWG</td></tr>
+    </table></div>
+    <p>Does not apply to subpanel feeders that carry only part of the house load: size those from 310.16.</p>
+  </div></details>
+
+  <details><summary>Grounding electrode conductor (Table 250.66)</summary><div class="body">
+    <div class="tbl"><table>
+      <tr><th>Largest service conductor, Cu</th><th>Largest service conductor, Al</th><th>GEC Cu</th><th>GEC Al</th></tr>
+      <tr><td>2 or smaller</td><td>1/0 or smaller</td><td>8</td><td>6</td></tr>
+      <tr><td>1 or 1/0</td><td>2/0 or 3/0</td><td>6</td><td>4</td></tr>
+      <tr><td>2/0 or 3/0</td><td>4/0 or 250</td><td>4</td><td>2</td></tr>
+      <tr><td>Over 3/0 – 350</td><td>Over 250 – 500</td><td>2</td><td>1/0</td></tr>
+    </table></div>
+    <ul>
+      <li>To ground rods, pipe or plate electrodes only: never larger than 6 Cu / 4 Al required (250.66(A)).</li>
+      <li>To a concrete-encased electrode (Ufer) only: never larger than 4 Cu required (250.66(B)).</li>
+      <li>A single rod must test 25 Ω or less, or add a second rod at least 6 ft away (250.53(A)(2)). Most crews just drive two.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Equipment grounding conductor (Table 250.122)</summary><div class="body">
+    <div class="tbl"><table>
+      <tr><th>Breaker</th><th>Copper</th><th>Aluminum</th></tr>
+      <tr><td>15 A</td><td>14</td><td>12</td></tr>
+      <tr><td>20 A</td><td>12</td><td>10</td></tr>
+      <tr><td>60 A</td><td>10</td><td>8</td></tr>
+      <tr><td>100 A</td><td>8</td><td>6</td></tr>
+      <tr><td>200 A</td><td>6</td><td>4</td></tr>
+      <tr><td>300 A</td><td>4</td><td>2</td></tr>
+      <tr><td>400 A</td><td>3</td><td>1</td></tr>
+    </table></div>
+    <p>Upsize the ungrounded conductors for voltage drop and the EGC must be upsized in proportion (250.122(B)).</p>
+  </div></details>
+
+  <details><summary>Box fill (314.16)</summary><div class="body">
+    <div class="tbl"><table>
+      <tr><th>Wire</th><th>18</th><th>16</th><th>14</th><th>12</th><th>10</th><th>8</th><th>6</th></tr>
+      <tr><td>in³ each</td><td>1.50</td><td>1.75</td><td>2.00</td><td>2.25</td><td>2.50</td><td>3.00</td><td>5.00</td></tr>
+    </table></div>
+    <h4>How to count</h4>
+    <ul>
+      <li>Each conductor that enters the box: 1. A wire that passes through without a splice: 1. Pigtails that stay in the box: 0.</li>
+      <li>All equipment grounds together: 1 for up to four, plus ¼ for each one after that (largest size).</li>
+      <li>Each device yoke (switch, receptacle): 2, sized by the largest wire on it.</li>
+      <li>Internal cable clamps, all together: 1. Each fixture stud or hickey: 1.</li>
+    </ul>
+    <p>Example: 12 AWG, two cables in, one receptacle: 4 conductors + 1 ground + 2 device = 7 × 2.25 = 15.75 in³. An 18 in³ box works; a standard 1-gang 14 in³ old-work box doesn't.</p>
+  </div></details>
+
+  <details><summary>Conduit fill: THHN in EMT (Annex C, Table C.1)</summary><div class="body">
+    <div class="tbl"><table>
+      <tr><th>EMT</th><th>14</th><th>12</th><th>10</th><th>8</th><th>6</th></tr>
+      <tr><td>½″</td><td>12</td><td>9</td><td>5</td><td>3</td><td>2</td></tr>
+      <tr><td>¾″</td><td>22</td><td>16</td><td>10</td><td>6</td><td>4</td></tr>
+      <tr><td>1″</td><td>35</td><td>26</td><td>16</td><td>9</td><td>7</td></tr>
+    </table></div>
+    <p>Maximum fill (Chapter 9, Table 1): 53% for one wire, 31% for two, 40% for three or more. More than three current-carrying conductors means derating: 4–6 at 80%, 7–9 at 70% (310.15(C)(1)).</p>
+  </div></details>
+
+  <details><summary>GFCI protection, dwellings (210.8)</summary><div class="body">
+    <p><b>210.8(A):</b> 125–250 V receptacles on single-phase circuits, 150 V to ground or less, in:</p>
+    <ul>
+      <li>Bathrooms, kitchens (all receptacles, not just countertop), laundry areas</li>
+      <li>Areas with a sink and permanent food or beverage prep; within 6 ft of any sink, tub or shower</li>
+      <li>Garages and accessory buildings, outdoors, unfinished and finished basements, crawl spaces at or below grade</li>
+      <li>Boathouses and indoor damp or wet locations</li>
+    </ul>
+    <p><b>210.8(D):</b> dishwashers and other listed appliances. <b>210.8(F):</b> outdoor outlets 50 A or less, which takes in heat pump condensers and mini-split outdoor units. Inverter units can nuisance-trip some GFCI breakers: see HVAC troubleshooting and confirm the inspector's position.</p>
+    <p><b>EV receptacles (625.54):</b> every receptacle installed for EV charging needs GFCI protection. Hardwire the charger where you can.</p>
+  </div></details>
+
+  <details><summary>AFCI protection, dwellings (210.12)</summary><div class="body">
+    <p>120 V, 15 and 20 A branch circuits feeding outlets or devices in kitchens, family, dining and living rooms, parlors, libraries, dens, bedrooms, sunrooms, rec rooms, closets, hallways, laundry areas and similar rooms.</p>
+    <p><b>Extending or modifying a circuit (210.12(D)):</b> add AFCI protection (AFCI breaker, or an outlet-branch AFCI at the first outlet). Not required for an extension of 6 ft or less with no new outlets.</p>
+    <p>Tamper-resistant receptacles are required in dwellings (406.12), including replacements (406.4(D)(5)).</p>
+  </div></details>
+
+  <details><summary>Services: disconnect, surge, working space</summary><div class="body">
+    <ul>
+      <li><b>Emergency disconnect (230.85):</b> one- and two-family dwellings need an outdoor, readily accessible disconnect marked "EMERGENCY DISCONNECT, SERVICE DISCONNECT" (meter-main, or a separate disconnect).</li>
+      <li><b>Surge protection (230.67):</b> Type 1 or Type 2 SPD on every dwelling service, including service replacements.</li>
+      <li><b>Working space (110.26):</b> 30 in wide (or the width of the equipment), 36 in deep in front for 0–150 V to ground, 6½ ft headroom, kept clear.</li>
+      <li><b>Panel location (240.24):</b> not in bathrooms, not in clothes closets, not over stair steps.</li>
+      <li><b>Torque (110.14(D)):</b> where the equipment lists a torque value, use a calibrated torque tool and mark the lug.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>EV charging (Article 625)</summary><div class="body">
+    <ul>
+      <li>Individual branch circuit with no other outlets (625.40).</li>
+      <li>Breaker and conductors at 125% of the charger's rating (625.41): 32 A charger on 40 A, 40 A on 50 A, 48 A on 60 A.</li>
+      <li>An energy management system (EVEMS) can limit the load used in the calculation (625.42, 750.30).</li>
+      <li>GFCI on every EV charging receptacle (625.54). For NEMA 14-50s use a heavy-duty receptacle and torque the terminals.</li>
+    </ul>
+    <p>For the panel load check, use the <a href="../ev/" target="_blank" rel="noopener">EV load calculation</a> tool (220.82 optional method: first 10 kVA of general load at 100%, the rest at 40%, plus heating and cooling per 220.82(C)).</p>
+  </div></details>
+
+  <details><summary>Standby generators (Articles 445 and 702)</summary><div class="body">
+    <ul>
+      <li><b>Automatic transfer (702.4(B)(2)):</b> the generator must carry the full load the switch can transfer, or the system needs load management (load shed modules, smart management).</li>
+      <li><b>Emergency shutdown (445.18(D)):</b> one- and two-family dwellings need an emergency shutdown device outside the house, readily accessible (other than cord-and-plug portables).</li>
+      <li>Disconnect at the generator (445.18). Service-rated transfer switch where it is the service disconnect.</li>
+      <li>Placement clearances come from the manufacturer's install manual and NFPA 37; check the specific model.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Heat pumps and A/C (Article 440)</summary><div class="body">
+    <ul>
+      <li>Wire to the nameplate <b>MCA</b> (minimum circuit ampacity). Breaker no larger than the <b>MOCP</b> (maximum overcurrent protection). Use an HACR-rated breaker when the nameplate says so.</li>
+      <li>Disconnect within sight of and readily accessible from the unit (440.14).</li>
+      <li>Outdoor GFCI applies (210.8(F)); service receptacle within 25 ft of the equipment (210.63).</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Voltage drop calculator</summary><div class="body">
+    <p>Single-phase: VD = 2 × K × I × L ÷ CM. K = 12.9 copper, 21.2 aluminum. Aim for 3% or less on a branch circuit, 5% total (informational notes to 210.19 and 215.2).</p>
+    <div class="calc">
+      <div class="grid">
+        <div><label class="f" for="vdA">Amps</label><input id="vdA" type="number" inputmode="decimal" value="40"></div>
+        <div><label class="f" for="vdL">One-way feet</label><input id="vdL" type="number" inputmode="decimal" value="100"></div>
+        <div><label class="f" for="vdV">Volts</label><select id="vdV"><option>240</option><option>120</option><option>208</option></select></div>
+        <div><label class="f" for="vdM">Metal</label><select id="vdM"><option value="12.9">Copper</option><option value="21.2">Aluminum</option></select></div>
+        <div><label class="f" for="vdS">Wire</label><select id="vdS"></select></div>
+      </div>
+      <output id="vdOut" aria-live="polite"></output>
+    </div>
+  </div></details>
+
+  </div>
+</div></div></main>
+<footer>ElectricAce · 845.299.9635 · electricace.com</footer>
+<script>
+(function(){
+  var CM = [['14',4110],['12',6530],['10',10380],['8',16510],['6',26240],['4',41740],['3',52620],['2',66360],['1',83690],['1/0',105600],['2/0',133100],['3/0',167800],['4/0',211600],['250',250000],['350',350000],['500',500000]];
+  var s = document.getElementById('vdS');
+  CM.forEach(function(c){ var o = document.createElement('option'); o.value = c[1]; o.textContent = c[0] + (c[0].length > 3 ? ' kcmil' : ' AWG'); s.appendChild(o); });
+  s.value = '16510';
+  function calc(){
+    var I = +document.getElementById('vdA').value, L = +document.getElementById('vdL').value, V = +document.getElementById('vdV').value, K = +document.getElementById('vdM').value, cm = +s.value;
+    var out = document.getElementById('vdOut');
+    if(!(I > 0 && L > 0)){ out.textContent = 'Enter amps and length.'; return; }
+    var vd = 2 * K * I * L / cm, pct = vd / V * 100;
+    out.innerHTML = vd.toFixed(1) + ' V drop · ' + pct.toFixed(1) + '% · ' + (V - vd).toFixed(1) + ' V at the load ' + (pct <= 3 ? '<span class="okmsg">OK</span>' : '<span style="color:var(--warn)">over 3%: upsize</span>');
+  }
+  ['vdA','vdL','vdV','vdM','vdS'].forEach(function(id){ document.getElementById(id).addEventListener('input', calc); });
+  calc();
+})();
+</script>
+</body>
+</html>

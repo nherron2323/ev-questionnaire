@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Off Request — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+<script src="gate.js" data-gate></script>
+<style>#done[hidden],#form[hidden]{display:none}</style>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Time off request</h1><p>Sends straight to the office. You'll hear back by text or email.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <form id="form" novalidate>
+    <div class="grid">
+      <div class="full"><label class="f" for="name">Your name</label><input id="name" type="text" autocomplete="name" required></div>
+      <div><label class="f" for="phone">Phone</label><input id="phone" type="text" inputmode="tel" autocomplete="tel"></div>
+      <div><label class="f" for="email">Email <span style="font-weight:400;color:var(--muted)">(for the reply)</span></label><input id="email" type="text" inputmode="email" autocomplete="email"></div>
+      <div class="full"><label class="f" for="type">Type</label>
+        <select id="type"><option>Vacation</option><option>Personal day</option><option>Sick</option><option>Appointment (part day)</option><option>Unpaid</option><option>Other</option></select></div>
+      <div><label class="f" for="start">First day off</label><input id="start" type="date" required></div>
+      <div><label class="f" for="end">Last day off</label><input id="end" type="date" required></div>
+      <div class="full"><label class="f" for="hours">Part day? Times <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="hours" type="text" placeholder="e.g. leaving at 1 pm"></div>
+      <div class="full"><label class="f" for="notes">Notes for the office <span style="font-weight:400;color:var(--muted)">(jobs to cover, who's covering)</span></label><textarea id="notes"></textarea></div>
+    </div>
+    <input type="checkbox" name="botcheck" id="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+    <button class="btn go" type="submit" id="send">Send request</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+  <div id="done" hidden>
+    <h2 style="margin:0 0 6px">Request sent</h2>
+    <p style="color:var(--muted);margin:0 0 16px">The office has it. If it's for this week, text 845.299.9635 too.</p>
+    <a class="btn go" href="./" style="text-decoration:none">Back to Staff Wiki</a>
+  </div>
+</div></div></main>
+<footer>ElectricAce · 845.299.9635 · electricace.com</footer>
+
+<script>
+(function(){
+  // Same Web3Forms office key as the site visit worksheet (site-visit/send.js). Swap it to send to a different inbox.
+  var W3F_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
+  var $ = function(id){ return document.getElementById(id); };
+  try{ var who = localStorage.getItem('ea-staff-name'); if(who) $('name').value = who; }catch(e){}
+  $('start').addEventListener('change', function(){ if(!$('end').value || $('end').value < $('start').value) $('end').value = $('start').value; });
+
+  $('form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var err = $('err'); err.textContent = '';
+    var name = $('name').value.trim(), s = $('start').value, en = $('end').value;
+    if(!name){ err.textContent = 'Add your name.'; $('name').focus(); return; }
+    if(!s || !en){ err.textContent = 'Pick the first and last day off.'; return; }
+    if(en < s){ err.textContent = 'The last day is before the first day.'; return; }
+    var fmt = function(d){ return new Date(d + 'T12:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}); };
+    var days = s === en ? fmt(s) : fmt(s) + ' to ' + fmt(en);
+    var msg = [
+      'Name: ' + name,
+      'Phone: ' + ($('phone').value.trim() || '—'),
+      'Email: ' + ($('email').value.trim() || '—'),
+      'Type: ' + $('type').value,
+      'Dates: ' + days,
+      'Part day: ' + ($('hours').value.trim() || '—'),
+      'Notes: ' + ($('notes').value.trim() || '—'),
+      '', 'Sent from the ElectricAce Staff Wiki on ' + new Date().toLocaleString('en-US')
+    ].join('\n');
+    var body = {access_key: W3F_KEY, subject: 'Time off request: ' + name + ' (' + days + ')', from_name: 'ElectricAce Staff Wiki', name: name, message: msg, botcheck: $('botcheck').checked ? 'on' : ''};
+    var em = $('email').value.trim(); if(/\S+@\S+\.\S+/.test(em)) body.replyto = em;
+    var btn = $('send'); btn.disabled = true; btn.textContent = 'Sending…';
+    try{
+      var r = await fetch('https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(body)});
+      var j = await r.json().catch(function(){ return {}; });
+      if(!r.ok || j.success === false) throw new Error(j.message || ('HTTP ' + r.status));
+      try{ localStorage.setItem('ea-staff-name', name); }catch(x){}
+      $('form').hidden = true; $('done').hidden = false; EA.sendH(); EA.toTop();
+    }catch(x){
+      err.textContent = 'It didn’t send (' + x.message + '). Check your signal and try again, or text the office at 845.299.9635.';
+    }finally{ btn.disabled = false; btn.textContent = 'Send request'; }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+/* ElectricAce Staff Wiki: shared look, matched to the site-visit worksheets */
+:root{--navy:#0f1f33;--navy2:#17304f;--amber:#eeb500;--ink:#1b2430;--muted:#5d6b7c;--line:#dde3ea;--bg:#f4f6f9;--card:#fff;--warn:#c2410c;--ok:#1f9d6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+.wrap{max-width:860px;margin:0 auto}
+.logobar{background:#fff;border-bottom:4px solid var(--amber);padding:14px 20px}
+.logos{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logobar img{height:56px;width:auto;display:block}
+@media (max-width:520px){.logobar img{height:44px}}
+.badge{display:inline-flex;align-items:center;background:var(--navy);color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:7px 14px}
+header.hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:22px 20px 68px}
+header.hero h1{font-size:27px;margin:0 0 6px;line-height:1.2;text-wrap:balance}
+header.hero p{margin:0;color:#c9d5e3;max-width:640px}
+.back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.12);margin-bottom:14px}
+.back:hover{background:rgba(255,255,255,.22)}
+main{margin-top:-46px;padding:0 16px 48px}
+.card{background:var(--card);border-radius:14px;box-shadow:0 10px 30px rgba(15,31,51,.10);padding:28px}
+@media (max-width:620px){.card{padding:20px}header.hero h1{font-size:23px}}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 28px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;padding:0 18px}
+.btn.go{background:var(--navy);color:#fff;font-size:16px}
+.btn.go:hover{background:var(--navy2)}
+.btn.quiet{background:#eef2f6;color:var(--muted);font-size:13px;min-height:36px;padding:0 14px}
+label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=search],select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(238,181,0,.25)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.full{grid-column:1/-1}
+@media (max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
+.err{color:var(--warn);font-size:14px;font-weight:600;min-height:21px;margin-top:8px}
+.okmsg{color:var(--ok);font-weight:700}
+
+/* menu tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;min-height:80px;transition:border-color .15s,box-shadow .15s}
+.tile:hover{border-color:var(--amber);box-shadow:0 8px 22px rgba(15,31,51,.10)}
+.tile:focus-visible{outline:3px solid rgba(238,181,0,.6);outline-offset:2px}
+.tile .ic{width:44px;height:44px;border-radius:12px;background:#fff8ea;display:grid;place-items:center;color:var(--navy)}
+.tile .ic svg{width:26px;height:26px}
+.tile b{display:block;font-size:16.5px;line-height:1.25}
+.tile small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+h3.grp{margin:26px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+h3.grp:first-of-type{margin-top:8px}
+
+/* reference pages */
+.findbar{position:relative;margin-bottom:16px}
+.ref details{border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fff}
+.ref details[open]{border-color:#c8d2de}
+.ref summary{cursor:pointer;font-weight:700;font-size:16px;padding:14px 16px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.ref summary::-webkit-details-marker{display:none}
+.ref summary::after{content:"+";font-size:22px;color:var(--muted);line-height:1}
+.ref details[open] summary::after{content:"–"}
+.ref .body{padding:0 16px 16px}
+.ref .body>*:first-child{margin-top:0}
+.ref h4{margin:16px 0 6px;font-size:15px}
+.ref ul,.ref ol{padding-left:20px;margin:6px 0 10px}
+.ref li{margin-bottom:4px}
+.ref p{margin:6px 0 10px}
+.tbl{overflow-x:auto;margin:8px 0 12px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;white-space:nowrap}
+th{background:#f4f6f9;font-weight:700}
+td.l{white-space:normal}
+.callout{background:#eef5ff;border-left:4px solid #4a7fd1;padding:10px 14px;border-radius:6px;font-size:14px;margin:0 0 16px}
+.callout.warn{background:#fff8ea;border-color:var(--amber)}
+.callout.stop{background:#fdeee6;border-color:var(--warn)}
+.kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#eef2f6;border-radius:5px;padding:1px 5px;font-size:13px}
+.calc{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.calc .grid{margin-bottom:8px;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.calc output{display:block;font-weight:700;font-size:16px}
+#none{color:var(--muted)}
+@media print{.logobar,header.hero .back,.findbar,footer{display:none}header.hero{padding:10px 0;background:none;color:#000}header.hero p{color:#333}main{margin:0}.card{box-shadow:none;padding:0}.ref details{break-inside:avoid}}
+
+/* inside the electricace.com page: the site shows its own logo and footer */
+html.embedded body{background:transparent}
+html.embedded .logobar,html.embedded footer{display:none}
+html.embedded header.hero{border-radius:14px 14px 0 0}
+html.embedded main{padding-bottom:16px}

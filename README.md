@@ -8,6 +8,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 | `generator/` | Generator sizing questionnaire | `https://nherron2323.github.io/ev-questionnaire/generator/` | `embed/generator.html` |
 | `site-visit/` | ElectricAce Site Visit worksheet (crew tool: residential, generator, EV, heat pump) | `https://nherron2323.github.io/ev-questionnaire/site-visit/` | `embed/site-visit.html` (link button) |
 | `generator-spotter/` | Generator Spotter: drive-by LEFT/RIGHT (or ODD/EVEN) tap app that maps standby generators for mailers (internal tool, not embedded) | `https://nherron2323.github.io/ev-questionnaire/generator-spotter/` | `embed/generator-spotter.html` (link button) |
+| `staffwiki/` | Staff Wiki: password-protected staff menu (installation worksheet, generator sizer, EV load calc, NEC reference, troubleshooting guides, time off request) | `https://nherron2323.github.io/ev-questionnaire/staffwiki/` | `embed/staffwiki.html` (on electricace.com/staffwiki) |
 | `charge/` | Forwards to the evcsPLUS charger locator at go.evcsplus.com | `https://go.evcsplus.com/` | `embed/charge.html` (on evcsplus.com/ev-charging-locations) |
 
 The `site-visit/` folder is the one exception to "one file per form": it's a multi-page tool (`index.html` plus a page per job type and shared `wiz.css` / `*.js` files). It's meant to open in its own tab on a phone rather than inside an iframe, so its embed code is a link button.
@@ -22,6 +23,29 @@ Crew tool for site visits. The start page asks what the project is (residential 
 - **Sending to the office:** every project sends through Web3Forms (office key in `site-visit/send.js`, Pro plan) to QuoteThis@electricace.com. Each send attaches the complete report as a PDF (styling, site sketch, photos) plus every photo as its own file; photos continue in extra emails if they pass the ~5 MB limit. The PDF is made on the phone with html2pdf.js (EV uses its own jsPDF plan), so sending needs signal.
 - **Supplier quote (generator):** the quote list only goes to the supplier through a separate Web3Forms key whose recipient is the supplier. Replies go to QuoteThis@.
 - **Single-file copy:** the same worksheet is also built as one self-contained HTML file for pages that can't host a folder.
+
+## Staff Wiki (`staffwiki/`)
+
+The staff menu behind the password, shown on electricace.com/staffwiki through `embed/staffwiki.html`. It replaces the website's own password page, so that page needs no password of its own.
+
+After sign-in the menu offers:
+
+| Menu item | Goes to |
+|---|---|
+| Installation worksheet | `site-visit/` (new tab) |
+| Generator sizer | `generator/` (new tab) |
+| EV load calculation | `ev/` (new tab) |
+| NEC reference | `staffwiki/nec.html` (2023 NEC tables, voltage drop calculator) |
+| Electrical / Generator / HVAC troubleshooting | `staffwiki/electrical-troubleshooting.html`, `generator-troubleshooting.html`, `hvac-troubleshooting.html` |
+| Time off request | `staffwiki/time-off.html`: emails the office through the site-visit Web3Forms key (QuoteThis@ inbox). Change `W3F_KEY` in that file to send elsewhere. |
+| Generator Spotter | `generator-spotter/` (new tab) |
+
+- **Files:** `index.html` (sign-in and menu), `gate.js` (password check, search, embedded mode; every staffwiki page loads it), `wiki.css` (shared look). Reference pages carry `<script src="gate.js" data-gate>` so they send anyone not signed in back to the sign-in page.
+- **Password:** `gate.js` holds only a salted SHA-256 hash, never the password. To change it, run this in any browser console and paste the result into `HASH` in `staffwiki/gate.js`:
+  `crypto.subtle.digest('SHA-256',new TextEncoder().encode('electricace-staffwiki-v1:'+'NEWPASSWORD')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))`
+  Changing it signs everyone out.
+- **What it protects:** the password keeps the menu and the staffwiki pages away from casual visitors. It isn't real security: the tools' URLs still open for anyone who has them, the page source is public in this repo, and a short password can be guessed from its hash. Keep anything confidential out of these pages, and use a longer passphrase if that matters.
+- **Editing content:** each reference topic is a `<details>` block; copy one to add a topic. The search box finds any text inside them.
 
 ## Charger locator (moved)
 

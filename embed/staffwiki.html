@@ -1,0 +1,17 @@
+<!-- Staff Wiki — ElectricAce -- paste into a custom code / HTML embed block on the electricace.com/staffwiki page.
+     The page asks for the staff password itself, so the website page doesn't need its own password.
+     It is hosted on GitHub Pages; edit staffwiki/index.html on GitHub and the site updates automatically. -->
+<div style="max-width:860px;margin:0 auto;">
+  <iframe id="ea-staff-frame" src="https://nherron2323.github.io/ev-questionnaire/staffwiki/"
+    title="Staff Wiki — ElectricAce" style="width:100%;height:900px;border:0;display:block;"></iframe>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('ea-staff-frame');
+  window.addEventListener('message', function (e) {
+    if (!f || e.source !== f.contentWindow || !e.data || typeof e.data.type !== 'string') return;
+    if (e.data.type === 'ea-form-height') f.style.height = (e.data.height + 20) + 'px';
+    else if (e.data.type === 'ea-form-top') window.scrollTo({ top: f.getBoundingClientRect().top + window.pageYOffset - 80, behavior: 'smooth' });
+  });
+})();
+</script>
