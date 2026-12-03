@@ -12,7 +12,7 @@ window.EA_FLOWS = {
   },
 
   overcrank: {title:'Overcrank: cranks but won’t start', equip:'Model, serial, run hours, alarm', start:'s1', steps:{
-    s1: {t:'Check the fuel supply', d:'Is the gas valve at the generator open? Are other gas appliances working? On LP, check the tank level and the tank valve.', warn:'Controller to OFF and pull the 7.5 A fuse before working on the unit.', photo:'Gas valve (and LP tank gauge)', opts:[['Valve closed or tank empty','e_fueloff'],['Fuel supply is on','s2']]},
+    s1: {t:'Check the fuel supply', d:'Is the gas valve at the generator open? Are other gas appliances working? On LP, check the tank level and the tank valve.', warn:'Controller to OFF and pull its control fuse before working on the unit.', photo:'Gas valve (and LP tank gauge)', opts:[['Valve closed or tank empty','e_fueloff'],['Fuel supply is on','s2']]},
     s2: {t:'Measure gas pressure', d:'Manometer on the test port. Read static, then while cranking or running.', read:'Static / running (inches w.c.)', photo:'Manometer reading', opts:[['Within the spec sheet range','s3'],['Low, or drops a lot when running','e_gas_low']]},
     s3: {t:'Check fuel setup', d:'Is the unit set for the fuel it’s on (NG or LP)? Was gas work just done?', opts:[['Wrong fuel selection','e_fuelsel'],['New or opened line, air in it','e_air'],['Setup is right','s4']]},
     s4: {t:'Battery voltage while cranking', d:'Measure at the battery while cranking.', read:'Volts while cranking', opts:[['Below about 10 V or slow cranking','e_gobattery'],['Cranks strong','s5']]},

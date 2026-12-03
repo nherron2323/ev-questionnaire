@@ -172,3 +172,13 @@ html.embedded main{padding-bottom:16px}
 .csrc{display:inline-block;font-size:12px;color:var(--muted);margin-top:6px}
 .cnone{color:var(--muted);margin:12px 0 0}
 @media print{.codes{display:none}}
+.tg-ubox{margin:-4px 0 14px}
+.tg-unit{background:#eef5ff;border-radius:12px;padding:12px 14px}
+.tg-unit .grid{margin-bottom:4px;gap:10px}
+.tg-ustat{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--navy2)}
+.tg-uok{margin:4px 0 0;font-size:13.5px;color:var(--ok);font-weight:700}
+.tg-bnote{background:#eef5ff;border-left:4px solid #4a7fd1;border-radius:6px;padding:10px 12px;font-size:15px;margin:0 0 14px}
+.tg-codes{border:1.5px solid var(--line);border-radius:10px;margin:0 0 14px;background:#fff}
+.tg-codes summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--navy2)}
+.tg-codes ul{margin:0;padding:0 14px 10px 30px;font-size:14px}
+.tg-codes li{margin-bottom:4px}

@@ -130,6 +130,97 @@
     showGuide(true);
   }
 
+  // ---------- data plate: read brand / series / model ----------
+  var PL = window.EA_PLATES ? (/generator/i.test(PAGE) ? EA_PLATES.gen : EA_PLATES.hvac) : null;
+  var OCR = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  function loadOcr(){
+    return new Promise(function(res, rej){
+      if(window.Tesseract) return res(window.Tesseract);
+      var sc = document.createElement('script'); sc.src = OCR; sc.onload = function(){ window.Tesseract ? res(window.Tesseract) : rej(new Error('no OCR')); }; sc.onerror = function(){ rej(new Error('OCR tool could not load (no signal?)')); };
+      document.head.appendChild(sc);
+    });
+  }
+  function prep(src){   // grayscale and stretch contrast so plate text reads better
+    return new Promise(function(res){
+      var im = new Image();
+      im.onload = function(){
+        var k = Math.min(2, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
+        try{
+          var d = g.getImageData(0, 0, c.width, c.height), a = d.data, lo = 255, hi = 0, i, v;
+          for(i = 0; i < a.length; i += 4){ v = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; a[i] = v; if(v < lo) lo = v; if(v > hi) hi = v; }
+          var span = Math.max(1, hi - lo);
+          for(i = 0; i < a.length; i += 4){ v = (a[i] - lo) * 255 / span; a[i] = a[i + 1] = a[i + 2] = v; }
+          g.putImageData(d, 0, 0);
+        }catch(e){}
+        res(c.toDataURL('image/jpeg', .9));
+      };
+      im.onerror = function(){ res(src); };
+      im.src = src;
+    });
+  }
+  function identify(text){
+    var t = String(text || '').toUpperCase().replace(/[\u2010-\u2015]/g, '-');
+    var out = {brand:'', series:'', model:'', serial:'', refrigerant:''};
+    if(PL) for(var i = 0; i < PL.rules.length; i++){ if(PL.rules[i].test.test(t)){ out.brand = PL.rules[i].brand; out.series = PL.rules[i].series(t); break; } }
+    var m = t.match(/MODEL\s*(?:NO\.?|NUMBER|#)?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-\/\.]{3,})/);
+    if(m) out.model = m[1];
+    var sn = t.match(/SERIAL\s*(?:NO\.?|NUMBER|#)?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-]{4,})/) || t.match(/\bS\/N\s*[:.]?\s*([A-Z0-9\-]{5,})/);
+    if(sn) out.serial = sn[1];
+    var rf = t.match(/R-?(410A|454B|32|22)\b/); if(rf) out.refrigerant = 'R-' + rf[1];
+    if(PL && out.brand && out.model){ var t2 = t + ' ' + out.model; PL.rules.forEach(function(r){ if(r.brand === out.brand) out.series = r.series(t2); }); }
+    return out;
+  }
+  function brands(){ var b = []; if(window.EA_CODES) EA_CODES.rows.forEach(function(r){ if(b.indexOf(r[0]) < 0) b.push(r[0]); }); return b; }
+  function seriesFor(brand){ var s = []; if(window.EA_CODES) EA_CODES.rows.forEach(function(r){ if(r[0] === brand && s.indexOf(r[1]) < 0) s.push(r[1]); }); return s; }
+  function plateUi(box){
+    var u = S.unit || (S.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
+    var bl = brands();
+    box.innerHTML = '<div class="tg-unit">' +
+      '<p class="tg-ustat">' + (u.status ? esc(u.status) : 'Take the data plate photo and the brand and model are read automatically. You can also pick them yourself.') + '</p>' +
+      '<div class="grid"><div><label class="f" for="tgBrand">Brand</label><select id="tgBrand"><option value="">Not sure / other</option>' + bl.map(function(b){ return '<option' + (b === u.brand ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="f" for="tgModel">Model</label><input id="tgModel" type="text" value="' + esc(u.model) + '" autocapitalize="characters"></div>' +
+      '<div class="full"><label class="f" for="tgSeries">Series / controller</label><input id="tgSeries" type="text" value="' + esc(u.series) + '" list="tgSeriesList"><datalist id="tgSeriesList">' + seriesFor(u.brand).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div></div>' +
+      (u.brand ? '<p class="tg-uok">✓ Steps will include ' + esc(u.brand) + ' details and its error codes for each test.</p>' : '') + '</div>';
+    var b = $('#tgBrand', box), mo = $('#tgModel', box), se = $('#tgSeries', box);
+    b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); if(ss.length === 1 || !u.series) u.series = ss[0] || ''; u.status = u.brand ? 'Brand set by hand.' : ''; syncEquip(); save(); plateUi(box); EA.sendH(); };
+    mo.oninput = function(){ u.model = mo.value.trim(); syncEquip(); save(); };
+    se.oninput = function(){ u.series = se.value.trim(); syncEquip(); save(); };
+  }
+  function syncEquip(){
+    var u = S.unit; if(!u) return;
+    var auto = [u.brand, u.model, u.series && '(' + u.series + ')'].filter(Boolean).join(' ');
+    if(!S.job.equip || S.job.equipAuto === S.job.equip){ S.job.equip = auto; S.job.equipAuto = auto; }
+  }
+  async function readPlate(box){
+    var src = S.intake.plate[S.intake.plate.length - 1]; if(!src) return;
+    var u = S.unit || (S.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
+    u.status = 'Reading the data plate…'; plateUi(box); EA.sendH();
+    try{
+      var T = await loadOcr(), img = await prep(src);
+      var r = await T.recognize(img, 'eng');
+      var found = identify(r && r.data ? r.data.text : '');
+      ['model', 'serial', 'refrigerant'].forEach(function(k){ if(found[k]) u[k] = found[k]; });
+      if(found.brand){ u.brand = found.brand; u.series = found.series; }
+      u.status = found.brand ? 'Read from the plate: ' + found.brand + (found.model ? ', model ' + found.model : '') + '. Check it’s right.' :
+        (found.model ? 'Read model ' + found.model + ' but not the brand. Pick the brand below.' : 'Couldn’t read the plate. Pick the brand below, or retake the photo closer and without glare.');
+    }catch(e){ u.status = 'Couldn’t read the plate here (' + e.message + '). Pick the brand below.'; }
+    syncEquip(); save(); plateUi(box); EA.sendH();
+  }
+  function noteFor(id){
+    if(!PL || !S.unit || !S.unit.brand) return null;
+    var set = PL.notes[S.flow + '.' + id]; if(!set) return null;
+    return set[S.unit.brand] || set['*'] || null;
+  }
+  function unitCodes(){
+    if(!window.EA_CODES || !S.unit || !S.unit.brand) return '';
+    var rows = EA_CODES.rows.filter(function(r){ return r[0] === S.unit.brand && r[5] === S.flow; });
+    if(!rows.length) return '';
+    return '<details class="tg-codes"><summary>' + esc(S.unit.brand) + ' codes that point to this test (' + rows.length + ')</summary><ul>' +
+      rows.map(function(r){ return '<li><b>' + esc(r[2] || r[3]) + '</b>' + (r[2] ? ' ' + esc(r[3]) : '') + ' – ' + esc(r[4]) + '</li>'; }).join('') + '</ul></details>';
+  }
+
   function intakeScreen(){
     S.cur = null; save();
     host.innerHTML =
@@ -140,7 +231,12 @@
     SHOTS.forEach(function(sh, i){
       var w = document.createElement('div'); w.className = 'tg-shot';
       w.innerHTML = '<p class="tg-shot-n"><span>' + (i + 1) + '</span>' + esc(sh[1]) + (sh[3] ? '' : ' <em>(if visible)</em>') + '</p><p class="hint">' + esc(sh[2]) + '</p>';
-      w.appendChild(photoBox('Photo of ' + sh[1].toLowerCase(), S.intake[sh[0]], save));
+      if(sh[0] === 'plate'){
+        var ub = document.createElement('div'); ub.className = 'tg-ubox';
+        var before = S.intake.plate.length;
+        w.appendChild(photoBox('Photo of ' + sh[1].toLowerCase(), S.intake.plate, function(){ save(); if(S.intake.plate.length > before) readPlate(ub); before = S.intake.plate.length; }));
+        w.appendChild(ub); plateUi(ub);
+      } else w.appendChild(photoBox('Photo of ' + sh[1].toLowerCase(), S.intake[sh[0]], save));
       box.appendChild(w);
     });
     $('[data-back]', host).onclick = jobScreen;
@@ -170,7 +266,9 @@
     host.innerHTML =
       '<div class="tg-top"><button type="button" class="btn quiet" data-back>' + (S.log.length ? '← Previous step' : INTAKE ? '← Equipment photos' : '← Job details') + '</button><span class="tg-tag">Step ' + num + '</span></div>' +
       '<div class="tg-step"><h2 class="tg-h">' + esc(n.t) + '</h2>' + (n.d ? '<p class="tg-d">' + n.d + '</p>' : '') +
-      (n.warn ? '<div class="callout stop">' + n.warn + '</div>' : '') +
+      (function(){ var nt = noteFor(id), w = nt && nt.warn ? nt.warn : n.warn;
+        return (w ? '<div class="callout stop">' + w + '</div>' : '') + (nt && nt.add ? '<p class="tg-bnote">' + esc(nt.add) + '</p>' : ''); })() +
+      unitCodes() +
       '<div class="tg-ph"></div>' +
       (n.read ? '<label class="f" for="tgRead">' + esc(n.read) + '</label><input id="tgRead" type="text" inputmode="decimal" class="tg-in">' : '') +
       '<label class="f" for="tgNote">Notes <span class="hint">(optional)</span></label><input id="tgNote" type="text" class="tg-in">' +
@@ -259,7 +357,7 @@
       'ul{margin:4px 0 0;padding-left:18px}</style></head><body>' +
       '<div class="hd"><h1>ElectricAce troubleshooting visit</h1><p>' + esc(PAGE) + ' · ' + esc(titles) + '</p></div>' +
       '<div class="sec"><h2>Job</h2><table class="kv">' +
-      [['Customer', j.customer], ['Service address', j.address + (j.gps ? ' (GPS ' + j.gps + ')' : '')], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Equipment / location', j.equip], ['Complaint', j.complaint]]
+      [['Customer', j.customer], ['Service address', j.address + (j.gps ? ' (GPS ' + j.gps + ')' : '')], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Equipment / location', j.equip], ['Unit (from data plate)', S.unit && S.unit.brand ? [S.unit.brand, S.unit.series, S.unit.model && 'model ' + S.unit.model, S.unit.serial && 'serial ' + S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' \u00b7 ') : ''], ['Complaint', j.complaint]]
         .map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1] || '—') + '</td></tr>'; }).join('') + '</table></div>' +
       equipHtml() +
       '<div class="sec"><h2>Result</h2><div class="find"><b>' + esc(f.t) + '</b>' + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
@@ -276,7 +374,7 @@
   }
   function reportText(){
     var j = S.job, f = S.finding || {t:'—'};
-    return ['TROUBLESHOOTING VISIT', 'Customer: ' + (j.customer || '—'), 'Address: ' + j.address + (j.gps ? ' (GPS ' + j.gps + ')' : ''), 'Technician: ' + j.tech, 'Equipment: ' + (j.equip || '—'), 'Complaint: ' + (j.complaint || '—'), '',
+    return ['TROUBLESHOOTING VISIT', 'Customer: ' + (j.customer || '—'), 'Address: ' + j.address + (j.gps ? ' (GPS ' + j.gps + ')' : ''), 'Technician: ' + j.tech, 'Equipment: ' + (j.equip || '—'), (S.unit && S.unit.brand ? 'Unit: ' + [S.unit.brand, S.unit.series, S.unit.model, S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' / ') : ''), 'Complaint: ' + (j.complaint || '—'), '',
       (INTAKE && S.intake ? 'Equipment photos: data plate ' + S.intake.plate.length + ', equipment ' + S.intake.equip.length + ', problem ' + S.intake.issue.length : ''), '',
       'RESULT: ' + f.t, 'Status: ' + (S.status || '—'), 'Work done: ' + (S.work || '—'), '', 'TEST LOG'].concat(
       S.log.map(function(l, i){ return (i + 1) + '. ' + l.step + ' [' + l.time + ']\n   → ' + l.result + (l.reading ? '\n   Reading: ' + l.reading : '') + (l.note ? '\n   Note: ' + l.note : '') + (l.photos && l.photos.length ? '\n   Photos: ' + l.photos.length : ''); })

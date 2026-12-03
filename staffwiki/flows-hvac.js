@@ -15,7 +15,7 @@ window.EA_FLOWS = {
 
   comms: {title:'Indoor and outdoor won’t talk', equip:'Make, model, error code', start:'s1', steps:{
     s1: {t:'Read the error code', d:'From the indoor LED, the remote or the app. Look it up in the service manual.', read:'Error code', photo:'Error code display', opts:[['Communication error','s2'],['Other code','e_code']]},
-    s2: {t:'Check the wiring end to end', d:'Power off. Compare terminals at both units: S1 to S1, S2 to S2, S3 to S3.', warn:'Wait the label time for the inverter to discharge and measure before touching the board.', photo:'Terminal blocks, indoor and outdoor', opts:[['Wires swapped or loose','e_swap'],['Matches and tight','s3']]},
+    s2: {t:'Check the wiring end to end', d:'Power off. Compare the interconnect at both units, terminal for terminal.', warn:'Wait the label time for the inverter to discharge and measure before touching the board.', photo:'Terminal blocks, indoor and outdoor', opts:[['Wires swapped or loose','e_swap'],['Matches and tight','s3']]},
     s3: {t:'Measure the interconnect', d:'Power on. S1–S2 should be about 240 V AC. On Mitsubishi, S2–S3 is DC that moves around while the units talk.', read:'S1–S2 AC / S2–S3 DC', opts:[['No 240 V at the indoor unit','e_interconnect'],['S2–S3 steady or zero','s4'],['Both look normal','e_board']]},
     s4: {t:'Inspect the cable', d:'Look for splices, the wrong cable type, damage or a long run next to line-voltage wiring.', photo:'Cable and any splice', opts:[['Splice, wrong cable or damage','e_interconnect'],['Cable is good','e_board']]}
   }},

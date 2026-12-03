@@ -1,0 +1,111 @@
+/* Data plate reading for the Staff Wiki tests.
+   rules: how to recognize brand, series and model from the text read off the data plate photo.
+   notes: brand-specific additions to test steps, keyed 'test.step'. {warn: replaces the safety line, add: extra line under the step}.
+   Sources for brand facts are listed in codes-generator.js / codes-hvac.js. */
+window.EA_PLATES = {
+  gen: {
+    rules: [
+      {brand:'Generac', test:/GENERAC|GUARDIAN|POWERPACT|PROTECTOR\s*SERIES/, series: function(){ return 'Evolution / Nexus'; }},
+      {brand:'Kohler', test:/KOHLER|\b\d{1,2}RC[AL]{1,2}[A-C]?\b|\b\d{1,2}RES[AV]?L?\b/, series: function(){ return 'RDC2'; }},
+      {brand:'Cummins', test:/CUMMINS|ONAN|QUIET\s*CONNECT|\bRS\d{2}A/, series: function(){ return 'Quiet Connect RS'; }},
+      {brand:'Briggs & Stratton', test:/BRIGGS|STRATTON/, series: function(){ return 'GC-1030 controller'; }}
+    ],
+    notes: {
+      'overcrank.s1': {
+        'Generac': {warn:'Controller to OFF and pull the 7.5 A fuse before working on the unit.'},
+        'Briggs & Stratton': {warn:'Controller to OFF and pull the 15 A fuse before working on the unit.'},
+        'Kohler': {warn:'Press OFF on the RDC2 and disconnect the battery (negative first) before working on the engine.'},
+        'Cummins': {warn:'Set the unit to OFF and disconnect the battery (negative first) before working on the engine.'}
+      },
+      'overcrank.s2': {
+        'Briggs & Stratton': {add:'Briggs inlet spec: LP 11–14 in. w.c., natural gas 3.5–7 in. w.c.'},
+        '*': {add:'Compare to the inlet pressure range on this model’s spec sheet.'}
+      },
+      'overcrank.s5': {
+        'Briggs & Stratton': {add:'Briggs: the starter relay signal on Wire 56A should be at least 9.6 VDC while cranking.'}
+      },
+      'oil.s2': {
+        'Briggs & Stratton': {add:'Briggs: also check Wire 85 for a short to ground and the switch for continuity.'},
+        'Kohler': {add:'Kohler RDC2 shuts down after 5 seconds of low pressure once it’s 30 seconds past crank disconnect.'},
+        'Cummins': {add:'Cummins code 2 causes: oil level too low or too high, switch, relief valve or pump.'}
+      },
+      'temp.s1': {
+        'Briggs & Stratton': {add:'Briggs: look at the engine cooling fan foam seals and check Wire 95 for a short to ground.'},
+        'Cummins': {add:'Cummins code 76 is alternator over-temperature: also check the DC fan and the temperature sensor.'}
+      },
+      'battery.s1': {
+        'Generac': {add:'Generac air-cooled units take a group 26R, 12 V battery.'},
+        'Kohler': {add:'Kohler RDC2 warns under 11 V for 10 seconds, under 12.5 V for 90 seconds while stopped, and over 16 V.'},
+        'Briggs & Stratton': {add:'Briggs warns under about 10 V and shuts down over about 15 V.'}
+      },
+      'battery.s2': {
+        'Generac': {add:'Generac: the 120 V charger supply is T1 to neutral, fed from the transfer switch.'},
+        'Briggs & Stratton': {add:'Briggs: with the charger on, the controller should see about 13.5 VDC. Check the 15 A fuse.'},
+        '*': {add:'Find the 120 V charger supply on this model’s wiring diagram.'}
+      },
+      'nostart.s1b': {
+        'Generac': {add:'Generac: 7.5 A control fuse.'},
+        'Briggs & Stratton': {add:'Briggs: 15 A ATO fuse; without it the controller stays in MANUAL/off.'}
+      },
+      'nostart.s2': {
+        'Generac': {add:'Generac: utility sense is N1/N2 from the transfer switch.'},
+        'Kohler': {add:'Kohler RDC2 talks to the transfer switch through its interface board. An ATS ComError points to that wiring.'},
+        '*': {add:'Find the utility sense or ATS control wiring on this model’s wiring diagram.'}
+      },
+      'transfer.s3': {
+        'Generac': {add:'Generac: transfer signal on wires 23 and 194.'},
+        'Kohler': {add:'Kohler: look for ATS ComError or ATS PhaseRot on the controller.'},
+        'Cummins': {add:'Cummins code 79 is failure to transfer: confirm the generator main breaker is on first.'}
+      },
+      'rpm.s4': {
+        'Generac': {add:'Generac: a stepper problem can also show as code 2399 (stepper overcurrent).'},
+        'Briggs & Stratton': {add:'Briggs: voltage alarms after an AVR replacement can mean the wrong AVR firmware; check the service bulletin.'}
+      }
+    }
+  },
+
+  hvac: {
+    rules: [
+      {brand:'Mitsubishi', test:/MITSUBISHI|\bM[SUX]Z-|\b[SM]VZ-|\bPU[ZY]-|\bPUMY|\bSLZ-|\bSEZ-|\bPKA-|\bPEA-/, series: function(t){
+        if(/\bMSZ-/.test(t)) return 'M-Series wall indoor (MSZ)';
+        if(/\bM[UX]Z-/.test(t)) return 'M-Series outdoor (MUZ/MXZ)';
+        if(/\b[SM]VZ-/.test(t)) return 'Multi-position air handler (SVZ/MVZ)';
+        if(/\bSLZ-/.test(t)) return 'Ceiling cassette (SLZ)';
+        if(/\bSEZ-/.test(t)) return 'Ducted (SEZ)';
+        if(/\bPU[ZY]-|\bPUMY|\bPKA-|\bPEA-/.test(t)) return 'P-Series / Mr. Slim';
+        return 'M-Series';
+      }},
+      {brand:'Fujitsu', test:/FUJITSU|HALCYON|AIRSTAGE|\bA[SORU]U\d{1,2}/, series: function(t){
+        if(/AIRSTAGE/.test(t)) return 'Airstage';
+        if(/\bAOU/.test(t)) return 'Halcyon outdoor (AOU)';
+        if(/\bASU/.test(t)) return 'Halcyon wall indoor (ASU)';
+        if(/\bARU/.test(t)) return 'Halcyon ducted (ARU)';
+        return 'Halcyon';
+      }},
+      {brand:'Bosch', test:/BOSCH|CLIMATE\s*5000|\bBMS500/, series: function(t){ return /R-?454B/.test(t) ? 'Climate 5000 Gen 4 (R-454B)' : 'Climate 5000'; }},
+      {brand:'Tosot', test:/TOSOT|\bGREE\b/, series: function(){ return 'GREE platform'; }},
+      {brand:'Cooper & Hunter', test:/COOPER|HUNTER|\bCH-?\d{2}|\bCH-HYP|SOPHIA|OLIVIA|ASTORIA/, series: function(t){
+        if(/SOPHIA|SPH/.test(t)) return 'Sophia';
+        if(/OLIVIA/.test(t)) return 'Olivia (codes not loaded)';
+        if(/ASTORIA/.test(t)) return 'Astoria (codes not loaded)';
+        return 'Series not recognized';
+      }}
+    ],
+    notes: {
+      'comms.s2': {
+        'Mitsubishi': {add:'Mitsubishi: S1 and S2 carry 240 V AC, S3 is the signal. Swapped S2/S3 is the usual cause after an install.'},
+        'Tosot': {add:'GREE-platform units: 14-gauge, 4-conductor stranded 600 V wire, no splices. Most E6 calls are a wrong wire or a splice.'},
+        'Cooper & Hunter': {add:'Cooper & Hunter Sophia shows E1 for a communication error. Match every terminal at both ends.'},
+        'Bosch': {add:'Bosch Climate 5000 shows EL 01 for a communication error. Follow the terminal labels on both units.'},
+        'Fujitsu': {add:'Fujitsu shows code 11 (Operation 1 / Timer 1 blinks) for a serial communication error.'}
+      },
+      'comms.s3': {
+        'Mitsubishi': {add:'Mitsubishi: S2–S3 reads a DC voltage that moves around while the units talk. Steady or zero means no communication.'},
+        '*': {add:'Use the terminal voltages in this model’s service manual.'}
+      },
+      'comms.s4': {
+        'Tosot': {add:'Inspect the whole run, not just the ends.'}
+      }
+    }
+  }
+};
