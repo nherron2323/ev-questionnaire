@@ -3,9 +3,9 @@
   "sites": [
     {
       "id": "location-1",
-      "name": "Charger Location 1",
+      "name": "Elizaville, NY",
       "address": "627 Pleasant Vale Rd",
-      "town": "Elizaville, NY 12583",
+      "town": "Tivoli, NY 12583",
       "lat": 42.048048,
       "lon": -73.803719,
       "hours": "Open 24/7",
