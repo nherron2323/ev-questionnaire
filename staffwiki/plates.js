@@ -5,9 +5,9 @@
 window.EA_PLATES = {
   gen: {
     rules: [
-      {brand:'Generac', test:/GENERAC|GUARDIAN|POWERPACT|PROTECTOR\s*SERIES/, series: function(){ return 'Evolution / Nexus'; }},
-      {brand:'Kohler', test:/KOHLER|\b\d{1,2}RC[AL]{1,2}[A-C]?\b|\b\d{1,2}RES[AV]?L?\b/, series: function(){ return 'RDC2'; }},
-      {brand:'Cummins', test:/CUMMINS|ONAN|QUIET\s*CONNECT|\bRS\d{2}A/, series: function(){ return 'Quiet Connect RS'; }},
+      {brand:'Generac', model:/\bG?\d{7}\b|\b\d{4}-\d\b/, test:/GENERAC|GUARDIAN|POWERPACT|PROTECTOR\s*SERIES/, series: function(){ return 'Evolution / Nexus'; }},
+      {brand:'Kohler', model:/\b\d{1,2}RC[AL]{1,2}[A-C]?\b|\b\d{1,2}RES[AV]?L?\b/, test:/KOHLER|\b\d{1,2}RC[AL]{1,2}[A-C]?\b|\b\d{1,2}RES[AV]?L?\b/, series: function(){ return 'RDC2'; }},
+      {brand:'Cummins', model:/\bRS\d{2}A[A-Z]?\b/, test:/CUMMINS|ONAN|QUIET\s*CONNECT|\bRS\d{2}A/, series: function(){ return 'Quiet Connect RS'; }},
       {brand:'GE (built by Briggs & Stratton)', test:/GENERAL\s*ELECTRIC|\bGE\s+HOME\s+GENERATOR/, series: function(){ return 'Home Generator System (FC codes)'; }},
       {brand:'Briggs & Stratton', test:/BRIGGS|STRATTON/, series: function(){ return ''; }}
     ],
@@ -68,7 +68,7 @@ window.EA_PLATES = {
 
   hvac: {
     rules: [
-      {brand:'Mitsubishi', test:/MITSUBISHI|\bM[SUX]Z-|\b[SM]VZ-|\bPU[ZY]-|\bPUMY|\bSLZ-|\bSEZ-|\bPKA-|\bPEA-/, series: function(t){
+      {brand:'Mitsubishi', model:/\b(?:M[SUX]Z|[SM]VZ|PU[ZY]|PUMY|SLZ|SEZ|PKA|PEA)-[A-Z0-9]{4,}(?:-U\d)?\b/, test:/MITSUBISHI|\bM[SUX]Z-|\b[SM]VZ-|\bPU[ZY]-|\bPUMY|\bSLZ-|\bSEZ-|\bPKA-|\bPEA-/, series: function(t){
         if(/\bMSZ-/.test(t)) return 'M-Series wall indoor (MSZ)';
         if(/\bM[UX]Z-/.test(t)) return 'M-Series outdoor (MUZ/MXZ)';
         if(/\b[SM]VZ-/.test(t)) return 'Multi-position air handler (SVZ/MVZ)';
@@ -77,16 +77,16 @@ window.EA_PLATES = {
         if(/\bPU[ZY]-|\bPUMY|\bPKA-|\bPEA-/.test(t)) return 'P-Series / Mr. Slim';
         return 'M-Series';
       }},
-      {brand:'Fujitsu', test:/FUJITSU|HALCYON|AIRSTAGE|\bA[SORU]U\d{1,2}/, series: function(t){
+      {brand:'Fujitsu', model:/\bA[SORU]U\d{1,2}[A-Z0-9]{2,}\b/, test:/FUJITSU|HALCYON|AIRSTAGE|\bA[SORU]U\d{1,2}/, series: function(t){
         if(/AIRSTAGE/.test(t)) return 'Airstage';
         if(/\bAOU/.test(t)) return 'Halcyon outdoor (AOU)';
         if(/\bASU/.test(t)) return 'Halcyon wall indoor (ASU)';
         if(/\bARU/.test(t)) return 'Halcyon ducted (ARU)';
         return 'Halcyon';
       }},
-      {brand:'Bosch', test:/BOSCH|CLIMATE\s*5000|\bBMS500/, series: function(t){ return /R-?454B/.test(t) ? 'Climate 5000 Gen 4 (R-454B)' : 'Climate 5000'; }},
+      {brand:'Bosch', model:/\bBMS500-[A-Z0-9]+\b/, test:/BOSCH|CLIMATE\s*5000|\bBMS500/, series: function(t){ return /R-?454B/.test(t) ? 'Climate 5000 Gen 4 (R-454B)' : 'Climate 5000'; }},
       {brand:'Tosot', test:/TOSOT|\bGREE\b/, series: function(){ return 'GREE platform'; }},
-      {brand:'Cooper & Hunter', test:/COOPER|HUNTER|\bCH-?\d{2}|\bCH-HYP|SOPHIA|OLIVIA|ASTORIA/, series: function(t){
+      {brand:'Cooper & Hunter', model:/\bCH-?[A-Z0-9]{2,}-?\d{2,}[A-Z0-9\-]*\b/, test:/COOPER|HUNTER|\bCH-?\d{2}|\bCH-HYP|SOPHIA|OLIVIA|ASTORIA/, series: function(t){
         if(/SOPHIA|SPH/.test(t)) return 'Sophia';
         if(/OLIVIA/.test(t)) return 'Olivia (codes not loaded)';
         if(/ASTORIA/.test(t)) return 'Astoria (codes not loaded)';

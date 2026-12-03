@@ -168,16 +168,38 @@
       im.src = src;
     });
   }
+  // label words plates use for model and serial; the value can follow on the same line or sit on the next line
+  var MODEL_LBL = /\b(?:MODEL|MOD)\s*(?:NO\.?|NUMBER|NUM|#)?\s*[:.\-]?|\bM\/N\s*[:.]?/;
+  var SERIAL_LBL = /\b(?:SERIAL|SER)\s*(?:NO\.?|NUMBER|NUM|#)?\s*[:.\-]?|\bS\/N\s*[:.]?|\bSN\s*[:#.]/;
+  var VAL = /([A-Z0-9][A-Z0-9\-\/\.]{3,})/;
+  function cleanVal(v, serial){
+    v = String(v || '').replace(/^[\-\/\.]+|[\-\/\.]+$/g, '');
+    if(/^(NO|NUMBER|MODEL|SERIAL|TYPE|VOLTS?|AMPS?|HZ|PHASE|KW|MFG|DATE)$/.test(v)) return '';
+    if(serial) v = v.replace(/O(?=\d)/g, '0').replace(/(\d)O/g, '$10');   // OCR reads 0 as O inside serials
+    return v.length >= 4 ? v : '';
+  }
+  function labeled(lines, lbl, serial){
+    for(var i = 0; i < lines.length; i++){
+      var m = lines[i].match(lbl); if(!m) continue;
+      var rest = lines[i].slice(m.index + m[0].length).trim();
+      var v = (rest.match(VAL) || [])[1];
+      if(!v && lines[i + 1]) v = (lines[i + 1].trim().match(VAL) || [])[1];
+      v = cleanVal(v, serial); if(v) return v;
+    }
+    return '';
+  }
   function identify(text){
-    var t = String(text || '').toUpperCase().replace(/[\u2010-\u2015]/g, '-');
+    var t = String(text || '').toUpperCase().replace(/[‐-―]/g, '-').replace(/[|]/g, 'I');
+    var lines = t.split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
     var out = {brand:'', series:'', model:'', serial:'', refrigerant:''};
-    if(PL) for(var i = 0; i < PL.rules.length; i++){ if(PL.rules[i].test.test(t)){ out.brand = PL.rules[i].brand; out.series = PL.rules[i].series(t); break; } }
-    var m = t.match(/MODEL\s*(?:NO\.?|NUMBER|#)?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-\/\.]{3,})/);
-    if(m) out.model = m[1];
-    var sn = t.match(/SERIAL\s*(?:NO\.?|NUMBER|#)?\s*[:.]?\s*([A-Z0-9][A-Z0-9\-]{4,})/) || t.match(/\bS\/N\s*[:.]?\s*([A-Z0-9\-]{5,})/);
-    if(sn) out.serial = sn[1];
+    var rule = null;
+    if(PL) for(var i = 0; i < PL.rules.length; i++){ if(PL.rules[i].test.test(t)){ rule = PL.rules[i]; break; } }
+    out.model = labeled(lines, MODEL_LBL, false);
+    out.serial = labeled(lines, SERIAL_LBL, true);
+    if(!out.model && rule && rule.model){ var mm = t.match(rule.model); if(mm) out.model = mm[0]; }   // brand model pattern, no label
+    if(out.serial && out.serial === out.model) out.serial = '';
     var rf = t.match(/R-?(410A|454B|32|22)\b/); if(rf) out.refrigerant = 'R-' + rf[1];
-    if(PL && out.brand && out.model){ var t2 = t + ' ' + out.model; PL.rules.forEach(function(r){ if(r.brand === out.brand) out.series = r.series(t2); }); }
+    if(rule){ out.brand = rule.brand; out.series = rule.series(t + ' ' + out.model); }
     return out;
   }
   // ---------- unit for this page (photos + data plate), shared by every test started here ----------
@@ -192,7 +214,7 @@
   function unitChanged(){
     try{ window.dispatchEvent(new CustomEvent('ea-unit', {detail: P.unit || {}})); }catch(e){}
     var t = document.querySelector('.tg-unitsec .tg-uline');
-    if(t) t.innerHTML = P.unit && P.unit.brand ? '✓ <b>' + esc(P.unit.brand) + (P.unit.model ? ' ' + esc(P.unit.model) : '') + '</b>' + (P.unit.series ? ' · ' + esc(P.unit.series) : '') + '. Codes below and every test on this page use this unit.' : '';
+    if(t) t.innerHTML = P.unit && P.unit.brand ? '✓ <b>' + esc(P.unit.brand) + (P.unit.model ? ' ' + esc(P.unit.model) : '') + '</b>' + (P.unit.series ? ' · ' + esc(P.unit.series) : '') + (P.unit.serial ? ' · S/N ' + esc(P.unit.serial) : '') + '. Codes below and every test on this page use this unit.' : '';
   }
   function unitSection(){
     var sec = document.createElement('section'); sec.className = 'tg-unitsec';
@@ -225,11 +247,15 @@
     var bl = brands();
     box.innerHTML = '<div class="tg-unit">' +
       '<p class="tg-ustat">' + (u.status ? esc(u.status) : 'Take the data plate photo and the brand and model are read automatically. You can also pick them yourself.') + '</p>' +
-      '<div class="grid"><div><label class="f" for="tgBrand">Brand</label><select id="tgBrand"><option value="">Not sure / other</option>' + bl.map(function(b){ return '<option' + (b === u.brand ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div>' +
-      '<div><label class="f" for="tgModel">Model</label><input id="tgModel" type="text" value="' + esc(u.model) + '" autocapitalize="characters"></div>' +
+      '<div class="grid"><div class="full"><label class="f" for="tgBrand">Brand</label><select id="tgBrand"><option value="">Not sure / other</option>' + bl.map(function(b){ return '<option' + (b === u.brand ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label class="f" for="tgModel">Model number</label><input id="tgModel" type="text" value="' + esc(u.model) + '" autocapitalize="characters"></div>' +
+      '<div><label class="f" for="tgSerial">Serial number</label><input id="tgSerial" type="text" value="' + esc(u.serial) + '" autocapitalize="characters"></div>' +
+      '<div class="full"><label class="f" for="tgRef">Refrigerant / fuel <span class="hint">(if shown)</span></label><input id="tgRef" type="text" value="' + esc(u.refrigerant) + '" autocapitalize="characters"></div>' +
       '<div class="full"><label class="f" for="tgSeries">Series / controller</label><input id="tgSeries" type="text" value="' + esc(u.series) + '" list="tgSeriesList"><datalist id="tgSeriesList">' + seriesFor(u.brand).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div></div>' +
       (u.brand ? '<p class="tg-uok">✓ Steps will include ' + esc(u.brand) + ' details and its error codes for each test.</p>' : '') + '</div>';
-    var b = $('#tgBrand', box), mo = $('#tgModel', box), se = $('#tgSeries', box);
+    var b = $('#tgBrand', box), mo = $('#tgModel', box), se = $('#tgSeries', box), sn = $('#tgSerial', box), rf = $('#tgRef', box);
+    sn.oninput = function(){ u.serial = sn.value.trim(); done(); };
+    rf.oninput = function(){ u.refrigerant = rf.value.trim(); done(); };
     var done = function(){ syncEquip(st); persist(); if(st === P) unitChanged(); };
     b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); u.series = (ss.length === 1 || !u.series || ss.indexOf(u.series) < 0) ? (ss[0] || '') : u.series; u.status = u.brand ? 'Brand set by hand.' : ''; done(); plateUi(box, st, persist); EA.sendH(); };
     mo.oninput = function(){ u.model = mo.value.trim(); done(); };
@@ -237,7 +263,7 @@
   }
   function syncEquip(st){
     st = st || S; var u = st.unit; if(!u || !st.job) return;
-    var auto = [u.brand, u.model, u.series && '(' + u.series + ')'].filter(Boolean).join(' ');
+    var auto = [u.brand, u.model, u.series && '(' + u.series + ')', u.serial && 'S/N ' + u.serial].filter(Boolean).join(' ');
     if(!st.job.equip || st.job.equipAuto === st.job.equip){ st.job.equip = auto; st.job.equipAuto = auto; }
   }
   async function readPlate(box, st, persist){
@@ -252,8 +278,9 @@
       ['model', 'serial', 'refrigerant'].forEach(function(k){ if(found[k]) u[k] = found[k]; });
       if(found.brand){ u.brand = found.brand; u.series = found.series; }
       if(found.brand === 'Briggs & Stratton') found.hint = ' Check the display: FC_# codes = Home Generator System, named alarms = GC-1030. Set the series below.';
-      u.status = found.brand ? 'Read from the plate: ' + found.brand + (found.model ? ', model ' + found.model : '') + '. Check it’s right.' + (found.hint || '') :
-        (found.model ? 'Read model ' + found.model + ' but not the brand. Pick the brand below.' : 'Couldn’t read the plate. Pick the brand below, or retake the photo closer and without glare.');
+      var got = [found.model && 'model ' + found.model, found.serial && 'serial ' + found.serial].filter(Boolean).join(', ');
+      u.status = found.brand ? 'Read from the plate: ' + found.brand + (got ? ', ' + got : '') + '. Check it’s right.' + (!found.serial ? ' Serial not read; type it in.' : '') + (found.hint || '') :
+        (got ? 'Read ' + got + ' but not the brand. Pick the brand below.' : 'Couldn’t read the plate. Pick the brand below and type the model and serial, or retake the photo closer and without glare.');
     }catch(e){ u.status = 'Couldn’t read the plate here (' + e.message + '). Pick the brand below.'; }
     syncEquip(st); persist(); plateUi(box, st, persist); if(st === P) unitChanged(); EA.sendH();
   }
@@ -509,7 +536,7 @@
     }
   }
 
-  window.EATrouble = {start: start, unit: function(){ return P.unit; }};
+  window.EATrouble = {start: start, unit: function(){ return P.unit; }, identify: identify};
 
   // ---------- hook into the page ----------
   document.addEventListener('DOMContentLoaded', function(){
