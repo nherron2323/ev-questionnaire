@@ -38,6 +38,7 @@ After sign-in the menu offers:
 | NEC reference | `staffwiki/nec.html` (2023 NEC tables, voltage drop calculator) |
 | Electrical / Generator / HVAC troubleshooting | `staffwiki/electrical-troubleshooting.html`, `generator-troubleshooting.html`, `hvac-troubleshooting.html` |
 | Time off request | `staffwiki/time-off.html`: emails the office through the site-visit Web3Forms key (QuoteThis@ inbox). Change `W3F_KEY` in that file to send elsewhere. |
+| Inventory | `staffwiki/inventory.html`: running low / out request with items and quantities, who requested it, where it's for, needed-by, and at least one photo (up to 6, attached as JPGs). Sends through the Web3Forms form "Staff Wiki Inventory Requests" (`INVENTORY_KEY`), which emails only inventory@electricace.com. |
 | Vehicle maintenance | `staffwiki/vehicle.html`: service due / problem / damage form; opens Messages with a group text to Nick (845.789.2952) and Mary (845.694.7115), plus single-recipient and copy fallbacks. Numbers are at the top of its script. |
 | Generator Spotter | `generator-spotter/` (new tab) |
 
