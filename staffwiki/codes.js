@@ -43,7 +43,8 @@
         .filter(function(x){ return x.s > 0; })
         .sort(function(a, z){
           var u = window.EATrouble && EATrouble.unit && EATrouble.unit(), sr = u && u.series;
-          var sa = a.s + (sr && a.r[1] === sr ? 5 : 0), sz = z.s + (sr && z.r[1] === sr ? 5 : 0);
+          var fit = function(r){ if(!sr) return 0; if(r[1] === sr) return 5; var f = EA_CODES.fits && EA_CODES.fits[sr]; var k = f ? f.indexOf(r[1]) : -1; return k === 0 ? 5 : k > 0 ? 3 : 0; };
+          var sa = a.s + fit(a.r), sz = z.s + fit(z.r);
           return sz - sa;
         });
       if(!res.length){

@@ -5,7 +5,7 @@
 window.EA_PLATES = {
   gen: {
     rules: [
-      {brand:'Generac', model:/\bG?\d{7}\b|\b\d{4}-\d\b/, test:/GENERAC|GUARDIAN|POWERPACT|PROTECTOR\s*SERIES/, series: function(){ return 'Evolution / Nexus'; }},
+      {brand:'Generac', model:/\bG?\d{7}\b|\b\d{4}-\d\b/, test:/GENERAC|GUARDIAN|POWERPACT|PROTECTOR\s*SERIES/, series: function(){ return ''; }},
       {brand:'Kohler', model:/\b\d{1,2}RC[AL]{1,2}[A-C]?\b|\b\d{1,2}RES[AV]?L?\b/, test:/KOHLER|\b\d{1,2}RC[AL]{1,2}[A-C]?\b|\b\d{1,2}RES[AV]?L?\b/, series: function(){ return 'RDC2'; }},
       {brand:'Cummins', model:/\bRS\d{2}A[A-Z]?\b/, test:/CUMMINS|ONAN|QUIET\s*CONNECT|\bRS\d{2}A/, series: function(){ return 'Quiet Connect RS'; }},
       {brand:'GE (built by Briggs & Stratton)', test:/GENERAL\s*ELECTRIC|\bGE\s+HOME\s+GENERATOR/, series: function(){ return 'Home Generator System (FC codes)'; }},

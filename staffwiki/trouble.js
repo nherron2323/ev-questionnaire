@@ -248,7 +248,7 @@
   }
 
   function brands(){ var b = []; if(window.EA_CODES) EA_CODES.rows.forEach(function(r){ if(b.indexOf(r[0]) < 0) b.push(r[0]); }); return b; }
-  function seriesFor(brand){ var s = []; if(window.EA_CODES) EA_CODES.rows.forEach(function(r){ if(r[0] === brand && s.indexOf(r[1]) < 0) s.push(r[1]); }); return s; }
+  function seriesFor(brand){ if(window.EA_CODES && EA_CODES.controllers && EA_CODES.controllers[brand]) return EA_CODES.controllers[brand].slice(); var s = []; if(window.EA_CODES) EA_CODES.rows.forEach(function(r){ if(r[0] === brand && s.indexOf(r[1]) < 0) s.push(r[1]); }); return s; }
   function plateUi(box, st, persist){
     st = st || S; persist = persist || save;
     var u = st.unit || (st.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
@@ -263,16 +263,18 @@
       '<div><label class="f" for="tgMca">MCA / rated amps</label><input id="tgMca" type="text" value="' + esc(u.mca) + '"></div>' +
       '<div><label class="f" for="tgMocp">Max breaker (MOCP)</label><input id="tgMocp" type="text" value="' + esc(u.mocp) + '"></div>' +
       '<div class="full"><label class="f" for="tgCharge">' + (/generator/i.test(PAGE) ? 'Rated kW' : 'Factory charge') + '</label><input id="tgCharge" type="text" value="' + esc(/generator/i.test(PAGE) ? u.kw : u.charge) + '"></div>' +
-      '<div class="full"><label class="f" for="tgSeries">Series / controller</label><input id="tgSeries" type="text" value="' + esc(u.series) + '" list="tgSeriesList"><datalist id="tgSeriesList">' + seriesFor(u.brand).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div></div>' +
+      (window.EA_CODES && EA_CODES.controllers && EA_CODES.controllers[u.brand] ?
+        '<div class="full"><label class="f" for="tgSeries">Controller <span class="hint">(look at the panel)</span></label><select id="tgSeries"><option value="">Pick the controller</option>' + EA_CODES.controllers[u.brand].map(function(x){ return '<option' + (x === u.series ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' + (EA_CODES.hints && EA_CODES.hints[u.brand] ? '<p class="hint">' + esc(EA_CODES.hints[u.brand]) + '</p>' : '') + '</div>' :
+        '<div class="full"><label class="f" for="tgSeries">Series / controller</label><input id="tgSeries" type="text" value="' + esc(u.series) + '" list="tgSeriesList"><datalist id="tgSeriesList">' + seriesFor(u.brand).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div></div>') +
       (u.brand ? '<p class="tg-uok">✓ Steps will include ' + esc(u.brand) + ' details and its error codes for each test.</p>' : '') + '</div>';
     var b = $('#tgBrand', box), mo = $('#tgModel', box), se = $('#tgSeries', box), sn = $('#tgSerial', box), rf = $('#tgRef', box);
     sn.oninput = function(){ u.serial = sn.value.trim(); done(); };
     rf.oninput = function(){ u.refrigerant = rf.value.trim(); done(); };
     [['tgVolts', 'volts'], ['tgMca', 'mca'], ['tgMocp', 'mocp'], ['tgCharge', /generator/i.test(PAGE) ? 'kw' : 'charge']].forEach(function(x){ var el = $('#' + x[0], box); el.oninput = function(){ u[x[1]] = el.value.trim(); done(); }; });
     var done = function(){ syncEquip(st); persist(); if(st === P) unitChanged(); };
-    b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); u.series = (ss.length === 1 || !u.series || ss.indexOf(u.series) < 0) ? (ss[0] || '') : u.series; u.status = u.brand ? 'Brand set by hand.' : ''; done(); plateUi(box, st, persist); EA.sendH(); };
+    b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); u.series = ss.indexOf(u.series) >= 0 ? u.series : (ss.length === 1 || !(window.EA_CODES && EA_CODES.controllers && EA_CODES.controllers[u.brand]) ? (ss[0] || '') : ''); u.status = u.brand ? 'Brand set by hand.' : ''; done(); plateUi(box, st, persist); EA.sendH(); };
     mo.oninput = function(){ u.model = mo.value.trim(); done(); };
-    se.oninput = function(){ u.series = se.value.trim(); done(); };
+    se.oninput = se.onchange = function(){ u.series = se.value.trim(); done(); };
   }
   function syncEquip(st){
     st = st || S; var u = st.unit; if(!u || !st.job) return;
@@ -290,6 +292,7 @@
       var found = identify(r && r.data ? r.data.text : '');
       ['model', 'serial', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw'].forEach(function(k){ if(found[k]) u[k] = found[k]; });
       if(found.brand){ u.brand = found.brand; u.series = found.series; }
+      if(found.brand === 'Generac') found.hint = ' The plate doesn\u2019t say which controller is fitted; pick it below.';
       if(found.brand === 'Briggs & Stratton') found.hint = ' Check the display: FC_# codes = Home Generator System, named alarms = GC-1030. Set the series below.';
       var got = [found.model && 'model ' + found.model, found.serial && 'serial ' + found.serial].filter(Boolean).join(', ');
       u.status = found.brand ? 'Read from the plate: ' + found.brand + (got ? ', ' + got : '') + '. Check it’s right.' + (!found.serial ? ' Serial not read; type it in.' : '') + (found.hint || '') :
