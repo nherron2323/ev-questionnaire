@@ -7,17 +7,28 @@
 <title>NEC Reference — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261203l">
-<script src="gate.js?v=20261203l" data-gate></script>
+<link rel="stylesheet" href="wiki.css?v=20261203m">
+<script src="gate.js?v=20261203m" data-gate></script>
+<script src="nec-index.js?v=20261203m"></script>
+<style>
+#necHits{margin:0 0 16px}
+#necHits h3{font-size:15px;margin:0 0 8px}
+.nh{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;background:#fff}
+.nh b.r{display:inline-block;min-width:74px;color:var(--navy);font-variant-numeric:tabular-nums}
+.nh p{margin:3px 0 0;font-size:14px;color:#3d4a5a}
+.nh a{font-size:13px}
+.nmore{font-size:14px;margin:8px 0 0}
+.nhint{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
 </head>
 <body>
 <div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
-<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>NEC reference</h1><p>Quick field tables from the 2023 NEC, the edition New York's 2025 Uniform Code adopts.</p></div></header>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>NEC reference</h1><p>Search every article of the 2023 NEC (the edition New York's 2025 Uniform Code adopts), plus quick field tables.</p></div></header>
 
 <main><div class="wrap"><div class="card">
   <div class="callout warn"><b>Field aid, not the code book.</b> Values are from the 2023 NEC. The 2025 NYS Uniform Code took effect December 31, 2025, and its building code points to the 2023 NEC. Local amendments, the manufacturer's instructions and the inspector have the final word.</div>
-  <div class="findbar"><input id="find" type="search" placeholder="Search: ampacity, box fill, GFCI, 250.66…" aria-label="Search this page"></div>
-  <p id="none" hidden>Nothing matches that search.</p>
+  <div class="findbar"><input id="necFind" type="search" placeholder="Search the whole NEC: pool, solar, burial depth, 680.22…" aria-label="Search the NEC"></div>
+  <div id="necHits" hidden></div>
 
   <div class="ref">
 
@@ -172,6 +183,34 @@
     </ul>
   </div></details>
 
+  <details><summary>Pools, spas and hot tubs (Article 680)</summary><div class="body">
+    <ul>
+      <li><b>Bonding (680.26):</b> 8 AWG solid copper equipotential bonding of the pool shell or rebar, the perimeter surface 3 ft out from the inside wall, metal within 5 ft, pump motors, ladders and rails, and the pool water. It is not a connection to a ground rod.</li>
+      <li><b>Pump motors (680.21):</b> GFCI on outlets for pool pump motors on single-phase 120–240 V circuits, including replacement motors.</li>
+      <li><b>Receptacles (680.22(A)):</b> none closer than 6 ft to the inside wall; at a dwelling at least one between 6 and 20 ft; all 15/20 A receptacles within 20 ft GFCI-protected. Pump receptacles single, locking or grounding type, GFCI.</li>
+      <li><b>Switches (680.22(C)):</b> at least 5 ft from the inside wall unless behind a permanent barrier.</li>
+      <li><b>Luminaires and fans (680.22(B)):</b> outdoors, 12 ft above maximum water level over the pool and within 5 ft horizontally; lower heights indoors only with GFCI and the conditions in that section.</li>
+      <li><b>Underwater lights (680.23):</b> listed low-voltage or GFCI-protected; enough cord in the niche to lift the light out; bond the forming shell; junction box location and height per 680.24.</li>
+      <li><b>Maintenance disconnect (680.13):</b> for pool and spa equipment, readily accessible, within sight, at least 5 ft from the inside wall unless separated by a barrier.</li>
+      <li><b>Wiring near the pool:</b> no underground wiring under the pool, raceway within 5 ft (680.11); overhead conductor clearances from Table 680.9(A).</li>
+      <li><b>Hot tubs and spas (680.40–45):</b> outdoor follow the pool receptacle rules; indoor receptacles at least 6 ft away and GFCI within 10 ft; GFCI on the spa supply; bond metal within 5 ft.</li>
+      <li><b>Storable / above-ground pools (680.30–35):</b> GFCI on the filter pump; cord-connected pumps double insulated or grounded.</li>
+      <li><b>Jetted tubs (680.70–74):</b> individual GFCI circuit, bond metal piping and the pump motor with 8 AWG, motor access.</li>
+    </ul>
+  </div></details>
+
+  <details><summary>Solar PV and batteries (Articles 690, 705, 706)</summary><div class="body">
+    <ul>
+      <li><b>Rapid shutdown (690.12):</b> rooftop arrays drop to 80 V or less inside the array boundary (1 ft from the array) and 30 V or less outside it, within 30 seconds. At one- and two-family dwellings the initiator is outside at a readily accessible spot.</li>
+      <li><b>Max voltage (690.7):</b> correct module Voc for the coldest expected temperature; 600 V dc limit at one- and two-family dwellings.</li>
+      <li><b>Sizing (690.8):</b> PV source circuit current = Isc × 1.25; conductors and overcurrent at 125% of that (Isc × 1.56 overall). Inverter output circuits at 125% of the inverter’s continuous output.</li>
+      <li><b>DC arc-fault (690.11)</b> for PV circuits 80 V dc or more on or in buildings. DC circuits inside the building in metal raceway or MC (690.31(D)).</li>
+      <li><b>Load-side connection (705.12):</b> breaker at the opposite end of the bus from the main; 125% of inverter output current + main breaker ≤ 120% of the bus rating. Otherwise use the sum rule, a supply-side tap (705.11), a main breaker derate, or a power control system (705.13).</li>
+      <li><b>Disconnects and labels:</b> PV system disconnect (690.13), source disconnect (705.20), rapid shutdown label (690.56(C)), and a directory at the service showing every power source and its location (705.10).</li>
+      <li><b>Batteries (706):</b> listed ESS (UL 9540), disconnect within sight or lockable (706.15), labels. Location and kWh limits by room come from the residential code and NFPA 855: check before you pick a spot. A battery that backs up loads also needs the 702 transfer and capacity rules.</li>
+    </ul>
+  </div></details>
+
   <details><summary>Voltage drop calculator</summary><div class="body">
     <p>Single-phase: VD = 2 × K × I × L ÷ CM. K = 12.9 copper, 21.2 aluminum. Aim for 3% or less on a branch circuit, 5% total (informational notes to 210.19 and 215.2).</p>
     <div class="calc">
@@ -190,6 +229,49 @@
 </div></div></main>
 <footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span><span><b>Nick</b> · Technical · <a href="tel:+18457892952">845.789.2952</a></span><span><b>Mary</b> · Admin · <a href="tel:+18456947115">845.694.7115</a></span></footer>
 <script>
+(function(){
+  var q = document.getElementById('necFind'), out = document.getElementById('necHits');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.ref details'));
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var SYN = {pool:'swimming', swimming:'pool', spa:'hot tub', jacuzzi:'hot tub', solar:'pv', pv:'solar', photovoltaic:'solar', battery:'batteries', powerwall:'energy storage', romex:'nm', bx:'ac cable', ground:'grounding', grounding:'ground', trench:'burial', bury:'burial', buried:'burial', depth:'burial', ev:'electric vehicle', charger:'charging', generator:'generators', gfi:'gfci', receptacle:'receptacles', outlet:'receptacle', subpanel:'feeder', disconnect:'disconnecting', clearance:'clearances', dock:'marina', boat:'marina', barn:'agricultural', rv:'recreational'};
+  function norm(t){ return String(t).toLowerCase().replace(/&amp;/g, '&'); }
+  function toks(t){ return norm(t).replace(/[^a-z0-9.\/\- ]+/g, ' ').split(/\s+/).filter(Boolean).map(function(w){ return w.length > 4 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }); }
+  var RX = {};
+  function rx(w, whole){ var k = w + (whole ? '|w' : ''); return RX[k] || (RX[k] = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + (whole ? '(?![a-z0-9])' : ''))); }
+  function hit(text, w){ return rx(w).test(text) || (SYN[w] ? rx(SYN[w], true).test(text) : false); }
+  var IDX = (window.EA_NEC || []).map(function(r){ return {r: r, ref: norm(r[0]), title: norm(r[1]), kw: norm(r[2]), note: norm(r[3])}; });
+  function score(x, words){
+    var s = 0, all = true;
+    words.forEach(function(w){
+      var p = 0;
+      if(/^\d/.test(w)){ if(x.ref.replace(/^art\. |^ch\. /, '').split(/[ \/,]+/).some(function(r){ return r.indexOf(w) === 0; }) || x.ref.indexOf(w) > -1) p = 6; }
+      else { if(hit(x.title, w)) p += 3; if(hit(x.kw, w)) p += 2; if(hit(x.note, w)) p += 1; }
+      if(!p) all = false; s += p;
+    });
+    return {s: s, all: all};
+  }
+  function run(){
+    var t = q.value.trim(), words = toks(t);
+    var shown = 0;
+    cards.forEach(function(d){
+      var tx = norm(d.textContent), m = !words.length || words.every(function(w){ return hit(tx, w); });
+      d.hidden = !m; d.open = !!words.length && m; if(m) shown++;
+    });
+    if(!words.length){ out.hidden = true; out.innerHTML = ''; EA.sendH(); return; }
+    var res = IDX.map(function(x){ var r = score(x, words); return {x: x, s: r.s, all: r.all}; }).filter(function(r){ return r.s > 0; });
+    var strict = res.filter(function(r){ return r.all; }); if(strict.length) res = strict;
+    res.sort(function(a, b){ return b.s - a.s; });
+    var top = res.slice(0, 25);
+    var link = 'https://www.google.com/search?q=' + encodeURIComponent('2023 NEC ' + t);
+    out.hidden = false;
+    out.innerHTML = '<h3>' + (top.length ? 'In the NEC (' + res.length + ')' : 'Nothing in the index for \u201c' + esc(t) + '\u201d') + (shown ? ' \u00b7 ' + shown + ' card' + (shown > 1 ? 's' : '') + ' below' : '') + '</h3>' +
+      top.map(function(r){ return '<div class="nh"><b class="r">' + esc(r.x.r[0]) + '</b> <b>' + esc(r.x.r[1]) + '</b><p>' + r.x.r[3] + '</p></div>'; }).join('') +
+      '<p class="nmore">Need the exact wording? Read the 2023 NEC free at <a href="https://www.nfpa.org/70" target="_blank" rel="noopener">nfpa.org/70</a> (free account, read-only), or <a href="' + link + '" target="_blank" rel="noopener">search the web for \u201c2023 NEC ' + esc(t) + '\u201d</a>.</p>' +
+      '<p class="nhint">These are field notes pointing to the section, not the code text.</p>';
+    EA.sendH();
+  }
+  q.addEventListener('input', run);
+})();
 (function(){
   var CM = [['14',4110],['12',6530],['10',10380],['8',16510],['6',26240],['4',41740],['3',52620],['2',66360],['1',83690],['1/0',105600],['2/0',133100],['3/0',167800],['4/0',211600],['250',250000],['350',350000],['500',500000]];
   var s = document.getElementById('vdS');

@@ -35,7 +35,7 @@ After sign-in the menu offers:
 | Installation worksheet | `site-visit/` (new tab) |
 | Generator sizer | `generator/` (new tab) |
 | EV load calculation | `ev/` (new tab) |
-| NEC reference | `staffwiki/nec.html` (2023 NEC tables, voltage drop calculator) |
+| NEC reference | `staffwiki/nec.html` + `staffwiki/nec-index.js`: search across every 2023 NEC article and the sections we use most (our own field notes, not code text; rows are `[ref, title, search words, note]`), with synonym matching and section-number lookup, plus reference cards (ampacity, grounding, box/conduit fill, GFCI/AFCI, services, EV, generators, HVAC, pools/spas, solar/batteries, voltage drop). Links to NFPA free access (nfpa.org/70) for exact wording. |
 | Electrical / Generator / HVAC troubleshooting | `staffwiki/electrical-troubleshooting.html`, `generator-troubleshooting.html`, `hvac-troubleshooting.html` |
 | Time off request | `staffwiki/time-off.html`: emails the office through the site-visit Web3Forms key (QuoteThis@ inbox). Change `W3F_KEY` in that file to send elsewhere. |
 | Inventory | `staffwiki/inventory.html`: running low / out request with items and quantities, who requested it, where it's for, needed-by, and at least one photo (up to 6, attached as JPGs). Sends through the Web3Forms form "Staff Wiki Inventory Requests" (`INVENTORY_KEY`), which emails only inventory@electricace.com. |
