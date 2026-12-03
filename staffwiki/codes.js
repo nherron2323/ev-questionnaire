@@ -23,6 +23,7 @@
       cs.forEach(function(c){
         var qq = q;
         if(r[0] === 'Fujitsu' && /^E/.test(qq)) qq = qq.slice(1);   // Fujitsu shows E:11
+        if(/^FC\d/.test(c) && !/^FC/.test(qq) && c.slice(2) === qq) s = Math.max(s, 90);   // Briggs/GE FC_4 typed as 4
         if(c === qq || c === q) s = Math.max(s, 100);
         else if(qq && c.indexOf(qq) === 0) s = Math.max(s, 60);
       });

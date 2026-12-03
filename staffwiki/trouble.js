@@ -203,7 +203,8 @@
       var found = identify(r && r.data ? r.data.text : '');
       ['model', 'serial', 'refrigerant'].forEach(function(k){ if(found[k]) u[k] = found[k]; });
       if(found.brand){ u.brand = found.brand; u.series = found.series; }
-      u.status = found.brand ? 'Read from the plate: ' + found.brand + (found.model ? ', model ' + found.model : '') + '. Check it’s right.' :
+      if(found.brand === 'Briggs & Stratton') found.hint = ' Check the display: FC_# codes = Home Generator System, named alarms = GC-1030. Set the series below.';
+      u.status = found.brand ? 'Read from the plate: ' + found.brand + (found.model ? ', model ' + found.model : '') + '. Check it’s right.' + (found.hint || '') :
         (found.model ? 'Read model ' + found.model + ' but not the brand. Pick the brand below.' : 'Couldn’t read the plate. Pick the brand below, or retake the photo closer and without glare.');
     }catch(e){ u.status = 'Couldn’t read the plate here (' + e.message + '). Pick the brand below.'; }
     syncEquip(); save(); plateUi(box); EA.sendH();

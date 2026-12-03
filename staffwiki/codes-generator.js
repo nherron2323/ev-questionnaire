@@ -4,7 +4,8 @@
 window.EA_CODES = {
   sources: {
     'Generac': ['Generac support: home standby error codes', 'https://support.generac.com/articles/Knowledge/Where-can-I-find-a-list-of-error-codes-for-my-generator'],
-    'Briggs & Stratton': ['Briggs & Stratton standby troubleshooting (GC-1030 controller)', 'https://energy.briggsandstratton.com/en-us/support/esqr/service-troubleshooting-technician-support'],
+    'Briggs & Stratton': ['Briggs & Stratton Home Generator System manual (FC codes) and standby troubleshooting (GC-1030)', 'https://www.manualslib.com/manual/1547303/Briggs-And-Stratton-040298.html?page=28'],
+    'GE (built by Briggs & Stratton)': ['GE Home Generator Systems operator\u2019s manual (Briggs & Stratton), fault codes FC_1\u2013FC_8', 'https://manualmachine.com/ge/homegeneratorsystems/7344723-user-manual/'],
     'Kohler': ['Kohler RDC2 operation manual (TP-7092), fault messages', 'https://techcomm.kohler.com/techcomm/pdf/tp7092.pdf'],
     'Cummins': ['Cummins Quiet Connect RS20 operator manual, fault codes', 'https://apelectric.com/content/PDF/Cummins/RS20%20Owners%20Manual.pdf']
   },
@@ -42,7 +43,30 @@ window.EA_CODES = {
     ['Generac','Evolution / Nexus','','Battery problem','Battery over 16 V, or charge current stays high after a long charge. Replace battery, check charger.','battery'],
     ['Generac','Evolution / Nexus','','Schedule A / B / C maintenance','Maintenance interval reached. Do the service, then clear.','maint'],
 
-    // ---------- Briggs & Stratton (GC-1030 series) ----------
+    // ---------- Briggs & Stratton: older Home Generator System, LCD shows FC_# ----------
+    ['Briggs & Stratton','Home Generator System (FC codes)','FC_1','Low battery voltage','Not enough battery to crank. Check fuses in the transfer switch and control panel, load test the battery, look for a slow drain, check the trickle charger.','battery'],
+    ['Briggs & Stratton','Home Generator System (FC codes)','FC_2','Low oil pressure','Oil pressure dropped below about 8 psi. Check level and leaks, then the oil pressure switch and Wire 85 (grounded wire also shows FC_2).','oil'],
+    ['Briggs & Stratton','Home Generator System (FC codes)','FC_3','Low voltage','Engine ran but output was low: heavy load, fuel restriction, open or loose generator breaker, broken sense wire, alternator or regulator.','volts'],
+    ['Briggs & Stratton','Home Generator System (FC codes)','FC_4','Engine fails to start','Cranked but never saw it run (older units about 2 minutes of cranking, newer 6 tries). Fuel valve, fuel solenoid, starter, air filter, plugs, open breaker.','overcrank'],
+    ['Briggs & Stratton','Home Generator System (FC codes)','FC_5','Low frequency','Under 55 Hz for 3 seconds: overload, dirty air filter, fuel delivery, governor.','rpm'],
+    ['Briggs & Stratton','Home Generator System (FC codes)','FC_6','Engine overspeed','About 65–70 Hz for 3 seconds, or over 70 Hz: governor or binding throttle linkage.','rpm'],
+    ['Briggs & Stratton','Home Generator System (FC codes)','FC_7','High temperature','Engine over temperature (about 320 °F on newer units): low oil, doors or roof open, blocked inlets or exhaust, debris on fins.','temp'],
+    ['Briggs & Stratton','Home Generator System (FC codes)','FC_8','Transfer switch fault','Open circuit in the transfer switch, most often a blown fuse; also contactor coil, limit switches, wiring, DIP switches. Only reported while stopped in AUTO.','transfer'],
+    ['Briggs & Stratton','Standby Generator System 15\u201320 kW','9','Over voltage','Output too high. Check breaker output, sense wires, alternator and regulator.','volts'],
+    ['Briggs & Stratton','Standby Generator System 15\u201320 kW','12','Battery charge circuit','Panel isn\u2019t keeping the battery charged. Same checks as FC_1, plus the small fuse on the back of the control board.','battery'],
+    ['Briggs & Stratton','Standby Generator System 15\u201320 kW','14','No wireless communication','Lost the link to the in-home wireless monitor. Reset, relink, check the antenna cable.','link'],
+    ['Briggs & Stratton','Standby Generator System 15\u201320 kW','16','Generator sense failure','Generator output sensing fault.','volts'],
+    // ---------- GE home standby (built by Briggs & Stratton), LCD shows FC_# ----------
+    ['GE (built by Briggs & Stratton)','Home Generator System (FC codes)','FC_1','Low battery voltage','Not enough battery to crank. Check fuses in the transfer switch and control panel, load test the battery, look for a slow drain, check the trickle charger.','battery'],
+    ['GE (built by Briggs & Stratton)','Home Generator System (FC codes)','FC_2','Low oil pressure','Oil pressure dropped below about 8 psi. Check level and leaks, then the oil pressure switch and Wire 85 (grounded wire also shows FC_2).','oil'],
+    ['GE (built by Briggs & Stratton)','Home Generator System (FC codes)','FC_3','Low voltage','Engine ran but output was low: heavy load, fuel restriction, open or loose generator breaker, broken sense wire, alternator or regulator.','volts'],
+    ['GE (built by Briggs & Stratton)','Home Generator System (FC codes)','FC_4','Engine does not start','Cranked but never saw it run (older units about 2 minutes of cranking, newer 6 tries). Fuel valve, fuel solenoid, starter, air filter, plugs, open breaker.','overcrank'],
+    ['GE (built by Briggs & Stratton)','Home Generator System (FC codes)','FC_5','Low frequency','Under 55 Hz for 3 seconds: overload, dirty air filter, fuel delivery, governor.','rpm'],
+    ['GE (built by Briggs & Stratton)','Home Generator System (FC codes)','FC_6','Engine overspeed','About 65–70 Hz for 3 seconds, or over 70 Hz: governor or binding throttle linkage.','rpm'],
+    ['GE (built by Briggs & Stratton)','Home Generator System (FC codes)','FC_7','High temperature','Engine over temperature (about 320 °F on newer units): low oil, doors or roof open, blocked inlets or exhaust, debris on fins.','temp'],
+    ['GE (built by Briggs & Stratton)','Home Generator System (FC codes)','FC_8','Transfer switch fault','Open circuit in the transfer switch, most often a blown fuse; also contactor coil, limit switches, wiring, DIP switches. Only reported while stopped in AUTO.','transfer'],
+
+    // ---------- Briggs & Stratton newer GC-1030 controller, named alarms ----------
     ['Briggs & Stratton','GC-1030 controller','','Fail to start','Didn’t start after repeated attempts. Check 15 A fuse, battery, fuel valves and type setting, inlet pressure (LP 11–14 in. w.c., NG 3.5–7 in. w.c.), spark and air filter.','overcrank'],
     ['Briggs & Stratton','GC-1030 controller','','Low oil pressure switch','Low oil, no oil pressure, clogged filter, bad switch or Wire 85 grounded. Check level, switch continuity and actual pressure.','oil'],
     ['Briggs & Stratton','GC-1030 controller','','High engine temperature switch','Airflow problem, deteriorated foam seals, missing panels, bad switch or Wire 95 grounded.','temp'],

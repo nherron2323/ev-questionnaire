@@ -8,12 +8,14 @@ window.EA_PLATES = {
       {brand:'Generac', test:/GENERAC|GUARDIAN|POWERPACT|PROTECTOR\s*SERIES/, series: function(){ return 'Evolution / Nexus'; }},
       {brand:'Kohler', test:/KOHLER|\b\d{1,2}RC[AL]{1,2}[A-C]?\b|\b\d{1,2}RES[AV]?L?\b/, series: function(){ return 'RDC2'; }},
       {brand:'Cummins', test:/CUMMINS|ONAN|QUIET\s*CONNECT|\bRS\d{2}A/, series: function(){ return 'Quiet Connect RS'; }},
-      {brand:'Briggs & Stratton', test:/BRIGGS|STRATTON/, series: function(){ return 'GC-1030 controller'; }}
+      {brand:'GE (built by Briggs & Stratton)', test:/GENERAL\s*ELECTRIC|\bGE\s+HOME\s+GENERATOR/, series: function(){ return 'Home Generator System (FC codes)'; }},
+      {brand:'Briggs & Stratton', test:/BRIGGS|STRATTON/, series: function(){ return ''; }}
     ],
     notes: {
       'overcrank.s1': {
         'Generac': {warn:'Controller to OFF and pull the 7.5 A fuse before working on the unit.'},
-        'Briggs & Stratton': {warn:'Controller to OFF and pull the 15 A fuse before working on the unit.'},
+        'Briggs & Stratton': {warn:'Controller to OFF and pull the control fuse (15 A on GC-1030 units) before working on the unit.'},
+        'GE (built by Briggs & Stratton)': {warn:'Switch to OFF and remove the fuses in the transfer switch before working on the control panel.'},
         'Kohler': {warn:'Press OFF on the RDC2 and disconnect the battery (negative first) before working on the engine.'},
         'Cummins': {warn:'Set the unit to OFF and disconnect the battery (negative first) before working on the engine.'}
       },
