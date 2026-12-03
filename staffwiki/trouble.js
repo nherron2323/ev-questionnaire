@@ -27,6 +27,10 @@
     }};
   })();
   var PAGE = document.body.getAttribute('data-guide') || 'Troubleshooting';
+  var INTAKE = document.body.hasAttribute('data-intake');   // HVAC and generator: equipment photos before the steps
+  var SHOTS = [['plate', 'Data plate', 'Model and serial must be readable. Get close, avoid glare.', true],
+               ['equip', 'The equipment', 'The whole unit and where it sits.', true],
+               ['issue', 'The problem', 'If you can see it: damage, a burned part, an error code, a leak. Skip if you can’t.', false]];
   var SKEY = 'ea-trouble-' + location.pathname.split('/').pop();
   var $ = function(s, r){ return (r || document).querySelector(s); };
   var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
@@ -37,7 +41,7 @@
   function save(){
     if(!S) { try{ localStorage.removeItem(SKEY); }catch(e){} return; }
     try{ localStorage.setItem(SKEY, JSON.stringify(S)); }
-    catch(e){ try{ var lite = JSON.parse(JSON.stringify(S)); lite.log.forEach(function(l){ l.photos = []; }); lite.pending = []; lite.endPhotos = []; localStorage.setItem(SKEY, JSON.stringify(lite)); }catch(e2){} }
+    catch(e){ try{ var lite = JSON.parse(JSON.stringify(S)); lite.log.forEach(function(l){ l.photos = []; }); lite.pending = []; lite.endPhotos = []; lite.intake = {plate:[], equip:[], issue:[]}; lite.intakeDone = false; localStorage.setItem(SKEY, JSON.stringify(lite)); }catch(e2){} }
   }
   function load(){ try{ return JSON.parse(localStorage.getItem(SKEY) || 'null'); }catch(e){ return null; } }
 
@@ -97,7 +101,7 @@
   function start(flowId, symptom){
     var tech = ''; try{ tech = localStorage.getItem('ea-staff-name') || ''; }catch(e){}
     S = {flow: flowId, job: {tech: tech, customer:'', address:'', equip:'', complaint: symptom || ''},
-         started: new Date().toISOString(), cur: null, log: [], pending: [], endPhotos: [], work:'', status:'', chain: [flowId]};
+         started: new Date().toISOString(), cur: null, log: [], pending: [], endPhotos: [], intake: {plate:[], equip:[], issue:[]}, intakeDone: false, work:'', status:'', chain: [flowId]};
     jobScreen();
   }
 
@@ -115,13 +119,36 @@
       '</div><button type="button" class="btn go tg-wide" id="tgGo">Start the test</button><div class="err" id="tgErr"></div>';
     var map = {tgTech:'tech', tgCust:'customer', tgAddr:'address', tgEquip:'equip', tgComp:'complaint'};
     Object.keys(map).forEach(function(id){ var el = $('#' + id, host); el.value = S.job[map[id]] || ''; el.oninput = function(){ S.job[map[id]] = el.value; save(); }; });
+    if(window.EAGps) EAGps.attach($('#tgAddr', host), {onFound: function(addr, info){ S.job.gps = info.lat.toFixed(6) + ', ' + info.lon.toFixed(6); save(); EA.sendH(); }});
     $('[data-x]', host).onclick = quit;
     $('#tgGo', host).onclick = function(){
       if(!S.job.tech.trim() || !S.job.address.trim()){ $('#tgErr', host).textContent = 'Add your name and the service address.'; return; }
       try{ localStorage.setItem('ea-staff-name', S.job.tech.trim()); }catch(e){}
-      go(FLOWS[S.flow].start);
+      if(INTAKE && !S.intakeDone) intakeScreen(); else go(FLOWS[S.flow].start);
     };
     showGuide(true);
+  }
+
+  function intakeScreen(){
+    S.cur = null; save();
+    host.innerHTML =
+      '<div class="tg-top"><button type="button" class="btn quiet" data-back>← Job details</button><span class="tg-tag">Equipment photos</span></div>' +
+      '<h2 class="tg-h">Photograph the equipment</h2><p class="tg-lead">Three photos before you start testing. They go at the top of the report.</p>' +
+      '<div class="tg-shots"></div><button type="button" class="btn go tg-wide" id="tgGo">Start troubleshooting</button><div class="err" id="tgErr"></div>';
+    var box = $('.tg-shots', host);
+    SHOTS.forEach(function(sh, i){
+      var w = document.createElement('div'); w.className = 'tg-shot';
+      w.innerHTML = '<p class="tg-shot-n"><span>' + (i + 1) + '</span>' + esc(sh[1]) + (sh[3] ? '' : ' <em>(if visible)</em>') + '</p><p class="hint">' + esc(sh[2]) + '</p>';
+      w.appendChild(photoBox('Photo of ' + sh[1].toLowerCase(), S.intake[sh[0]], save));
+      box.appendChild(w);
+    });
+    $('[data-back]', host).onclick = jobScreen;
+    $('#tgGo', host).onclick = function(){
+      var miss = SHOTS.filter(function(sh){ return sh[3] && !S.intake[sh[0]].length; }).map(function(sh){ return sh[1].toLowerCase().replace(/^the /, ''); });
+      if(miss.length){ $('#tgErr', host).textContent = 'Add the ' + miss.join(' and ') + ' photo' + (miss.length > 1 ? 's' : '') + ' first.'; EA.sendH(); return; }
+      S.intakeDone = true; go(FLOWS[S.flow].start);
+    };
+    EA.sendH(); EA.toTop();
   }
 
   function logHtml(){
@@ -140,7 +167,7 @@
     if(n.end) return endScreen(n);
     var num = S.log.length + 1, warned = false;
     host.innerHTML =
-      '<div class="tg-top"><button type="button" class="btn quiet" data-back>' + (S.log.length ? '← Previous step' : '← Job details') + '</button><span class="tg-tag">Step ' + num + '</span></div>' +
+      '<div class="tg-top"><button type="button" class="btn quiet" data-back>' + (S.log.length ? '← Previous step' : INTAKE ? '← Equipment photos' : '← Job details') + '</button><span class="tg-tag">Step ' + num + '</span></div>' +
       '<div class="tg-step"><h2 class="tg-h">' + esc(n.t) + '</h2>' + (n.d ? '<p class="tg-d">' + n.d + '</p>' : '') +
       (n.warn ? '<div class="callout stop">' + n.warn + '</div>' : '') +
       '<div class="tg-ph"></div>' +
@@ -162,7 +189,7 @@
       box.appendChild(b);
     });
     $('[data-back]', host).onclick = function(){
-      if(!S.log.length){ jobScreen(); return; }
+      if(!S.log.length){ if(INTAKE){ S.intakeDone = false; intakeScreen(); } else jobScreen(); return; }
       back();
     };
     EA.sendH(); EA.toTop();
@@ -231,17 +258,25 @@
       'ul{margin:4px 0 0;padding-left:18px}</style></head><body>' +
       '<div class="hd"><h1>ElectricAce troubleshooting visit</h1><p>' + esc(PAGE) + ' · ' + esc(titles) + '</p></div>' +
       '<div class="sec"><h2>Job</h2><table class="kv">' +
-      [['Customer', j.customer], ['Service address', j.address], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Equipment / location', j.equip], ['Complaint', j.complaint]]
+      [['Customer', j.customer], ['Service address', j.address + (j.gps ? ' (GPS ' + j.gps + ')' : '')], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Equipment / location', j.equip], ['Complaint', j.complaint]]
         .map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1] || '—') + '</td></tr>'; }).join('') + '</table></div>' +
+      equipHtml() +
       '<div class="sec"><h2>Result</h2><div class="find"><b>' + esc(f.t) + '</b>' + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
       '<table class="kv" style="margin-top:8px"><tr><td>Status</td><td><b>' + esc(S.status || '—') + '</b></td></tr><tr><td>Work done</td><td>' + esc(S.work || '—').replace(/\n/g, '<br>') + '</td></tr></table>' +
       (S.endPhotos.length ? '<div class="photos">' + S.endPhotos.map(function(p){ return '<figure><img src="' + p + '"><figcaption>Finished repair / condition left</figcaption></figure>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="sec">' + rows + '</div>' +
       '<div class="sec" style="color:#5d6b7c;font-size:11px">ElectricAce · 845.299.9635 · electricace.com · Sent from the Staff Wiki</div></body></html>';
   }
+  function equipHtml(){
+    if(!INTAKE || !S.intake) return '';
+    var figs = [];
+    SHOTS.forEach(function(sh){ (S.intake[sh[0]] || []).forEach(function(p){ figs.push('<figure><img src="' + p + '"><figcaption>' + esc(sh[1]) + '</figcaption></figure>'); }); });
+    return figs.length ? '<div class="sec keep"><h2>Equipment</h2><div class="photos">' + figs.join('') + '</div></div>' : '';
+  }
   function reportText(){
     var j = S.job, f = S.finding || {t:'—'};
-    return ['TROUBLESHOOTING VISIT', 'Customer: ' + (j.customer || '—'), 'Address: ' + j.address, 'Technician: ' + j.tech, 'Equipment: ' + (j.equip || '—'), 'Complaint: ' + (j.complaint || '—'), '',
+    return ['TROUBLESHOOTING VISIT', 'Customer: ' + (j.customer || '—'), 'Address: ' + j.address + (j.gps ? ' (GPS ' + j.gps + ')' : ''), 'Technician: ' + j.tech, 'Equipment: ' + (j.equip || '—'), 'Complaint: ' + (j.complaint || '—'), '',
+      (INTAKE && S.intake ? 'Equipment photos: data plate ' + S.intake.plate.length + ', equipment ' + S.intake.equip.length + ', problem ' + S.intake.issue.length : ''), '',
       'RESULT: ' + f.t, 'Status: ' + (S.status || '—'), 'Work done: ' + (S.work || '—'), '', 'TEST LOG'].concat(
       S.log.map(function(l, i){ return (i + 1) + '. ' + l.step + ' [' + l.time + ']\n   → ' + l.result + (l.reading ? '\n   Reading: ' + l.reading : '') + (l.note ? '\n   Note: ' + l.note : '') + (l.photos && l.photos.length ? '\n   Photos: ' + l.photos.length : ''); })
     ).concat(['', 'The full report with photos is attached as a PDF.']).join('\n');
@@ -357,7 +392,7 @@
       bar.innerHTML = '<b>Test in progress:</b> ' + esc(FLOWS[saved.flow].title) + (saved.job.address ? ' at ' + esc(saved.job.address) : '') + ' (' + saved.log.length + ' steps logged). ' +
         '<button type="button" class="btn go" data-r>Resume</button> <button type="button" class="btn quiet" data-d>Discard</button>';
       var card = $('main .card'); card.insertBefore(bar, host.nextSibling); refEls.push(bar);
-      $('[data-r]', bar).onclick = function(){ S = saved; bar.remove(); if(S.finding && S.cur && node(S.flow, S.cur) && node(S.flow, S.cur).end) endScreen(node(S.flow, S.cur)); else if(S.cur) go(S.cur); else jobScreen(); showGuide(true); };
+      $('[data-r]', bar).onclick = function(){ S = saved; bar.remove(); if(S.finding && S.cur && node(S.flow, S.cur) && node(S.flow, S.cur).end) endScreen(node(S.flow, S.cur)); else if(S.cur) go(S.cur); else if(INTAKE && S.job.address && S.intake) intakeScreen(); else jobScreen(); showGuide(true); };
       $('[data-d]', bar).onclick = function(){ try{ localStorage.removeItem(SKEY); }catch(e){} bar.remove(); EA.sendH(); };
     }
   });

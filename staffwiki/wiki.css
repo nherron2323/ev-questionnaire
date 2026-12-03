@@ -17,6 +17,10 @@ main{margin-top:-46px;padding:0 16px 48px}
 .card{background:var(--card);border-radius:14px;box-shadow:0 10px 30px rgba(15,31,51,.10);padding:28px}
 @media (max-width:620px){.card{padding:20px}header.hero h1{font-size:23px}}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 28px}
+footer.contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;font-size:14px}
+footer.contacts b{color:var(--ink)}
+footer.contacts a,.note a{color:var(--navy2);font-weight:700;text-decoration:none;border-bottom:1px solid var(--amber)}
+footer.contacts a{display:inline-block;padding:6px 0}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;padding:0 18px}
 .btn.go{background:var(--navy);color:#fff;font-size:16px}
@@ -97,7 +101,7 @@ td.l{white-space:normal}
 
 /* inside the electricace.com page: the site shows its own logo and footer */
 html.embedded body{background:transparent}
-html.embedded .logobar,html.embedded footer{display:none}
+html.embedded .logobar{display:none}
 html.embedded header.hero{border-radius:14px 14px 0 0}
 html.embedded main{padding-bottom:16px}
 
@@ -146,3 +150,8 @@ html.embedded main{padding-bottom:16px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tgr .8s linear infinite;vertical-align:-2px;margin-right:8px}
 @keyframes tgr{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.tg-shot{margin-bottom:6px}
+.tg-shot-n{display:flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:16px}
+.tg-shot-n span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px}
+.tg-shot-n em{font-weight:400;color:var(--muted);font-style:normal;font-size:14px}
+.tg-shot .hint{margin:2px 0 8px 32px}
