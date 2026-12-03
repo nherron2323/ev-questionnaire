@@ -183,3 +183,8 @@ html.embedded main{padding-bottom:16px}
 .tg-codes summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--navy2)}
 .tg-codes ul{margin:0;padding:0 14px 10px 30px;font-size:14px}
 .tg-codes li{margin-bottom:4px}
+
+.tg-quick{margin:0 0 18px;padding:16px;border:2px solid var(--amber);border-radius:12px;background:#fffcf2}
+.tg-quick h2{font-size:18px;margin:0 0 2px}
+.tg-quick .hint{margin:0 0 12px}
+.btn.tg-qbtn{background:var(--navy);color:#fff;border:0;font-size:15px}

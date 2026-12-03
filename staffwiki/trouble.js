@@ -239,6 +239,7 @@
         var before = S.intake.plate.length;
         w.appendChild(photoBox('Photo of ' + sh[1].toLowerCase(), S.intake.plate, function(){ save(); if(S.intake.plate.length > before) readPlate(ub); before = S.intake.plate.length; }));
         w.appendChild(ub); plateUi(ub);
+        if(S.intake.plate.length && !(S.unit && (S.unit.brand || S.unit.status))) setTimeout(function(){ readPlate(ub); }, 50);
       } else w.appendChild(photoBox('Photo of ' + sh[1].toLowerCase(), S.intake[sh[0]], save));
       box.appendChild(w);
     });
@@ -489,6 +490,19 @@
         if(best){ best.open = true; EA.sendH(); best.scrollIntoView({behavior:'smooth', block:'start'}); }
         else { other.value = ''; other.placeholder = 'No match. Start a general test instead.'; }
       };
+    }
+    if(INTAKE){
+      var qs = document.createElement('section'); qs.className = 'tg-quick';
+      qs.innerHTML = '<h2>Start with the data plate</h2><p class="hint">Take or upload a photo of the unit\u2019s data plate. It reads the brand and model and sets up the right tests.</p>' +
+        '<div class="tg-addrow"><label class="btn go tg-add tg-qbtn"><input type="file" accept="image/*" capture="environment" hidden>\ud83d\udcf7 Take photo</label>' +
+        '<label class="btn go tg-add tg-qbtn"><input type="file" accept="image/*" hidden>\u2b06 Upload photo</label></div>';
+      var card0 = $('main .card'); card0.insertBefore(qs, host.nextSibling);
+      qs.querySelectorAll('input[type=file]').forEach(function(inp){ inp.onchange = async function(e){
+        var f = e.target.files && e.target.files[0]; if(!f) return;
+        var d = await shrink(f); if(!d) return;
+        start('general', 'Started from the data plate photo');
+        S.intake.plate.push(d); save();
+      }; });
     }
     var saved = load();
     if(saved && saved.flow && FLOWS[saved.flow] && (saved.log.length || saved.job.customer)){
