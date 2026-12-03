@@ -265,7 +265,7 @@
       '<table class="kv" style="margin-top:8px"><tr><td>Status</td><td><b>' + esc(S.status || '—') + '</b></td></tr><tr><td>Work done</td><td>' + esc(S.work || '—').replace(/\n/g, '<br>') + '</td></tr></table>' +
       (S.endPhotos.length ? '<div class="photos">' + S.endPhotos.map(function(p){ return '<figure><img src="' + p + '"><figcaption>Finished repair / condition left</figcaption></figure>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="sec">' + rows + '</div>' +
-      '<div class="sec" style="color:#5d6b7c;font-size:11px">ElectricAce · 845.299.9635 · electricace.com · Sent from the Staff Wiki</div></body></html>';
+      '<div class="sec" style="color:#5d6b7c;font-size:11px">ElectricAce · 845.232.2135 · electricace.com · Sent from the Staff Wiki</div></body></html>';
   }
   function equipHtml(){
     if(!INTAKE || !S.intake) return '';
