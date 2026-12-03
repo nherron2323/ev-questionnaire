@@ -7,7 +7,7 @@
   var TO = 'troubleshooting@electricace.com';
   // Best: a Web3Forms access key made for troubleshooting@electricace.com (web3forms.com, free, emailed instantly).
   // Paste it here and reports go only to that inbox.
-  var TROUBLE_KEY = '';
+  var TROUBLE_KEY = '329e7e75-6a74-45b8-9c66-98058b1017c5';   // Web3Forms form "Staff Wiki Troubleshooting Reports" -> troubleshooting@electricace.com
   // Until then: the office key (sends to QuoteThis@) with troubleshooting@ added as a CC (Web3Forms Pro feature).
   var OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
   var H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
