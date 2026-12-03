@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle Maintenance — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css">
+<script src="gate.js" data-gate></script>
+<style>
+#done[hidden],#form[hidden]{display:none}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:18px}
+.chk label{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer;min-height:46px;background:#fff}
+.chk input{width:18px;height:18px;accent-color:var(--navy)}
+.chk label:has(input:checked){border-color:var(--amber);background:#fff8ea}
+.urg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.urg label{text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:10px 6px;font-weight:600;font-size:14px;cursor:pointer;background:#fff}
+.urg input{position:absolute;opacity:0;pointer-events:none}
+.urg label:has(input:checked){border-color:var(--navy);background:var(--navy);color:#fff}
+.preview{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;margin:0 0 14px}
+.alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.alt .btn{flex:1;min-width:140px}
+legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
+fieldset{border:0;padding:0;margin:0}
+</style>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Vehicle maintenance</h1><p>Report service due, a problem or damage on your truck. It goes to Nick and Mary by text.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <form id="form" novalidate>
+    <div class="grid">
+      <div><label class="f" for="name">Your name</label><input id="name" type="text" autocomplete="name"></div>
+      <div><label class="f" for="veh">Vehicle <span class="hint">(truck #, plate or make/model)</span></label><input id="veh" type="text"></div>
+      <div><label class="f" for="miles">Current mileage</label><input id="miles" type="text" inputmode="numeric"></div>
+      <div><label class="f" for="where">Where is it now?</label><input id="where" type="text" placeholder="Shop, job site, home"></div>
+    </div>
+    <fieldset><legend>What does it need?</legend>
+      <div class="chk" id="needs">
+        <label><input type="checkbox" value="Oil change due"> Oil change due</label>
+        <label><input type="checkbox" value="Tires"> Tires</label>
+        <label><input type="checkbox" value="Brakes"> Brakes</label>
+        <label><input type="checkbox" value="Check engine / warning light"> Warning light</label>
+        <label><input type="checkbox" value="Inspection or registration due"> Inspection / registration</label>
+        <label><input type="checkbox" value="Lights or wipers"> Lights or wipers</label>
+        <label><input type="checkbox" value="Damage or accident"> Damage or accident</label>
+        <label><input type="checkbox" value="Ladder rack, bins or equipment"> Rack / bins / equipment</label>
+        <label><input type="checkbox" value="Other"> Other</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>How soon?</legend>
+      <div class="urg">
+        <label><input type="radio" name="urg" value="Can wait"> Can wait</label>
+        <label><input type="radio" name="urg" value="This week" checked> This week</label>
+        <label><input type="radio" name="urg" value="Unsafe to drive"> Unsafe to drive</label>
+      </div>
+    </fieldset>
+    <label class="f" for="notes">Details</label>
+    <textarea id="notes" placeholder="What you noticed, warning light code, noises, when it started"></textarea>
+    <div class="callout warn" id="unsafe" hidden style="margin-top:14px"><b>Unsafe to drive:</b> don't drive it. Call Nick or Mary now as well as texting.</div>
+    <button class="btn go" type="submit" style="width:100%;margin-top:16px">Review the text</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+
+  <div id="done" hidden>
+    <h2 style="margin:0 0 6px">Send the text</h2>
+    <p class="hint" style="margin:0 0 10px">This opens Messages with a group text to Nick (845.789.2952) and Mary (845.694.7115). Add photos there if you have them, then tap send.</p>
+    <div class="preview" id="preview"></div>
+    <a class="btn go" id="smsBoth" target="_top" href="#" style="width:100%;text-decoration:none">💬 Text Nick &amp; Mary</a>
+    <div class="alt">
+      <a class="btn quiet" id="smsNick" target="_top" href="#" style="text-decoration:none">Text Nick only</a>
+      <a class="btn quiet" id="smsMary" target="_top" href="#" style="text-decoration:none">Text Mary only</a>
+      <button class="btn quiet" type="button" id="copy">Copy the message</button>
+    </div>
+    <p class="hint" style="margin-top:12px">If the group text doesn't open with both numbers, send it to each one, or copy the message.</p>
+    <button class="btn quiet" type="button" id="edit" style="margin-top:6px">← Edit</button>
+  </div>
+</div></div></main>
+<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span><span><b>Nick</b> · Technical · <a href="tel:+18457892952">845.789.2952</a></span><span><b>Mary</b> · Admin · <a href="tel:+18456947115">845.694.7115</a></span></footer>
+
+<script>
+(function(){
+  var NICK = '+18457892952', MARY = '+18456947115';
+  var $ = function(id){ return document.getElementById(id); };
+  var iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function smsLink(nums, body){
+    var b = encodeURIComponent(body);
+    if(iOS) return nums.length > 1 ? 'sms:/open?addresses=' + nums.join(',') + '&body=' + b : 'sms:' + nums[0] + '&body=' + b;
+    return 'sms:' + nums.join(',') + '?body=' + b;
+  }
+  try{ $('name').value = localStorage.getItem('ea-staff-name') || ''; $('veh').value = localStorage.getItem('ea-staff-vehicle') || ''; }catch(e){}
+  document.querySelectorAll('input[name=urg]').forEach(function(r){ r.onchange = function(){ $('unsafe').hidden = r.value !== 'Unsafe to drive' || !r.checked; EA.sendH(); }; });
+
+  var msg = '';
+  $('form').onsubmit = function(e){
+    e.preventDefault(); $('err').textContent = '';
+    var name = $('name').value.trim(), veh = $('veh').value.trim();
+    var needs = Array.prototype.slice.call(document.querySelectorAll('#needs input:checked')).map(function(c){ return c.value; });
+    var urg = (document.querySelector('input[name=urg]:checked') || {}).value || '';
+    var notes = $('notes').value.trim();
+    if(!name || !veh){ $('err').textContent = 'Add your name and the vehicle.'; return; }
+    if(!needs.length && !notes){ $('err').textContent = 'Pick what it needs or add details.'; return; }
+    try{ localStorage.setItem('ea-staff-name', name); localStorage.setItem('ea-staff-vehicle', veh); }catch(x){}
+    msg = ['ElectricAce vehicle maintenance' + (urg === 'Unsafe to drive' ? ' - UNSAFE TO DRIVE' : ''),
+      'From: ' + name,
+      'Vehicle: ' + veh,
+      $('miles').value.trim() ? 'Mileage: ' + $('miles').value.trim() : '',
+      $('where').value.trim() ? 'Location: ' + $('where').value.trim() : '',
+      'Needs: ' + (needs.join(', ') || 'See details'),
+      'How soon: ' + urg,
+      notes ? 'Details: ' + notes : '',
+      new Date().toLocaleString('en-US', {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})
+    ].filter(Boolean).join('\n');
+    $('preview').textContent = msg;
+    $('smsBoth').href = smsLink([NICK, MARY], msg);
+    $('smsNick').href = smsLink([NICK], msg);
+    $('smsMary').href = smsLink([MARY], msg);
+    $('form').hidden = true; $('done').hidden = false; EA.sendH(); EA.toTop(); window.scrollTo(0, 0);
+  };
+  $('edit').onclick = function(){ $('done').hidden = true; $('form').hidden = false; EA.sendH(); };
+  $('copy').onclick = function(){
+    var b = $('copy'), t = b.textContent;
+    var ok = function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = t; }, 1500); };
+    if(navigator.clipboard) navigator.clipboard.writeText(msg).then(ok, function(){ prompt('Copy this message:', msg); }); else prompt('Copy this message:', msg);
+  };
+})();
+</script>
+</body>
+</html>
