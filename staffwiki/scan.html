@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan a Data Plate — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css?v=20261203n">
+<script src="gate.js?v=20261203n" data-gate></script>
+<script src="plates.js?v=20261203n"></script>
+<script src="plate-ocr.js?v=20261203n"></script>
+<style>
+#res[hidden]{display:none}
+.drop{border:2px dashed #c8d2de;border-radius:14px;padding:16px;background:#f8fafc;text-align:center}
+.drop img{max-width:100%;max-height:320px;border-radius:10px;display:block;margin:0 auto 12px}
+.addrow{display:flex;flex-wrap:wrap;gap:8px}
+.addrow label{flex:1;min-width:140px;min-height:48px;cursor:pointer;background:#fff;border:1.5px solid var(--line);color:var(--navy2);font-size:15px}
+#stat{margin:14px 0 0;font-weight:600;color:var(--navy2);font-size:15px}
+.kind{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.kind .tag{background:var(--navy);color:#fff;border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
+.kind .unsure{color:var(--muted);font-size:13px}
+.ratings{font-size:14px;color:#3d4a5a;margin:4px 0 14px}
+.go{width:100%;margin-top:6px}
+details.raw summary{cursor:pointer;color:var(--navy2);font-weight:600;font-size:14px;margin-top:14px}
+details.raw pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;max-height:260px;overflow:auto}
+</style>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Scan a data plate</h1><p>Photograph any equipment data plate. It works out what the equipment is, reads the brand, model and serial, and opens the right troubleshooting page with the unit filled in.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <div class="drop" id="drop">
+    <img id="prev" alt="Data plate" hidden>
+    <div class="addrow">
+      <label class="btn quiet"><input type="file" accept="image/*" capture="environment" hidden>📷 Take photo of the plate</label>
+      <label class="btn quiet"><input type="file" accept="image/*" hidden>⬆ Upload photo</label>
+    </div>
+    <p class="hint" style="margin:10px 0 0">Fill the frame with the label, hold steady, and tilt the phone so there’s no glare.</p>
+  </div>
+  <p id="stat" aria-live="polite"></p>
+
+  <div id="res" hidden>
+    <div class="kind"><span class="tag" id="kTag"></span><span class="unsure" id="kNote"></span></div>
+    <div class="grid">
+      <div class="full"><label class="f" for="kSel">Equipment type <span class="hint">(change it if it’s wrong)</span></label>
+        <select id="kSel">
+          <option value="generator-troubleshooting.html|Standby generator">Standby generator</option>
+          <option value="generator-troubleshooting.html|Transfer switch">Transfer switch</option>
+          <option value="hvac-troubleshooting.html|Heat pump / A/C">Heat pump / A/C / mini-split</option>
+          <option value="electrical-troubleshooting.html|EV charger">EV charger</option>
+          <option value="electrical-troubleshooting.html|Panel / load center">Panel / load center</option>
+          <option value="electrical-troubleshooting.html|Water heater">Water heater</option>
+          <option value="electrical-troubleshooting.html|Motor / pump">Motor / pump</option>
+          <option value="electrical-troubleshooting.html|Transformer">Transformer</option>
+          <option value="electrical-troubleshooting.html|Solar inverter / battery">Solar inverter / battery</option>
+          <option value="electrical-troubleshooting.html|Other equipment">Other equipment</option>
+        </select></div>
+      <div><label class="f" for="kBrand">Brand</label><input id="kBrand" type="text"></div>
+      <div><label class="f" for="kModel">Model number</label><input id="kModel" type="text" autocapitalize="characters"><div class="tg-chips" id="cModel"></div></div>
+      <div><label class="f" for="kSerial">Serial number</label><input id="kSerial" type="text" autocapitalize="characters"><div class="tg-chips" id="cSerial"></div></div>
+    </div>
+    <p class="ratings" id="kRat"></p>
+    <button class="btn go" type="button" id="goBtn"></button>
+    <p class="hint" id="goNote" style="margin-top:8px"></p>
+    <details class="raw"><summary>What the camera read</summary><pre id="raw"></pre></details>
+  </div>
+</div></div></main>
+<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span><span><b>Nick</b> · Technical · <a href="tel:+18457892952">845.789.2952</a></span><span><b>Mary</b> · Admin · <a href="tel:+18456947115">845.694.7115</a></span></footer>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var ALL = {rules: EA_PLATES.gen.rules.concat(EA_PLATES.hvac.rules)};
+  var R = EAPlateOCR(ALL), busy = false, found = null, small = '';
+  function shrink(file){   // small copy kept with the unit for the report
+    return new Promise(function(res){
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function(){ var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)); };
+      im.onerror = function(){ res(''); }; im.src = u;
+    });
+  }
+  function chips(el, list, cur, input){
+    var c = (list || []).filter(function(v){ return v && v !== cur; }).slice(0, 3);
+    el.innerHTML = c.length ? '<span>Also read:</span>' + c.map(function(v){ return '<button type="button">' + esc(v) + '</button>'; }).join('') : '';
+    el.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ input.value = b.textContent; chips(el, list, b.textContent, input); }; });
+  }
+  function pickKind(label){ var s = $('kSel'); for(var i = 0; i < s.options.length; i++) if(s.options[i].value.split('|')[1] === label){ s.selectedIndex = i; return; } s.value = 'electrical-troubleshooting.html|Other equipment'; }
+  function goLabel(){
+    var v = $('kSel').value.split('|'), page = v[0], lab = v[1];
+    $('kTag').textContent = lab;
+    $('goBtn').textContent = (page.indexOf('generator') === 0 ? 'Open Generator troubleshooting' : page.indexOf('hvac') === 0 ? 'Open HVAC troubleshooting' : 'Open Electrical troubleshooting') + ' with this unit →';
+    $('goNote').textContent = page.indexOf('electrical') === 0 ? 'The equipment details fill in on the visit and go on the PDF report. Pick the symptom on the next page.' : 'The plate photo and unit details carry over, so the error codes and test steps match this unit. Add the equipment and problem photos there.';
+    EA.sendH();
+  }
+  $('kSel').onchange = goLabel;
+
+  async function read(file){
+    if(busy) return; busy = true;
+    $('res').hidden = true; $('prev').src = URL.createObjectURL(file); $('prev').hidden = false;
+    $('stat').innerHTML = '<span class="spin"></span>Reading the plate (20–60 s)…'; EA.sendH();
+    small = await shrink(file);
+    try{
+      found = await R.readImage(file, null, function(m){ $('stat').innerHTML = '<span class="spin"></span>Reading the plate (20–60 s): ' + esc(m) + '…'; });
+      var k = R.classify(found.text || '');
+      if(!k.type && found.brand){ k = /GENERAC|KOHLER|CUMMINS|BRIGGS|GE /i.test(found.brand) ? {label:'Standby generator', sure:false} : {label:'Heat pump / A/C', sure:false}; }
+      pickKind(k.label || 'Other equipment');
+      $('kNote').textContent = !k.label ? 'Couldn’t tell what this is. Pick the type below.' : k.sure ? '' : 'Best guess. Check the type below.';
+      var OTHER = ['RHEEM','RUUD','A.O. SMITH','AO SMITH','BRADFORD WHITE','STATE','CHARGEPOINT','TESLA','EMPORIA','GRIZZL-E','JUICEBOX','WALLBOX','ENPHASE','SOLAREDGE','SQUARE D','SIEMENS','EATON','CUTLER-HAMMER','GE','LEVITON','MURRAY','SPAN','FRANKLIN ELECTRIC','GOULDS','GRUNDFOS','BALDOR','MARATHON','WEG','DAIKIN','CARRIER','TRANE','LENNOX','GOODMAN','AMANA','YORK','LG','SAMSUNG','MRCOOL','PANASONIC','REGAL'];
+      if(!found.brand){ var up = R.normText(found.text || ''); for(var i = 0; i < OTHER.length; i++){ if(new RegExp('(^|[^A-Z])' + OTHER[i].replace(/[.\-]/g, '\\$&') + '(?![A-Z])').test(up)){ found.brand = OTHER[i].replace(/\b([A-Z])([A-Z]+)\b/g, function(m, a, b){ return m.length <= 3 ? m : a + b.toLowerCase(); }); break; } } }
+      $('kBrand').value = found.brand || ''; $('kModel').value = found.model || ''; $('kSerial').value = found.serial || '';
+      chips($('cModel'), found.cand.model.map(function(x){ return x.v; }), found.model, $('kModel'));
+      chips($('cSerial'), found.cand.serial.map(function(x){ return x.v; }), found.serial, $('kSerial'));
+      $('kRat').textContent = [found.volts, found.mca && 'MCA ' + found.mca, found.mocp && 'Max breaker ' + found.mocp, found.refrigerant, found.charge && 'Charge ' + found.charge, found.kw].filter(Boolean).join(' · ');
+      $('raw').textContent = String(found.text || '').trim();
+      $('stat').textContent = found.model || found.serial ? 'Done. Check the details against the plate.' : 'Read the plate but not the model or serial. Type them in, or retake the photo closer and without glare.';
+      $('res').hidden = false; goLabel();
+    }catch(e){ $('stat').textContent = 'Couldn’t read the plate here (' + e.message + '). Try again, or pick the troubleshooting page from the menu.'; }
+    busy = false; EA.sendH();
+  }
+  document.querySelectorAll('.addrow input[type=file]').forEach(function(inp){ inp.onchange = function(e){ var f = e.target.files && e.target.files[0]; e.target.value = ''; if(f) read(f); }; });
+
+  $('goBtn').onclick = function(){
+    var v = $('kSel').value.split('|'), f = found || {cand:{model:[], serial:[]}};
+    var unit = {brand: $('kBrand').value.trim(), series: '', model: $('kModel').value.trim(), serial: $('kSerial').value.trim(), refrigerant: f.refrigerant || '',
+      volts: f.volts || '', mca: f.mca || '', mocp: f.mocp || '', charge: f.charge || '', kw: f.kw || '',
+      cand: {model: f.cand.model.map(function(x){ return x.v; }).slice(0, 4), serial: f.cand.serial.map(function(x){ return x.v; }).slice(0, 4)},
+      ocrText: String(f.text || '').trim().slice(0, 2500), equipType: v[1], reidentify: v[0] !== 'electrical-troubleshooting.html'};
+    if(v[0] === 'electrical-troubleshooting.html'){ unit.series = v[1]; unit.reidentify = false; }
+    EAPlateHandoff(v[0], unit, small);
+  };
+})();
+</script>
+</body>
+</html>
