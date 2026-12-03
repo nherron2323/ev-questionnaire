@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="wiki.css">
 <script src="gate.js" data-gate></script>
 </head>
-<body>
+<body data-guide="Electrical troubleshooting">
 <div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
 <header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Electrical troubleshooting</h1><p>Common residential service calls, in the order we check them.</p></div></header>
 
@@ -18,27 +18,39 @@
   <div class="callout stop"><b>Before you open anything:</b> test your meter on a known live source, test the circuit, then test the meter again (live-dead-live). Lock out and tag the breaker. Wear PPE rated for the panel you're in. Anyone can stop the job if it isn't safe.</div>
   <div class="symptoms">
     <h2>What are you seeing?</h2>
-    <div class="chips">
+    <p class="hint">Tap a group, then the symptom.</p>
+    <details class="sgroup"><summary>No power <span>5</span></summary><div class="chips">
       <button type="button" data-open="dead">Outlets or lights dead</button>
       <button type="button" data-open="dead">Half a room dead</button>
       <button type="button" data-open="dead">Outlet works, then quits</button>
       <button type="button" data-open="gfci">Bathroom or kitchen outlets dead</button>
+      <button type="button" data-open="gfci">GFCI won’t reset</button>
+    </div></details>
+    <details class="sgroup"><summary>Tripping <span>4</span></summary><div class="chips">
+      <button type="button" data-open="trips">Breaker trips right away</button>
+      <button type="button" data-open="trips">Breaker trips after running a while</button>
+      <button type="button" data-open="trips">AFCI breaker trips randomly</button>
+      <button type="button" data-open="gfci">GFCI trips in rain or with nothing plugged in</button>
+    </div></details>
+    <details class="sgroup"><summary>Voltage &amp; flicker <span>5</span></summary><div class="chips">
       <button type="button" data-open="flicker">Lights flicker or dim</button>
       <button type="button" data-open="flicker">Lights brighten when a big load starts</button>
       <button type="button" data-open="flicker">Electronics burning out</button>
       <button type="button" data-open="readings">Voltage reads low or high</button>
-      <button type="button" data-open="trips">Breaker trips right away</button>
-      <button type="button" data-open="trips">Breaker trips after running a while</button>
-      <button type="button" data-open="trips">AFCI breaker trips randomly</button>
-      <button type="button" data-open="gfci">GFCI won’t reset</button>
-      <button type="button" data-open="gfci">GFCI trips in rain or with nothing plugged in</button>
+      <button type="button" data-open="ghost">Meter shows voltage on a dead wire</button>
+    </div></details>
+    <details class="sgroup"><summary>Heat, smell &amp; old wiring <span>5</span></summary><div class="chips">
       <button type="button" data-open="hot">Outlet or cover plate warm</button>
       <button type="button" data-open="hot">Burning smell</button>
       <button type="button" data-open="hot">Buzzing or crackling</button>
       <button type="button" data-open="hot">Scorched breaker or panel</button>
-      <button type="button" data-open="ghost">Meter shows voltage on a dead wire</button>
       <button type="button" data-open="old">Older house: aluminum or knob-and-tube</button>
-    </div>
+    </div></details>
+    <details class="sgroup sother"><summary>Something else</summary>
+      <label class="f" for="otherSym">Describe what you’re seeing</label>
+      <input id="otherSym" type="text" placeholder="e.g. generator smells like exhaust inside the garage">
+      <div class="orow"><button type="button" class="btn quiet" id="otherFind">Find a matching guide</button><button type="button" class="btn go" id="otherStart">Start a general test</button></div>
+    </details>
   </div>
   <div class="findbar"><input id="find" type="search" placeholder="Or search: GFCI, flicker, neutral, aluminum…" aria-label="Search this page"></div>
   <p id="none" hidden>Nothing matches that search.</p>
@@ -124,5 +136,7 @@
   </div>
 </div></div></main>
 <footer>ElectricAce · 845.299.9635 · electricace.com</footer>
+<script src="flows-electrical.js"></script>
+<script src="trouble.js"></script>
 </body>
 </html>

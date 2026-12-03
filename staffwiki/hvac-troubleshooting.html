@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="wiki.css">
 <script src="gate.js" data-gate></script>
 </head>
-<body>
+<body data-guide="HVAC troubleshooting">
 <div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
 <header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>HVAC troubleshooting</h1><p>Air-source heat pumps and mini-splits, electrical side. Refrigerant work goes to an EPA 608 certified tech.</p></div></header>
 
@@ -19,27 +19,40 @@
   <div class="callout">Read the error code first: the indoor unit's blinking LED, the remote or the manufacturer's app. Look it up in that model's service manual; codes differ between brands and series.</div>
   <div class="symptoms">
     <h2>What are you seeing?</h2>
-    <div class="chips">
+    <p class="hint">Tap a group, then the symptom.</p>
+    <details class="sgroup"><summary>Running / Not running <span>7</span></summary><div class="chips">
       <button type="button" data-open="power">Nothing runs, display blank</button>
       <button type="button" data-open="power">Remote does nothing</button>
-      <button type="button" data-open="comms">Error code after a new install</button>
       <button type="button" data-open="comms">Indoor runs, outdoor doesn’t</button>
-      <button type="button" data-open="comms">Blinking lights on indoor unit</button>
-      <button type="button" data-open="gfci">Breaker trips when compressor starts</button>
-      <button type="button" data-open="gfci">Trips in rain or wet weather</button>
       <button type="button" data-open="nostart">Outdoor unit hums or clicks</button>
       <button type="button" data-open="nostart">Fan runs, compressor doesn’t</button>
       <button type="button" data-open="nostart">Compressor runs, fan doesn’t</button>
+      <button type="button" data-open="normal">Won’t restart right away</button>
+    </div></details>
+    <details class="sgroup"><summary>Error codes &amp; tripping <span>4</span></summary><div class="chips">
+      <button type="button" data-open="comms">Error code after a new install</button>
+      <button type="button" data-open="comms">Blinking lights on indoor unit</button>
+      <button type="button" data-open="gfci">Breaker trips when compressor starts</button>
+      <button type="button" data-open="gfci">Trips in rain or wet weather</button>
+    </div></details>
+    <details class="sgroup"><summary>Heating &amp; cooling performance <span>6</span></summary><div class="chips">
       <button type="button" data-open="tstat">Heats in cool mode or cools in heat mode</button>
+      <button type="button" data-open="normal">Cold air in heat mode</button>
       <button type="button" data-open="tstat">Thermostat blank or rebooting</button>
       <button type="button" data-open="tstat">Fan won’t shut off</button>
-      <button type="button" data-open="normal">Cold air in heat mode</button>
       <button type="button" data-open="normal">Steam from outdoor unit</button>
       <button type="button" data-open="normal">Outdoor fan stops in winter</button>
-      <button type="button" data-open="normal">Won’t restart right away</button>
+    </div></details>
+    <details class="sgroup"><summary>Water, ice &amp; install checks <span>3</span></summary><div class="chips">
       <button type="button" data-open="water">Water dripping from indoor head</button>
       <button type="button" data-open="water">Ice on indoor coil or lines</button>
-    </div>
+      <button type="button" data-open="leave">Install check before leaving</button>
+    </div></details>
+    <details class="sgroup sother"><summary>Something else</summary>
+      <label class="f" for="otherSym">Describe what you’re seeing</label>
+      <input id="otherSym" type="text" placeholder="e.g. generator smells like exhaust inside the garage">
+      <div class="orow"><button type="button" class="btn quiet" id="otherFind">Find a matching guide</button><button type="button" class="btn go" id="otherStart">Start a general test</button></div>
+    </details>
   </div>
   <div class="findbar"><input id="find" type="search" placeholder="Or search: no power, communication, GFCI, thermostat…" aria-label="Search this page"></div>
   <p id="none" hidden>Nothing matches that search.</p>
@@ -126,5 +139,7 @@
   </div>
 </div></div></main>
 <footer>ElectricAce · 845.299.9635 · electricace.com</footer>
+<script src="flows-hvac.js"></script>
+<script src="trouble.js"></script>
 </body>
 </html>

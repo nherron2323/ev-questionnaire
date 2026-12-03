@@ -45,6 +45,9 @@ After sign-in the menu offers:
   `crypto.subtle.digest('SHA-256',new TextEncoder().encode('electricace-staffwiki-v1:'+'NEWPASSWORD')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))`
   Changing it signs everyone out.
 - **What it protects:** the password keeps the menu and the staffwiki pages away from casual visitors. It isn't real security: the tools' URLs still open for anyone who has them, the page source is public in this repo, and a short password can be guessed from its hash. Keep anything confidential out of these pages, and use a longer passphrase if that matters.
+- **Step-by-step tests (troubleshooting pages):** symptoms are grouped (tap a group, then a symptom); "Something else" lets the tech type a symptom and start a general test. Each guide section has a **Start step-by-step test** button. The test asks for the job, walks through steps, logs each result with readings, notes and photos (it asks for a photo at each step and warns once if skipped), and saves progress on the phone so a refresh can resume. At the finding the tech adds work done, status and a final photo, then **Submit PDF of this visit to the office** emails a PDF with every photo to troubleshooting@electricace.com.
+  - Engine: `staffwiki/trouble.js`. Tests: `flows-electrical.js`, `flows-generator.js`, `flows-hvac.js` (format explained at the top of `flows-electrical.js`).
+  - Email: until `TROUBLE_KEY` in `trouble.js` is set, reports go through the site-visit office key with troubleshooting@electricace.com as a CC (Web3Forms Pro), so QuoteThis@ gets a copy too. To send only to troubleshooting@, create a Web3Forms access key for that address and paste it into `TROUBLE_KEY`.
 - **Editing content:** each reference topic is a `<details>` block; copy one to add a topic. The search box finds any text inside them.
 
 ## Charger locator (moved)

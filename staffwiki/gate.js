@@ -55,7 +55,9 @@
         var q = document.getElementById('find'); if(q && q.value){ q.value = ''; q.dispatchEvent(new Event('input')); }
         document.querySelectorAll('.ref details').forEach(function(x){ x.hidden = false; x.open = false; });
         if(on){ sendH(); return; }
-        c.classList.add('on'); d.open = true; sendH();
+        c.classList.add('on'); d.open = true;
+        var g = c.closest('details'); if(g) g.open = true;
+        sendH();
         if(EMBED){ try{ window.parent.postMessage({type:'ea-form-scroll', offset: d.getBoundingClientRect().top + window.pageYOffset}, '*'); }catch(e){} }
         else d.scrollIntoView({behavior:'smooth', block:'start'});
       });
