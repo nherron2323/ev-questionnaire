@@ -199,3 +199,21 @@ html.embedded main{padding-bottom:16px}
 
 .tg-codebar{background:var(--navy);color:#fff;border-radius:10px;padding:9px 12px;font-size:14px;margin:0 0 12px}
 .tg-codebar b{color:var(--amber)}
+
+/* test points */
+.tg-tests{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px;background:#fff}
+.tg-tests h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tp{padding:10px 0;border-top:1px solid var(--line)}
+.tp:first-of-type{border-top:0;padding-top:0}
+.tp-h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tp-h b{font-size:15px}
+.tp-at{font-size:13px;color:var(--navy2);margin-top:2px}
+.tp-spec{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.tp-in{display:flex;align-items:center;gap:8px}.tp-in input{max-width:180px}.tp-in span{font-weight:600;color:var(--muted)}
+.tp-pf{display:flex;gap:8px}.tp-pf button{flex:1;max-width:120px;font:inherit;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:10px;min-height:42px;cursor:pointer}
+.tp-pf button[data-pf=PASS].on{background:var(--ok);border-color:var(--ok);color:#fff}.tp-pf button[data-pf=FAIL].on{background:var(--warn);border-color:var(--warn);color:#fff}
+.tp-badge{font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px}.tp-badge:empty{display:none}
+.tp-badge.pass{background:#e9f8f1;color:#145c40}.tp-badge.fail{background:#fdeee6;color:var(--warn)}
+.tg-ltests{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.tg-ltests span{font-size:12px;border-radius:6px;padding:1px 6px;background:#eef2f6}
+.tg-ltests .pass{background:#e9f8f1;color:#145c40}.tg-ltests .fail{background:#fdeee6;color:var(--warn)}
+.tp-badge.recorded{display:none}

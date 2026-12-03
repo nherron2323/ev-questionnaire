@@ -182,8 +182,9 @@
     for(var i = 0; i < lines.length; i++){
       var m = lines[i].match(lbl); if(!m) continue;
       var rest = lines[i].slice(m.index + m[0].length).trim();
-      var v = (rest.match(VAL) || [])[1];
-      if(!v && lines[i + 1]) v = (lines[i + 1].trim().match(VAL) || [])[1];
+      var SP = /^([A-Z]{1,4} \d{4,})\b/;   // serials like "FXN 011061"
+      var v = serial && SP.test(rest) ? rest.match(SP)[1] : (rest.match(VAL) || [])[1];
+      if(!v && lines[i + 1]){ var nx = lines[i + 1].trim(); v = serial && SP.test(nx) ? nx.match(SP)[1] : (nx.match(VAL) || [])[1]; }
       v = cleanVal(v, serial); if(v) return v;
     }
     return '';
@@ -199,6 +200,13 @@
     if(!out.model && rule && rule.model){ var mm = t.match(rule.model); if(mm) out.model = mm[0]; }   // brand model pattern, no label
     if(out.serial && out.serial === out.model) out.serial = '';
     var rf = t.match(/R-?(410A|454B|32|22)\b/); if(rf) out.refrigerant = 'R-' + rf[1];
+    var v = t.match(/\b(1[12]0\/240|208\/230|208-230|230\/208|115|120|208|230|240|277|460)\s*V(?:AC|OLTS?)?\b/);
+    var ph = t.match(/\b([13])\s*(?:PH|\u00d8|PHASE)\b|SINGLE\s*PHASE/), hz = t.match(/\b(50|60)\s*HZ\b/);
+    if(v) out.volts = v[1] + ' V' + (ph ? ', ' + (ph[1] ? ph[1] : '1') + '-phase' : '') + (hz ? ', ' + hz[1] + ' Hz' : '');
+    var mca = t.match(/(?:\bM\.?C\.?A\.?|MIN(?:IMUM|\.)?\s*CIRCUIT\s*AMP(?:ACITY|S)?)\s*[:.]?\s*(\d{1,3}(?:\.\d)?)/); if(mca) out.mca = mca[1] + ' A';
+    var mo = t.match(/(?:\bMOCP|\bMOP|MAX(?:IMUM|\.)?\s*(?:OVERCURRENT|O\.?C\.?P\.?|FUSE|BREAKER|FUSE\s*(?:OR|\/)\s*(?:CKT\.?|CIRCUIT)?\s*BREAKER)(?:\s*(?:SIZE|PROTECTION|PROT\.?))?)\s*[:.]?\s*(\d{1,3})/); if(mo) out.mocp = mo[1] + ' A';
+    var ch = t.match(/(\d{1,2})\s*LBS?\.?\s*(\d{1,2})\s*OZ/) ; if(ch) out.charge = ch[1] + ' lb ' + ch[2] + ' oz'; else { var kg = t.match(/(\d{1,2}\.\d{1,2})\s*KG/); if(kg) out.charge = kg[1] + ' kg'; }
+    var kw = t.match(/\b(\d{1,3}(?:\.\d)?)\s*KW\b/); if(kw) out.kw = kw[1] + ' kW';
     if(rule){ out.brand = rule.brand; out.series = rule.series(t + ' ' + out.model); }
     return out;
   }
@@ -250,12 +258,17 @@
       '<div class="grid"><div class="full"><label class="f" for="tgBrand">Brand</label><select id="tgBrand"><option value="">Not sure / other</option>' + bl.map(function(b){ return '<option' + (b === u.brand ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div>' +
       '<div><label class="f" for="tgModel">Model number</label><input id="tgModel" type="text" value="' + esc(u.model) + '" autocapitalize="characters"></div>' +
       '<div><label class="f" for="tgSerial">Serial number</label><input id="tgSerial" type="text" value="' + esc(u.serial) + '" autocapitalize="characters"></div>' +
-      '<div class="full"><label class="f" for="tgRef">Refrigerant / fuel <span class="hint">(if shown)</span></label><input id="tgRef" type="text" value="' + esc(u.refrigerant) + '" autocapitalize="characters"></div>' +
+      '<div><label class="f" for="tgRef">Refrigerant / fuel</label><input id="tgRef" type="text" value="' + esc(u.refrigerant) + '" autocapitalize="characters"></div>' +
+      '<div><label class="f" for="tgVolts">Voltage / phase</label><input id="tgVolts" type="text" value="' + esc(u.volts) + '"></div>' +
+      '<div><label class="f" for="tgMca">MCA / rated amps</label><input id="tgMca" type="text" value="' + esc(u.mca) + '"></div>' +
+      '<div><label class="f" for="tgMocp">Max breaker (MOCP)</label><input id="tgMocp" type="text" value="' + esc(u.mocp) + '"></div>' +
+      '<div class="full"><label class="f" for="tgCharge">' + (/generator/i.test(PAGE) ? 'Rated kW' : 'Factory charge') + '</label><input id="tgCharge" type="text" value="' + esc(/generator/i.test(PAGE) ? u.kw : u.charge) + '"></div>' +
       '<div class="full"><label class="f" for="tgSeries">Series / controller</label><input id="tgSeries" type="text" value="' + esc(u.series) + '" list="tgSeriesList"><datalist id="tgSeriesList">' + seriesFor(u.brand).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div></div>' +
       (u.brand ? '<p class="tg-uok">✓ Steps will include ' + esc(u.brand) + ' details and its error codes for each test.</p>' : '') + '</div>';
     var b = $('#tgBrand', box), mo = $('#tgModel', box), se = $('#tgSeries', box), sn = $('#tgSerial', box), rf = $('#tgRef', box);
     sn.oninput = function(){ u.serial = sn.value.trim(); done(); };
     rf.oninput = function(){ u.refrigerant = rf.value.trim(); done(); };
+    [['tgVolts', 'volts'], ['tgMca', 'mca'], ['tgMocp', 'mocp'], ['tgCharge', /generator/i.test(PAGE) ? 'kw' : 'charge']].forEach(function(x){ var el = $('#' + x[0], box); el.oninput = function(){ u[x[1]] = el.value.trim(); done(); }; });
     var done = function(){ syncEquip(st); persist(); if(st === P) unitChanged(); };
     b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); u.series = (ss.length === 1 || !u.series || ss.indexOf(u.series) < 0) ? (ss[0] || '') : u.series; u.status = u.brand ? 'Brand set by hand.' : ''; done(); plateUi(box, st, persist); EA.sendH(); };
     mo.oninput = function(){ u.model = mo.value.trim(); done(); };
@@ -275,7 +288,7 @@
       var T = await loadOcr(), img = await prep(src);
       var r = await T.recognize(img, 'eng');
       var found = identify(r && r.data ? r.data.text : '');
-      ['model', 'serial', 'refrigerant'].forEach(function(k){ if(found[k]) u[k] = found[k]; });
+      ['model', 'serial', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw'].forEach(function(k){ if(found[k]) u[k] = found[k]; });
       if(found.brand){ u.brand = found.brand; u.series = found.series; }
       if(found.brand === 'Briggs & Stratton') found.hint = ' Check the display: FC_# codes = Home Generator System, named alarms = GC-1030. Set the series below.';
       var got = [found.model && 'model ' + found.model, found.serial && 'serial ' + found.serial].filter(Boolean).join(', ');
@@ -333,8 +346,37 @@
     return '<div class="tg-log"><h3>Test log</h3><ol>' + S.log.map(function(l){
       return '<li><div class="tg-l1"><b>' + esc(l.step) + '</b><span>' + esc(l.time) + '</span></div><div class="tg-res">→ ' + esc(l.result) + '</div>' +
         (l.reading ? '<div>Reading: ' + esc(l.reading) + '</div>' : '') + (l.note ? '<div>Note: ' + esc(l.note) + '</div>' : '') +
+        (l.tests && l.tests.length ? '<div class="tg-ltests">' + l.tests.filter(function(x){ return x.result !== 'Not tested'; }).map(function(x){ return '<span class="' + (x.result || '').toLowerCase() + '">' + esc(x.l) + (x.reading ? ': ' + esc(x.reading) : '') + ' ' + esc(x.result) + '</span>'; }).join('') + '</div>' : '') +
         (l.photos && l.photos.length ? '<div class="tg-mini">' + l.photos.map(function(p){ return '<img alt="" src="' + p + '">'; }).join('') + '</div>' : '') + '</li>';
     }).join('') + '</ol></div>';
+  }
+
+  // ---------- measured test points ----------
+  // A step can list test points: {k, l: label, at: where/how, u: unit, min, max, spec: expected text, type:'check'}
+  // from the step itself or from window.EA_TESTS['flow.step']. A row can carry brand:{Name:{...}} overrides.
+  function testsFor(id){
+    var n = node(S.flow, id), list = (n && n.tests) || (window.EA_TESTS && EA_TESTS[S.flow + '.' + id]) || [];
+    var br = S.unit && S.unit.brand;
+    return list.map(function(t){ var o = {}; for(var k in t) if(k !== 'brand') o[k] = t[k]; if(br && t.brand && t.brand[br]) for(var k2 in t.brand[br]) o[k2] = t.brand[br][k2]; return o; });
+  }
+  function grade(t, v){
+    v = String(v == null ? '' : v).trim(); if(!v) return '';
+    if(t.type === 'check') return v === 'PASS' || v === 'FAIL' ? v : '';
+    if(t.type === 'info') return 'Recorded';
+    var x = /^OL\b|^O\.L|open/i.test(v) ? Infinity : parseFloat(v.replace(/[^0-9.\-]/g, ''));
+    if(isNaN(x)) return '';
+    return (t.min == null || x >= t.min) && (t.max == null || x <= t.max) ? 'PASS' : 'FAIL';
+  }
+  function testsHtml(list, vals){
+    if(!list.length) return '';
+    return '<div class="tg-tests"><h3>Test points</h3>' + list.map(function(t){
+      var v = vals[t.k] || '', g = grade(t, v);
+      return '<div class="tp" data-k="' + esc(t.k) + '"><div class="tp-h"><b>' + esc(t.l) + '</b><span class="tp-badge ' + (g ? g.toLowerCase() : '') + '">' + (g || '') + '</span></div>' +
+        (t.at ? '<div class="tp-at">' + esc(t.at) + '</div>' : '') +
+        (t.type === 'info' && !t.spec ? '' : '<div class="tp-spec">' + (t.type === 'info' ? '' : 'Expected: ') + esc(t.spec || ((t.min != null ? t.min : '') + (t.max != null ? '\u2013' + t.max : '+') + ' ' + (t.u || ''))) + '</div>') +
+        (t.type === 'check' ? '<div class="tp-pf"><button type="button" data-pf="PASS" class="' + (v === 'PASS' ? 'on' : '') + '">Pass</button><button type="button" data-pf="FAIL" class="' + (v === 'FAIL' ? 'on' : '') + '">Fail</button></div>' :
+          '<div class="tp-in"><input type="text" inputmode="decimal" value="' + esc(v) + '" placeholder="Reading"><span>' + esc(t.u || '') + '</span></div>') + '</div>';
+    }).join('') + '<p class="hint">Type OL for an open reading.</p></div>';
   }
 
   function go(id){
@@ -350,20 +392,30 @@
       (function(){ var nt = noteFor(id), w = nt && nt.warn ? nt.warn : n.warn;
         return (w ? '<div class="callout stop">' + w + '</div>' : '') + (nt && nt.add ? '<p class="tg-bnote">' + esc(nt.add) + '</p>' : ''); })() +
       unitCodes() +
+      testsHtml(testsFor(id), (S.draft && S.draft.id === id && S.draft.tp) || {}) +
       '<div class="tg-ph"></div>' +
       (n.read ? '<label class="f" for="tgRead">' + esc(n.read) + '</label><input id="tgRead" type="text" inputmode="decimal" class="tg-in">' : '') +
       '<label class="f" for="tgNote">Notes <span class="hint">(optional)</span></label><input id="tgNote" type="text" class="tg-in">' +
       '<p class="tg-q">' + esc(n.q || 'Result') + '</p><div class="tg-opts"></div><div class="err" id="tgErr"></div></div>' + logHtml();
     if(n.photo) $('.tg-ph', host).appendChild(photoBox(n.photo, S.pending, save));
     if(S.draft && S.draft.id === id){ if($('#tgRead', host)) $('#tgRead', host).value = S.draft.read || ''; $('#tgNote', host).value = S.draft.note || ''; }
-    var keepDraft = function(){ S.draft = {id: id, read: $('#tgRead', host) ? $('#tgRead', host).value : '', note: $('#tgNote', host).value}; save(); };
+    var TL = testsFor(id);
+    function tpVals(){ var o = {}; host.querySelectorAll('.tp').forEach(function(r){ var k = r.getAttribute('data-k'), i = r.querySelector('input'), on = r.querySelector('.tp-pf .on'); o[k] = i ? i.value.trim() : (on ? on.getAttribute('data-pf') : ''); }); return o; }
+    var keepDraft = function(){ S.draft = {id: id, read: $('#tgRead', host) ? $('#tgRead', host).value : '', note: $('#tgNote', host).value, tp: tpVals()}; save(); };
     host.querySelectorAll('.tg-in').forEach(function(el){ el.oninput = keepDraft; });
+    host.querySelectorAll('.tp').forEach(function(r){
+      var t = TL.filter(function(x){ return x.k === r.getAttribute('data-k'); })[0], badge = r.querySelector('.tp-badge');
+      var paint = function(v){ var g = grade(t, v); badge.textContent = g; badge.className = 'tp-badge ' + (g ? g.toLowerCase() : ''); if(g === 'Recorded') badge.textContent = ''; };
+      var i = r.querySelector('input'); if(i) i.oninput = function(){ paint(i.value); keepDraft(); };
+      r.querySelectorAll('[data-pf]').forEach(function(b){ b.onclick = function(){ r.querySelectorAll('[data-pf]').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); paint(b.getAttribute('data-pf')); keepDraft(); }; });
+    });
     var box = $('.tg-opts', host);
     n.opts.forEach(function(o){
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tg-opt'; b.textContent = o[0];
       b.onclick = function(){
         if(n.photo && !S.pending.length && !warned){ warned = true; $('#tgErr', host).textContent = 'No photo yet. Take the photo, or tap your answer again to go on without it.'; EA.sendH(); return; }
-        S.log.push({id: id, flow: S.flow, step: n.t, result: o[0], reading: $('#tgRead', host) ? $('#tgRead', host).value.trim() : '', note: $('#tgNote', host).value.trim(), photos: S.pending.slice(), photoLabel: n.photo || '', time: now()});
+        var tv = tpVals(), tests = TL.map(function(t){ var v = tv[t.k] || ''; return {k: t.k, raw: v, l: t.l, at: t.at || '', reading: v ? (t.type === 'check' ? '' : v + (t.u && !/[a-z]/i.test(v) ? ' ' + t.u : '')) : '', spec: t.spec || ((t.min != null ? t.min : '') + (t.max != null ? '\u2013' + t.max : '+') + ' ' + (t.u || '')), result: grade(t, v) || (v ? '' : 'Not tested')}; });
+        S.log.push({id: id, flow: S.flow, step: n.t, result: o[0], reading: $('#tgRead', host) ? $('#tgRead', host).value.trim() : '', note: $('#tgNote', host).value.trim(), tests: tests, photos: S.pending.slice(), photoLabel: n.photo || '', time: now()});
         S.pending = []; S.draft = null; go(o[1]);
       };
       box.appendChild(b);
@@ -380,19 +432,27 @@
       '<div class="tg-top"><button type="button" class="btn quiet" data-back>← Previous step</button><span class="tg-tag">Finding</span></div>' +
       '<div class="tg-end"><p class="tg-kick">Result</p><h2 class="tg-h">' + esc(n.t) + '</h2>' +
       (n.fix ? '<h3>What to do</h3><ul>' + n.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+      (procFor(S.cur).length ? '<h3>Repair &amp; verification procedure</h3><ol class="tg-proc">' + procFor(S.cur).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') +
       (n.next ? '<button type="button" class="btn quiet tg-next" data-next>Continue with: ' + esc(FLOWS[n.next].title) + ' →</button>' : '') +
       '</div>' +
       '<div class="tg-close"><h3>Close out the visit</h3>' +
+      '<label class="f" for="tgConc">Diagnostic conclusion <span class="hint">(goes at the top of the report; edit as needed)</span></label><textarea id="tgConc" rows="5"></textarea>' +
+      '<label class="f" for="tgParts">Replacement part number(s) <span class="hint">(if any)</span></label><input id="tgParts" type="text" placeholder="OEM part #, supersedes, supplier">' +
       '<label class="f" for="tgWork">Work done</label><textarea id="tgWork" placeholder="What you repaired, replaced or adjusted"></textarea>' +
       '<label class="f" for="tgStat">Status</label><select id="tgStat"><option value="">Choose…</option><option>Fixed on this visit</option><option>Made safe, needs return visit</option><option>Needs a quote</option><option>Referred to utility</option><option>Referred to HVAC tech</option><option>Referred to manufacturer</option><option>Customer declined repair</option><option>No fault found</option></select>' +
       '<div class="tg-ph"></div>' +
       '<button type="button" class="btn go tg-wide tg-send" id="tgSend">Submit PDF of this visit to the office</button>' +
       '<p class="hint tg-to">Emails the report with all photos to ' + TO + '.</p><div class="err" id="tgErr" role="alert"></div><div id="tgDone"></div></div>' + logHtml();
     $('.tg-ph', host).appendChild(photoBox('Photo of the finished repair or the condition you’re leaving', S.endPhotos, save));
-    var w = $('#tgWork', host), st = $('#tgStat', host);
+    var w = $('#tgWork', host), st = $('#tgStat', host), cc = $('#tgConc', host), pt = $('#tgParts', host);
     w.value = S.work || ''; st.value = S.status || '';
+    S.finding = {t: n.t, fix: n.fix || []};
+    if(!S.concEdited) S.conclusion = autoConclusion();
+    cc.value = S.conclusion || ''; pt.value = S.parts || '';
+    cc.oninput = function(){ S.conclusion = cc.value; S.concEdited = true; save(); };
+    pt.oninput = function(){ S.parts = pt.value; save(); };
     w.oninput = function(){ S.work = w.value; save(); }; st.onchange = function(){ S.status = st.value; save(); };
-    S.finding = {t: n.t, fix: n.fix || []}; save();
+    save();
     $('[data-back]', host).onclick = back;
     if(n.next) $('[data-next]', host).onclick = function(){
       S.log.push({id: S.cur, flow: S.flow, step: 'Finding', result: n.t, reading:'', note:'', photos: [], time: now()});
@@ -402,11 +462,20 @@
     EA.sendH(); EA.toTop();
   }
 
+  function procFor(id){ return (window.EA_PROC && EA_PROC[id]) || []; }
+  function allTests(){ var out = []; S.log.forEach(function(l){ (l.tests || []).forEach(function(t){ if(t.result && t.result !== 'Not tested') out.push(t); }); }); return out; }
+  function autoConclusion(){
+    var u = S.unit || {}, f = S.finding || {t:''}, t = allTests();
+    var lead = (S.code ? S.code.brand + ' code ' + S.code.code + ' (' + S.code.name + ')' : (S.job.complaint || 'Reported problem')) + '. ';
+    var ev = t.filter(function(x){ return x.result === 'FAIL'; }).concat(t.filter(function(x){ return x.result === 'PASS' && x.reading; })).slice(0, 6)
+      .map(function(x){ return x.l + (x.reading ? ' ' + x.reading : '') + ' (' + x.result.toLowerCase() + ')'; });
+    return lead + (ev.length ? 'Testing found: ' + ev.join('; ') + '. ' : '') + 'Conclusion: ' + f.t + '.';
+  }
   function back(){
-    var last = S.log.pop(); S.finding = null;
+    var last = S.log.pop(); S.finding = null; S.concEdited = false;
     if(last.flow) S.flow = last.flow;
     if(last.step === 'Finding'){ S.chain.pop(); S.pending = []; S.draft = null; }
-    else { S.pending = last.photos || []; S.draft = {id: last.id, read: last.reading, note: last.note}; }
+    else { var tp0 = {}; (last.tests || []).forEach(function(x){ if(x.k) tp0[x.k] = x.raw || ''; }); S.pending = last.photos || []; S.draft = {id: last.id, read: last.reading, note: last.note, tp: tp0}; }
     go(last.id);
   }
   function quit(){
@@ -417,35 +486,50 @@
 
   // ---------- report ----------
   function reportHtml(){
-    var j = S.job, d = new Date(S.started);
+    var j = S.job, d = new Date(S.started), u = S.unit || {}, f = S.finding || {t:'—', fix:[]};
     var titles = S.chain.map(function(c){ return FLOWS[c].title; }).join(' → ');
-    var rows = S.log.map(function(l, i){
-      var head = i === 0 ? '<div class="keep"><h2>Test log</h2>' : '', tail = i === 0 ? '</div>' : '';
-      return head + '<div class="it"><div class="ih"><span class="n">' + (i + 1) + '</span><b>' + esc(l.step) + '</b><span class="t">' + esc(l.time) + '</span></div>' +
-        '<div class="ir">Result: <b>' + esc(l.result) + '</b></div>' + (l.reading ? '<div>Reading: ' + esc(l.reading) + '</div>' : '') + (l.note ? '<div>Note: ' + esc(l.note) + '</div>' : '') +
-        (l.photos && l.photos.length ? '<div class="photos">' + l.photos.map(function(p){ return '<figure><img src="' + p + '"><figcaption>' + esc(l.photoLabel) + '</figcaption></figure>'; }).join('') + '</div>' : '') + '</div>' + tail;
-    }).join('');
-    var f = S.finding || {t:'—', fix:[]};
+    var head = (u.brand ? u.brand + (u.series ? ' ' + u.series : '') + ' — ' : '') + (S.code ? 'Error code ' + S.code.code + ' diagnostic report' : 'Troubleshooting diagnostic report');
+    var sub = [u.model && 'Model: ' + u.model, u.serial && 'Serial No.: ' + u.serial, j.customer, j.address].filter(Boolean).join(' • ');
+    var kv = function(rows){ return '<table class="kv">' + rows.filter(function(r){ return r[1]; }).map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>'; };
+    var fig = 0, figs = [];
+    var addFig = function(src, cap){ fig++; figs.push('<figure><img src="' + src + '"><figcaption><b>Fig. ' + fig + '</b> — ' + esc(cap) + '</figcaption></figure>'); };
+    if(INTAKE && S.intake) SHOTS.forEach(function(sh){ (S.intake[sh[0]] || []).forEach(function(p){ addFig(p, sh[1] + (sh[0] === 'plate' && u.model ? ': model ' + u.model + (u.serial ? ', serial ' + u.serial : '') : '')); }); });
+    S.log.forEach(function(l){ (l.photos || []).forEach(function(p){ addFig(p, l.step + (l.photoLabel ? ' — ' + l.photoLabel : '')); }); });
+    S.endPhotos.forEach(function(p){ addFig(p, 'Finished repair / condition left'); });
+    // test sequence table
+    var trows = '';
+    S.log.forEach(function(l, i){
+      if(l.step === 'Finding') return;
+      trows += '<tr class="grp"><td colspan="4"><span class="n">' + (i + 1) + '</span> ' + esc(l.step) + ' <span class="t">' + esc(l.time) + '</span> → <b>' + esc(l.result) + '</b>' + (l.reading ? ' · Reading: ' + esc(l.reading) : '') + (l.note ? ' · Note: ' + esc(l.note) : '') + '</td></tr>';
+      (l.tests || []).forEach(function(t){
+        var r = t.result || '';
+        trows += '<tr><td>' + esc(t.l) + (t.at ? '<div class="at">' + esc(t.at) + '</div>' : '') + '</td><td>' + esc(t.reading || (r === 'PASS' || r === 'FAIL' ? (r === 'PASS' ? 'OK' : 'Not OK') : '—')) + '</td><td>' + esc(t.spec || '') + '</td><td class="r ' + r.toLowerCase().replace(/\s/g, '') + '">' + esc(r) + '</td></tr>';
+      });
+    });
+    var proc = procFor(S.cur);
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' +
-      'body{font-family:Helvetica,Arial,sans-serif;color:#1b2430;font-size:12.5px;line-height:1.45;margin:0}' +
-      '.hd{background:#0f1f33;color:#fff;padding:16px 20px;border-bottom:5px solid #eeb500}.hd h1{margin:0;font-size:20px}.hd p{margin:3px 0 0;color:#c9d5e3}' +
-      '.sec{padding:12px 20px}.sec h2{page-break-after:avoid;break-after:avoid}.sec h2{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#17304f;border-bottom:1px solid #dde3ea;padding-bottom:4px;margin:6px 0 10px}' +
-      'table.kv{border-collapse:collapse;width:100%}table.kv td{padding:4px 6px;border-bottom:1px solid #eef2f6;vertical-align:top}table.kv td:first-child{color:#5d6b7c;width:150px}' +
-      '.find{background:#fff8ea;border-left:4px solid #eeb500;padding:10px 12px}.find b{font-size:15px}' +
-      '.it{border:1px solid #dde3ea;border-radius:8px;padding:8px 10px;margin-bottom:8px}.ih{display:flex;gap:8px;align-items:baseline}.ih .t{margin-left:auto;color:#5d6b7c}' +
-      '.n{display:inline-block;background:#0f1f33;color:#fff;border-radius:99px;min-width:20px;text-align:center;font-size:11px;padding:1px 6px}' +
-      '.photos{margin-top:6px}.photos figure{display:inline-block;width:48%;margin:0 1% 6px;vertical-align:top}.photos img{width:100%;max-height:300px;object-fit:contain;background:#f6f8fb;border-radius:4px}.photos figcaption{font-size:10.5px;color:#5d6b7c}' +
-      'ul{margin:4px 0 0;padding-left:18px}</style></head><body>' +
-      '<div class="hd"><h1>ElectricAce troubleshooting visit</h1><p>' + esc(PAGE) + ' · ' + esc(titles) + '</p></div>' +
-      '<div class="sec"><h2>Job</h2><table class="kv">' +
-      [['Customer', j.customer], ['Service address', j.address + (j.gps ? ' (GPS ' + j.gps + ')' : '')], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Equipment / location', j.equip], ['Unit (from data plate)', S.unit && S.unit.brand ? [S.unit.brand, S.unit.series, S.unit.model && 'model ' + S.unit.model, S.unit.serial && 'serial ' + S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' \u00b7 ') : ''], ['Error code', S.code ? S.code.brand + ' ' + S.code.code + ': ' + S.code.name : ''], ['Complaint', j.complaint]]
-        .map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1] || '—') + '</td></tr>'; }).join('') + '</table></div>' +
-      equipHtml() +
-      '<div class="sec"><h2>Result</h2><div class="find"><b>' + esc(f.t) + '</b>' + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
-      '<table class="kv" style="margin-top:8px"><tr><td>Status</td><td><b>' + esc(S.status || '—') + '</b></td></tr><tr><td>Work done</td><td>' + esc(S.work || '—').replace(/\n/g, '<br>') + '</td></tr></table>' +
-      (S.endPhotos.length ? '<div class="photos">' + S.endPhotos.map(function(p){ return '<figure><img src="' + p + '"><figcaption>Finished repair / condition left</figcaption></figure>'; }).join('') + '</div>' : '') + '</div>' +
-      '<div class="sec">' + rows + '</div>' +
-      '<div class="sec" style="color:#5d6b7c;font-size:11px">ElectricAce · 845.232.2135 · electricace.com · Sent from the Staff Wiki</div></body></html>';
+      'body{font-family:Helvetica,Arial,sans-serif;color:#1b2430;font-size:12px;line-height:1.45;margin:0}' +
+      '.hd{background:#0f1f33;color:#fff;padding:14px 20px;border-bottom:5px solid #eeb500}.hd .k{margin:0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#eeb500}.hd h1{margin:2px 0 0;font-size:19px}.hd p{margin:3px 0 0;color:#c9d5e3;font-size:11.5px}' +
+      '.sec{padding:10px 20px}.sec h2{page-break-after:avoid;break-after:avoid;font-size:13.5px;color:#17304f;border-bottom:1px solid #dde3ea;padding-bottom:4px;margin:6px 0 8px}' +
+      '.conc{background:#fff8ea;border-left:5px solid #eeb500;padding:10px 12px;margin:12px 20px 0}.conc b{display:block;margin-bottom:3px}' +
+      'table{border-collapse:collapse;width:100%}table.kv td{padding:4px 6px;border-bottom:1px solid #eef2f6;vertical-align:top}table.kv td:first-child{color:#5d6b7c;width:170px}' +
+      'table.tt th{background:#0f1f33;color:#fff;text-align:left;padding:5px 6px;font-size:11px}table.tt td{padding:5px 6px;border-bottom:1px solid #e5e9ef;vertical-align:top}' +
+      'table.tt tr.grp td{background:#f1f4f8;font-size:11.5px}.at{color:#5d6b7c;font-size:10.5px}.t{color:#5d6b7c}' +
+      '.r{font-weight:700;white-space:nowrap}.r.pass{color:#1f7a50}.r.fail{color:#c2410c}.r.nottested{color:#8a96a6;font-weight:400}' +
+      '.n{display:inline-block;background:#0f1f33;color:#fff;border-radius:99px;min-width:18px;text-align:center;font-size:10.5px;padding:0 5px}' +
+      'ol,ul{margin:4px 0 0;padding-left:18px}li{margin-bottom:3px}' +
+      '.photos figure{display:inline-block;width:48%;margin:0 1% 8px;vertical-align:top}.photos img{width:100%;max-height:280px;object-fit:contain;background:#f6f8fb;border-radius:4px}.photos figcaption{font-size:10.5px;color:#5d6b7c}' +
+      '</style></head><body>' +
+      '<div class="hd"><p class="k">ElectricAce field diagnostic &amp; service notes</p><h1>' + esc(head) + '</h1><p>' + esc(sub || titles) + '</p></div>' +
+      '<div class="conc"><b>Diagnostic conclusion &amp; required repair</b>' + esc(S.conclusion || autoConclusion()).replace(/\n/g, '<br>') + (S.parts ? '<br><b style="display:inline">Part(s):</b> ' + esc(S.parts) : '') + '<br><b style="display:inline">Status:</b> ' + esc(S.status || '—') + '</div>' +
+      '<div class="sec"><h2>1. Job</h2>' + kv([['Customer', j.customer], ['Service address', j.address + (j.gps ? ' (GPS ' + j.gps + ')' : '')], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Complaint', j.complaint], ['Error code', S.code ? S.code.brand + ' ' + S.code.code + ': ' + S.code.name : ''], ['Tests run', titles]]) + '</div>' +
+      '<div class="sec keep"><h2>2. Equipment &amp; nameplate specifications</h2>' + kv([['Manufacturer &amp; series'.replace('&amp;', '&'), [u.brand, u.series].filter(Boolean).join(' — ')], ['Model No.', u.model], ['Serial No.', u.serial], ['Electrical', u.volts], ['MCA / rated amps', u.mca], ['Max breaker (MOCP)', u.mocp], ['Refrigerant / charge', [u.refrigerant, u.charge].filter(Boolean).join(' • ')], ['Rated output', u.kw], ['Equipment / location', j.equip]]) + '</div>' +
+      '<div class="sec"><h2>3. Fault symptom &amp; diagnostic test sequence</h2>' + (S.code ? '<p>' + esc(S.code.brand + ' code ' + S.code.code + ': ' + S.code.name + (S.code.check ? ' — ' + S.code.check : '')) + '</p>' : '') +
+        '<table class="tt"><tr><th>Inspection / test point</th><th>Measured reading / observation</th><th>Expected spec</th><th>Result</th></tr>' + trows + '</table></div>' +
+      '<div class="sec keep"><h2>4. Repair, parts &amp; work done</h2>' + kv([['Finding', f.t], ['Part number(s)', S.parts], ['Work done', S.work], ['Status', S.status]]) + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+      (proc.length ? '<div class="sec keep"><h2>5. Repair &amp; verification procedure</h2><ol>' + proc.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>' : '') +
+      (figs.length ? '<div class="sec"><h2>' + (proc.length ? '6' : '5') + '. Field diagnostic documentation</h2><div class="photos">' + figs.join('') + '</div></div>' : '') +
+      '<div class="sec" style="color:#5d6b7c;font-size:10.5px">ElectricAce · 845.232.2135 · electricace.com · Sent from the Staff Wiki</div></body></html>';
   }
   function equipHtml(){
     if(!INTAKE || !S.intake) return '';
@@ -455,11 +539,12 @@
   }
   function reportText(){
     var j = S.job, f = S.finding || {t:'—'};
-    return ['TROUBLESHOOTING VISIT', 'Customer: ' + (j.customer || '—'), 'Address: ' + j.address + (j.gps ? ' (GPS ' + j.gps + ')' : ''), 'Technician: ' + j.tech, 'Equipment: ' + (j.equip || '—'), (S.unit && S.unit.brand ? 'Unit: ' + [S.unit.brand, S.unit.series, S.unit.model, S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' / ') : ''), 'Complaint: ' + (j.complaint || '—'), '',
+    var tl = allTests().map(function(t){ return '  - ' + t.l + ': ' + (t.reading || '') + ' [' + t.result + '] (expected ' + t.spec + ')'; });
+    return ['DIAGNOSTIC CONCLUSION: ' + (S.conclusion || autoConclusion()), S.parts ? 'Part(s): ' + S.parts : '', '', 'TEST POINTS'].concat(tl).concat(['', 'TROUBLESHOOTING VISIT', 'Customer: ' + (j.customer || '—'), 'Address: ' + j.address + (j.gps ? ' (GPS ' + j.gps + ')' : ''), 'Technician: ' + j.tech, 'Equipment: ' + (j.equip || '—'), (S.unit && S.unit.brand ? 'Unit: ' + [S.unit.brand, S.unit.series, S.unit.model, S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' / ') : ''), 'Complaint: ' + (j.complaint || '—'), '',
       (INTAKE && S.intake ? 'Equipment photos: data plate ' + S.intake.plate.length + ', equipment ' + S.intake.equip.length + ', problem ' + S.intake.issue.length : ''), '',
       'RESULT: ' + f.t, 'Status: ' + (S.status || '—'), 'Work done: ' + (S.work || '—'), '', 'TEST LOG'].concat(
       S.log.map(function(l, i){ return (i + 1) + '. ' + l.step + ' [' + l.time + ']\n   → ' + l.result + (l.reading ? '\n   Reading: ' + l.reading : '') + (l.note ? '\n   Note: ' + l.note : '') + (l.photos && l.photos.length ? '\n   Photos: ' + l.photos.length : ''); })
-    ).concat(['', 'The full report with photos is attached as a PDF.']).join('\n');
+    )).concat(['', 'The full report with photos is attached as a PDF.']).join('\n');
   }
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function reencode(src, w, q){
