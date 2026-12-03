@@ -7,9 +7,9 @@
   var brands = []; D.rows.forEach(function(r){ if(brands.indexOf(r[0]) < 0) brands.push(r[0]); });
 
   document.addEventListener('DOMContentLoaded', function(){
-    var card = document.querySelector('main .card'), anchor = card.querySelector('.symptoms');
+    var card = document.querySelector('main .card'), us = card.querySelector('.tg-unitsec'), anchor = us ? us.nextSibling : card.querySelector('.symptoms');
     var box = document.createElement('section'); box.className = 'codes';
-    box.innerHTML = '<h2>Error code lookup</h2><p class="hint">Pick the brand and type the code from the display, remote or app. You can also type words from the message.</p>' +
+    box.innerHTML = '<h2>' + (us ? '2. ' : '') + 'Error code lookup</h2><p class="cunit" hidden></p><p class="hint">Pick the brand and type the code from the display, remote or app. You can also type words from the message.</p>' +
       '<div class="cgrid"><select id="cBrand" aria-label="Brand"><option value="">All brands</option>' + brands.map(function(b){ return '<option>' + esc(b) + '</option>'; }).join('') + '</select>' +
       '<input id="cCode" type="search" placeholder="Code, e.g. 1300 or E6" aria-label="Error code" autocomplete="off" autocapitalize="characters"></div>' +
       '<div id="cOut" aria-live="polite"></div>';
@@ -41,7 +41,11 @@
       var res = D.rows.filter(function(r){ return !b || r[0] === b; })
         .map(function(r){ return {r:r, s:score(r, q, words)}; })
         .filter(function(x){ return x.s > 0; })
-        .sort(function(a, z){ return z.s - a.s; });
+        .sort(function(a, z){
+          var u = window.EATrouble && EATrouble.unit && EATrouble.unit(), sr = u && u.series;
+          var sa = a.s + (sr && a.r[1] === sr ? 5 : 0), sz = z.s + (sr && z.r[1] === sr ? 5 : 0);
+          return sz - sa;
+        });
       if(!res.length){
         out.innerHTML = '<p class="cnone">No match' + (b ? ' for ' + esc(b) : '') + '. Check the series in the unit’s service manual, or pick the symptom below.</p>';
       } else {
@@ -59,5 +63,15 @@
       if(window.EA) EA.sendH();
     }
     sel.onchange = render; inp.oninput = render;
+    function follow(u){
+      var cu = box.querySelector('.cunit');
+      if(u && u.brand && brands.indexOf(u.brand) > -1){
+        sel.value = u.brand; cu.hidden = false;
+        cu.innerHTML = 'Showing <b>' + esc(u.brand) + '</b> codes' + (u.series ? ' (' + esc(u.series) + ')' : '') + ' for the unit above.';
+      } else { cu.hidden = true; }
+      render();
+    }
+    window.addEventListener('ea-unit', function(e){ follow(e.detail); });
+    if(window.EATrouble && EATrouble.unit) follow(EATrouble.unit());
   });
 })();

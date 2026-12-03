@@ -188,3 +188,11 @@ html.embedded main{padding-bottom:16px}
 .tg-quick h2{font-size:18px;margin:0 0 2px}
 .tg-quick .hint{margin:0 0 12px}
 .btn.tg-qbtn{background:var(--navy);color:#fff;border:0;font-size:15px}
+
+.tg-unitsec{margin:0 0 18px;padding:16px;border:2px solid var(--amber);border-radius:12px;background:#fffcf2}
+.tg-sechead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tg-unitsec h2,.codes h2{font-size:19px;margin:0 0 2px}
+.tg-unitsec>.hint{margin:0 0 12px}
+.tg-uline{margin:6px 0 0;font-size:14.5px;color:var(--ok)}
+.tg-uline:empty{display:none}
+.cunit{margin:0 0 10px;font-size:14px;color:var(--navy2)}

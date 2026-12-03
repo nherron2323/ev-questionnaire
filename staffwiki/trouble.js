@@ -104,6 +104,12 @@
     var tech = ''; try{ tech = localStorage.getItem('ea-staff-name') || ''; }catch(e){}
     S = {flow: flowId, job: {tech: tech, customer:'', address:'', equip:'', complaint: symptom || ''},
          started: new Date().toISOString(), cur: null, log: [], pending: [], endPhotos: [], intake: {plate:[], equip:[], issue:[]}, intakeDone: false, work:'', status:'', chain: [flowId]};
+    if(INTAKE){
+      S.intake = JSON.parse(JSON.stringify(P.intake));
+      if(P.unit) S.unit = JSON.parse(JSON.stringify(P.unit));
+      S.intakeDone = SHOTS.every(function(sh){ return !sh[3] || S.intake[sh[0]].length; });
+      syncEquip(S);
+    }
     jobScreen();
   }
 
@@ -174,10 +180,48 @@
     if(PL && out.brand && out.model){ var t2 = t + ' ' + out.model; PL.rules.forEach(function(r){ if(r.brand === out.brand) out.series = r.series(t2); }); }
     return out;
   }
+  // ---------- unit for this page (photos + data plate), shared by every test started here ----------
+  var PKEY = 'ea-unit-' + location.pathname.split('/').pop();
+  var P = (function(){ try{ return JSON.parse(localStorage.getItem(PKEY) || 'null'); }catch(e){ return null; } })() || {};
+  P.intake = P.intake || {plate:[], equip:[], issue:[]}; P.unit = P.unit || null;
+  function saveP(){
+    try{ localStorage.setItem(PKEY, JSON.stringify(P)); }
+    catch(e){ try{ localStorage.setItem(PKEY, JSON.stringify({intake:{plate:[], equip:[], issue:[]}, unit:P.unit})); }catch(e2){} }
+  }
+  function clearP(){ P.intake = {plate:[], equip:[], issue:[]}; P.unit = null; saveP(); unitChanged(); }
+  function unitChanged(){
+    try{ window.dispatchEvent(new CustomEvent('ea-unit', {detail: P.unit || {}})); }catch(e){}
+    var t = document.querySelector('.tg-unitsec .tg-uline');
+    if(t) t.innerHTML = P.unit && P.unit.brand ? '✓ <b>' + esc(P.unit.brand) + (P.unit.model ? ' ' + esc(P.unit.model) : '') + '</b>' + (P.unit.series ? ' · ' + esc(P.unit.series) : '') + '. Codes below and every test on this page use this unit.' : '';
+  }
+  function unitSection(){
+    var sec = document.createElement('section'); sec.className = 'tg-unitsec';
+    sec.innerHTML = '<div class="tg-sechead"><h2>1. Your unit</h2><button type="button" class="btn quiet" data-new>New unit</button></div>' +
+      '<p class="hint">Start here. The data plate sets the brand and model, so the error codes and test steps match this unit.</p><div class="tg-shots"></div><p class="tg-uline"></p>';
+    var box = $('.tg-shots', sec);
+    SHOTS.forEach(function(sh, i){
+      var w = document.createElement('div'); w.className = 'tg-shot';
+      w.innerHTML = '<p class="tg-shot-n"><span>' + (i + 1) + '</span>' + esc(sh[1]) + (sh[3] ? '' : ' <em>(if visible)</em>') + '</p><p class="hint">' + esc(sh[2]) + '</p>';
+      if(sh[0] === 'plate'){
+        var ub = document.createElement('div'), before = P.intake.plate.length; ub.className = 'tg-ubox';
+        w.appendChild(photoBox('Photo of the data plate', P.intake.plate, function(){ saveP(); if(P.intake.plate.length > before) readPlate(ub, P, saveP); before = P.intake.plate.length; }));
+        w.appendChild(ub); plateUi(ub, P, saveP);
+      } else w.appendChild(photoBox('Photo of ' + sh[1].toLowerCase(), P.intake[sh[0]], saveP));
+      box.appendChild(w);
+    });
+    $('[data-new]', sec).onclick = function(){
+      if((P.intake.plate.length || P.intake.equip.length || P.unit) && !window.confirm('Clear these photos and the unit to start on a different one?')) return;
+      clearP(); var n = unitSection(); sec.replaceWith(n); EA.sendH();
+    };
+    setTimeout(unitChanged, 0);
+    return sec;
+  }
+
   function brands(){ var b = []; if(window.EA_CODES) EA_CODES.rows.forEach(function(r){ if(b.indexOf(r[0]) < 0) b.push(r[0]); }); return b; }
   function seriesFor(brand){ var s = []; if(window.EA_CODES) EA_CODES.rows.forEach(function(r){ if(r[0] === brand && s.indexOf(r[1]) < 0) s.push(r[1]); }); return s; }
-  function plateUi(box){
-    var u = S.unit || (S.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
+  function plateUi(box, st, persist){
+    st = st || S; persist = persist || save;
+    var u = st.unit || (st.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
     var bl = brands();
     box.innerHTML = '<div class="tg-unit">' +
       '<p class="tg-ustat">' + (u.status ? esc(u.status) : 'Take the data plate photo and the brand and model are read automatically. You can also pick them yourself.') + '</p>' +
@@ -186,19 +230,21 @@
       '<div class="full"><label class="f" for="tgSeries">Series / controller</label><input id="tgSeries" type="text" value="' + esc(u.series) + '" list="tgSeriesList"><datalist id="tgSeriesList">' + seriesFor(u.brand).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div></div>' +
       (u.brand ? '<p class="tg-uok">✓ Steps will include ' + esc(u.brand) + ' details and its error codes for each test.</p>' : '') + '</div>';
     var b = $('#tgBrand', box), mo = $('#tgModel', box), se = $('#tgSeries', box);
-    b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); if(ss.length === 1 || !u.series) u.series = ss[0] || ''; u.status = u.brand ? 'Brand set by hand.' : ''; syncEquip(); save(); plateUi(box); EA.sendH(); };
-    mo.oninput = function(){ u.model = mo.value.trim(); syncEquip(); save(); };
-    se.oninput = function(){ u.series = se.value.trim(); syncEquip(); save(); };
+    var done = function(){ syncEquip(st); persist(); if(st === P) unitChanged(); };
+    b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); u.series = (ss.length === 1 || !u.series || ss.indexOf(u.series) < 0) ? (ss[0] || '') : u.series; u.status = u.brand ? 'Brand set by hand.' : ''; done(); plateUi(box, st, persist); EA.sendH(); };
+    mo.oninput = function(){ u.model = mo.value.trim(); done(); };
+    se.oninput = function(){ u.series = se.value.trim(); done(); };
   }
-  function syncEquip(){
-    var u = S.unit; if(!u) return;
+  function syncEquip(st){
+    st = st || S; var u = st.unit; if(!u || !st.job) return;
     var auto = [u.brand, u.model, u.series && '(' + u.series + ')'].filter(Boolean).join(' ');
-    if(!S.job.equip || S.job.equipAuto === S.job.equip){ S.job.equip = auto; S.job.equipAuto = auto; }
+    if(!st.job.equip || st.job.equipAuto === st.job.equip){ st.job.equip = auto; st.job.equipAuto = auto; }
   }
-  async function readPlate(box){
-    var src = S.intake.plate[S.intake.plate.length - 1]; if(!src) return;
-    var u = S.unit || (S.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
-    u.status = 'Reading the data plate…'; plateUi(box); EA.sendH();
+  async function readPlate(box, st, persist){
+    st = st || S; persist = persist || save;
+    var src = st.intake.plate[st.intake.plate.length - 1]; if(!src) return;
+    var u = st.unit || (st.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
+    u.status = 'Reading the data plate…'; plateUi(box, st, persist); EA.sendH();
     try{
       var T = await loadOcr(), img = await prep(src);
       var r = await T.recognize(img, 'eng');
@@ -209,7 +255,7 @@
       u.status = found.brand ? 'Read from the plate: ' + found.brand + (found.model ? ', model ' + found.model : '') + '. Check it’s right.' + (found.hint || '') :
         (found.model ? 'Read model ' + found.model + ' but not the brand. Pick the brand below.' : 'Couldn’t read the plate. Pick the brand below, or retake the photo closer and without glare.');
     }catch(e){ u.status = 'Couldn’t read the plate here (' + e.message + '). Pick the brand below.'; }
-    syncEquip(); save(); plateUi(box); EA.sendH();
+    syncEquip(st); persist(); plateUi(box, st, persist); if(st === P) unitChanged(); EA.sendH();
   }
   function noteFor(id){
     if(!PL || !S.unit || !S.unit.brand) return null;
@@ -247,7 +293,10 @@
     $('#tgGo', host).onclick = function(){
       var miss = SHOTS.filter(function(sh){ return sh[3] && !S.intake[sh[0]].length; }).map(function(sh){ return sh[1].toLowerCase().replace(/^the /, ''); });
       if(miss.length){ $('#tgErr', host).textContent = 'Add the ' + miss.join(' and ') + ' photo' + (miss.length > 1 ? 's' : '') + ' first.'; EA.sendH(); return; }
-      S.intakeDone = true; go(FLOWS[S.flow].start);
+      S.intakeDone = true;
+      P.intake = JSON.parse(JSON.stringify(S.intake)); P.unit = S.unit ? JSON.parse(JSON.stringify(S.unit)) : P.unit; saveP();
+      var us = document.querySelector('.tg-unitsec'); if(us) us.replaceWith(unitSection());
+      go(FLOWS[S.flow].start);
     };
     EA.sendH(); EA.toTop();
   }
@@ -450,6 +499,7 @@
         '<a class="btn quiet" href="' + url + '" download="' + fileName() + '">Download a copy of the PDF</a> <button type="button" class="btn go" data-x>Back to the guide</button></div>';
       S = null; save();
       $('[data-x]', host).onclick = function(){ showGuide(false); };
+      if(INTAKE){ clearP(); var old = document.querySelector('.tg-unitsec'); if(old) old.replaceWith(unitSection()); }
       EA.sendH(); EA.toTop();
     }catch(x){
       btn.disabled = false; btn.textContent = 'Try sending again';
@@ -459,7 +509,7 @@
     }
   }
 
-  window.EATrouble = {start: start};
+  window.EATrouble = {start: start, unit: function(){ return P.unit; }};
 
   // ---------- hook into the page ----------
   document.addEventListener('DOMContentLoaded', function(){
@@ -492,17 +542,8 @@
       };
     }
     if(INTAKE){
-      var qs = document.createElement('section'); qs.className = 'tg-quick';
-      qs.innerHTML = '<h2>Start with the data plate</h2><p class="hint">Take or upload a photo of the unit\u2019s data plate. It reads the brand and model and sets up the right tests.</p>' +
-        '<div class="tg-addrow"><label class="btn go tg-add tg-qbtn"><input type="file" accept="image/*" capture="environment" hidden>\ud83d\udcf7 Take photo</label>' +
-        '<label class="btn go tg-add tg-qbtn"><input type="file" accept="image/*" hidden>\u2b06 Upload photo</label></div>';
-      var card0 = $('main .card'); card0.insertBefore(qs, host.nextSibling);
-      qs.querySelectorAll('input[type=file]').forEach(function(inp){ inp.onchange = async function(e){
-        var f = e.target.files && e.target.files[0]; if(!f) return;
-        var d = await shrink(f); if(!d) return;
-        start('general', 'Started from the data plate photo');
-        S.intake.plate.push(d); save();
-      }; });
+      var card0 = $('main .card'); card0.insertBefore(unitSection(), host.nextSibling);
+      var sh2 = card0.querySelector('.symptoms h2'); if(sh2) sh2.textContent = '3. What are you seeing?';
     }
     var saved = load();
     if(saved && saved.flow && FLOWS[saved.flow] && (saved.log.length || saved.job.customer)){
