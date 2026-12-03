@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css?v=20261203e">
+<script src="gate.js?v=20261203e" data-gate></script>
+<style>
+#done[hidden],#form[hidden]{display:none}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:8px;margin-bottom:8px;align-items:end}
+.item .rm{min-height:46px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font-size:20px;color:var(--muted);cursor:pointer}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg label{text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:11px 6px;font-weight:600;font-size:14px;cursor:pointer;background:#fff}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){border-color:var(--navy);background:var(--navy);color:#fff}
+legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
+fieldset{border:0;padding:0;margin:0}
+.ph{border:2px dashed #c8d2de;border-radius:12px;padding:12px;margin:0 0 16px;background:#f8fafc}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.thumbs:empty{display:none}
+.thumbs figure{position:relative;margin:0;width:88px;height:88px}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.addrow{display:flex;flex-wrap:wrap;gap:8px}
+.addrow label{flex:1;min-width:140px;min-height:44px;cursor:pointer;background:#fff;border:1.5px solid var(--line);color:var(--navy2);font-size:14px}
+</style>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Inventory</h1><p>Tell the office what we’re running low on or out of. Add a photo so they order the right thing.</p></div></header>
+
+<main><div class="wrap"><div class="card">
+  <form id="form" novalidate>
+    <div class="grid">
+      <div><label class="f" for="name">Requested by</label><input id="name" type="text" autocomplete="name"></div>
+      <div><label class="f" for="where">For <span class="hint">(truck #, shop or job)</span></label><input id="where" type="text" placeholder="Truck 3, shop, Smith job"></div>
+    </div>
+
+    <fieldset><legend>What do we need?</legend>
+      <div id="items"></div>
+      <button class="btn quiet" type="button" id="addItem" style="margin-bottom:18px">+ Add another item</button>
+    </fieldset>
+
+    <fieldset><legend>Status</legend>
+      <div class="seg">
+        <label><input type="radio" name="stat" value="Running low" checked> Running low</label>
+        <label><input type="radio" name="stat" value="Out"> Out</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Needed by</legend>
+      <div class="seg three">
+        <label><input type="radio" name="when" value="Next order"> Next order</label>
+        <label><input type="radio" name="when" value="This week" checked> This week</label>
+        <label><input type="radio" name="when" value="Today / tomorrow"> Today / tomorrow</label>
+      </div>
+    </fieldset>
+
+    <legend>Photo of the item <span class="hint">(label, part number or the box)</span></legend>
+    <div class="ph"><div class="thumbs" id="thumbs"></div>
+      <div class="addrow">
+        <label class="btn quiet"><input type="file" accept="image/*" capture="environment" hidden>📷 Take photo</label>
+        <label class="btn quiet"><input type="file" accept="image/*" multiple hidden>⬆ Upload photo</label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div><label class="f" for="part">Part # / brand <span class="hint">(optional)</span></label><input id="part" type="text"></div>
+      <div><label class="f" for="supplier">Supplier <span class="hint">(optional)</span></label><input id="supplier" type="text"></div>
+      <div class="full"><label class="f" for="notes">Notes <span class="hint">(optional)</span></label><textarea id="notes" placeholder="Size, color, length, anything that helps the order"></textarea></div>
+    </div>
+    <input type="checkbox" id="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+    <button class="btn go" type="submit" id="send" style="width:100%">Send to inventory</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+
+  <div id="done" hidden>
+    <h2 style="margin:0 0 6px">Sent to inventory</h2>
+    <p style="color:var(--muted);margin:0 0 16px">The office has your request at inventory@electricace.com. If it’s needed today, call or text Mary too.</p>
+    <button class="btn go" type="button" id="again">Send another</button> <a class="btn quiet" href="./" style="text-decoration:none">Back to Staff Wiki</a>
+  </div>
+</div></div></main>
+<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span><span><b>Nick</b> · Technical · <a href="tel:+18457892952">845.789.2952</a></span><span><b>Mary</b> · Admin · <a href="tel:+18456947115">845.694.7115</a></span></footer>
+
+<script>
+(function(){
+  var TO = 'inventory@electricace.com';
+  // Best: a Web3Forms access key made for inventory@electricace.com (web3forms.com, free). Paste it here and requests go only there.
+  var INVENTORY_KEY = '';
+  // Until then: the office key (sends to QuoteThis@) with inventory@ as a CC (Web3Forms Pro).
+  var OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
+  var MAX_PHOTOS = 6;
+  var $ = function(id){ return document.getElementById(id); };
+  var photos = [];
+
+  try{ $('name').value = localStorage.getItem('ea-staff-name') || ''; $('where').value = localStorage.getItem('ea-staff-vehicle') || ''; }catch(e){}
+  EA.staffPicker($('name'));
+
+  function addItem(v){
+    var row = document.createElement('div'); row.className = 'item';
+    row.innerHTML = '<div><label class="f">Item</label><input type="text" class="iname" placeholder="e.g. 12/2 NM-B 250 ft, 20 A AFCI breakers"></div>' +
+      '<div><label class="f">Qty</label><input type="text" class="iqty" inputmode="numeric" placeholder="1"></div>' +
+      '<button type="button" class="rm" aria-label="Remove item">×</button>';
+    row.querySelector('.rm').onclick = function(){ if($('items').children.length > 1){ row.remove(); EA.sendH(); } else { row.querySelector('.iname').value = ''; row.querySelector('.iqty').value = ''; } };
+    if(v) row.querySelector('.iname').value = v;
+    $('items').appendChild(row); EA.sendH();
+    return row;
+  }
+  addItem();
+  $('addItem').onclick = function(){ addItem().querySelector('.iname').focus(); };
+
+  function shrink(file){
+    return new Promise(function(res){
+      var r = new FileReader();
+      r.onload = function(){ var img = new Image(); img.onload = function(){ var k = Math.min(1, 1280 / Math.max(img.width, img.height)); var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)); }; img.onerror = function(){ res(null); }; img.src = r.result; };
+      r.onerror = function(){ res(null); }; r.readAsDataURL(file);
+    });
+  }
+  function drawThumbs(){
+    var t = $('thumbs'); t.innerHTML = '';
+    photos.forEach(function(src, i){ var f = document.createElement('figure'); f.innerHTML = '<img alt="Photo ' + (i + 1) + '" src="' + src + '"><button type="button" aria-label="Remove photo">×</button>'; f.querySelector('button').onclick = function(){ photos.splice(i, 1); drawThumbs(); }; t.appendChild(f); });
+    EA.sendH();
+  }
+  document.querySelectorAll('.ph input[type=file]').forEach(function(inp){ inp.onchange = async function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    for(var i = 0; i < files.length && photos.length < MAX_PHOTOS; i++){ var d = await shrink(files[i]); if(d) photos.push(d); }
+    e.target.value = ''; drawThumbs(); if(photos.length) $('err').textContent = '';
+  }; });
+  function blobOf(dataUrl){ var b = atob(dataUrl.split(',')[1]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], {type:'image/jpeg'}); }
+
+  $('form').onsubmit = async function(e){
+    e.preventDefault();
+    var err = $('err'); err.textContent = '';
+    var name = $('name').value.trim(), where = $('where').value.trim();
+    var items = Array.prototype.map.call(document.querySelectorAll('.item'), function(r){ return {n: r.querySelector('.iname').value.trim(), q: r.querySelector('.iqty').value.trim()}; }).filter(function(x){ return x.n; });
+    var stat = document.querySelector('input[name=stat]:checked').value, when = document.querySelector('input[name=when]:checked').value;
+    if(!name){ err.textContent = 'Pick your name.'; return; }
+    if(!items.length){ err.textContent = 'Add at least one item.'; return; }
+    if(!photos.length){ err.textContent = 'Add a photo of the item so the office orders the right thing.'; return; }
+    try{ localStorage.setItem('ea-staff-name', name); }catch(x){}
+    var list = items.map(function(x){ return '- ' + x.n + (x.q ? ' (qty ' + x.q + ')' : ''); }).join('\n');
+    var msg = ['INVENTORY REQUEST: ' + stat.toUpperCase(),
+      'Requested by: ' + name,
+      'For: ' + (where || '—'),
+      'Needed by: ' + when, '',
+      'Items:', list, '',
+      $('part').value.trim() ? 'Part # / brand: ' + $('part').value.trim() : '',
+      $('supplier').value.trim() ? 'Supplier: ' + $('supplier').value.trim() : '',
+      $('notes').value.trim() ? 'Notes: ' + $('notes').value.trim() : '',
+      'Photos attached: ' + photos.length,
+      '', 'Sent from the ElectricAce Staff Wiki on ' + new Date().toLocaleString('en-US')
+    ].filter(function(l, i, a){ return l !== '' || (a[i - 1] !== ''); }).join('\n');
+    var fd = new FormData();
+    fd.append('access_key', INVENTORY_KEY || OFFICE_KEY);
+    if(!INVENTORY_KEY) fd.append('ccemail', TO);
+    fd.append('subject', 'Inventory ' + stat.toLowerCase() + ': ' + items.map(function(x){ return x.n; }).join(', ').slice(0, 80) + ' (' + name + ')');
+    fd.append('from_name', 'ElectricAce Staff Wiki · Inventory');
+    fd.append('name', name);
+    fd.append('Requested by', name);
+    fd.append('Status', stat);
+    fd.append('Needed by', when);
+    fd.append('message', msg);
+    fd.append('botcheck', $('botcheck').checked ? 'on' : '');
+    var stamp = new Date().toISOString().slice(0, 10), base = items[0].n.replace(/[^A-Za-z0-9 ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 30) || 'item';
+    photos.forEach(function(p, i){ fd.append('photo_' + (i + 1), blobOf(p), 'Inventory-' + base + '-' + stamp + '-' + (i + 1) + '.jpg'); });
+    var btn = $('send'); btn.disabled = true; btn.textContent = 'Sending…';
+    try{
+      var ctrl = new AbortController(), tm = setTimeout(function(){ ctrl.abort(); }, 45000);
+      var r = await fetch('https://api.web3forms.com/submit', {method:'POST', body: fd, signal: ctrl.signal});
+      clearTimeout(tm);
+      var j = await r.json().catch(function(){ return {}; });
+      if(!r.ok || j.success === false) throw new Error(j.message || ('HTTP ' + r.status));
+      $('form').hidden = true; $('done').hidden = false; EA.sendH(); EA.toTop(); window.scrollTo(0, 0);
+    }catch(x){
+      err.textContent = 'It didn’t send (' + x.message + '). Check your signal and try again, or text Mary at 845.694.7115.';
+    }finally{ btn.disabled = false; btn.textContent = 'Send to inventory'; }
+  };
+  $('again').onclick = function(){
+    $('items').innerHTML = ''; addItem(); photos = []; drawThumbs();
+    ['part', 'supplier', 'notes'].forEach(function(id){ $(id).value = ''; });
+    $('done').hidden = true; $('form').hidden = false; EA.sendH(); window.scrollTo(0, 0);
+  };
+})();
+</script>
+</body>
+</html>
