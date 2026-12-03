@@ -210,7 +210,7 @@ window.Wiz = function(P){
     const all = Object.values(photos).flat();
     if(withPhotos && all.length) o += '<h3>Photos</h3>' + all.map(p => `<figure style="margin:0 0 14px"><img src="${p.d}" style="max-width:100%;border-radius:8px"><figcaption>${esc(p.c || '')}</figcaption></figure>`).join('');
     else if(all.length) o += `<p><i>${all.length} photo${all.length > 1 ? 's are' : ' is'} in the downloaded report file.</i></p>`;
-    o += '<p><i>ElectricAce · 845.299.9635 · electricace.com</i></p>';
+    o += '<p><i>ElectricAce · 845.232.2135 · electricace.com</i></p>';
     return o;
   }
   function msg(t, k){ const m = $('#msg'); if(!m) return; m.style.display = t ? 'block' : 'none'; m.className = 'msg' + (k ? ' ' + k : ''); m.innerHTML = t || ''; }
@@ -243,7 +243,7 @@ window.Wiz = function(P){
     if(mg.length) o += `<section class="keep"><h2>Materials takeoff</h2><table class="mat"><thead><tr><th class="q">Qty</th><th>Unit</th><th>Item</th><th>Size / spec</th></tr></thead><tbody>` + mg.map(g => `<tr class="cat"><td colspan="4">${esc(g.cat)}</td></tr>` + g.items.map(i => `<tr><td class="q">${fmtQ(+i.qty)}</td><td>${esc(i.unit || 'ea')}</td><td>${esc(i.name)}</td><td class="sp">${esc(i.spec || '')}</td></tr>`).join('')).join('') + `</tbody></table></section>`;
     const fig = p => `<figure><img src="${p.d}" alt=""><figcaption>${esc(p.c || '')}</figcaption></figure>`;
     if(all.length) o += `<section class="keep"><h2>Photos (${all.length})</h2><div class="photos">${all.slice(0, 2).map(fig).join('')}</div></section>` + (all.length > 2 ? `<div class="photos">${all.slice(2).map(fig).join('')}</div>` : '');
-    o += `<footer>ElectricAce · 845.299.9635 · electricace.com · ${esc(new Date().toLocaleDateString())} · worksheet ${esc((window.EAVisit && EAVisit.VERSION) || '')}</footer>`;
+    o += `<footer>ElectricAce · 845.232.2135 · electricace.com · ${esc(new Date().toLocaleDateString())} · worksheet ${esc((window.EAVisit && EAVisit.VERSION) || '')}</footer>`;
     const css = `*{box-sizing:border-box}body{font-family:Helvetica,Arial,sans-serif;color:#1b2430;max-width:860px;margin:0 auto;padding:20px;line-height:1.4;font-size:13px}
       .top{display:flex;align-items:center;gap:18px;border-bottom:4px solid #eeb500;padding-bottom:12px;margin-bottom:14px}.logo{height:62px}
       .kind{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#5d6b7c}h1{margin:2px 0 0;font-size:24px;color:#0f1f33}

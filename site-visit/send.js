@@ -186,7 +186,7 @@ window.EASend = (function(){
             await post(JSON.stringify(Object.assign({}, fields, {'Attachments': 'The report and photos could not be attached. Download the report from the worksheet and email it with the photos.'})), false);
             return {extra: ' The report and photos couldn\'t be attached. Download the report and email it with the photos to the office.', warn: true};
           }
-          return {extra: ` Email 1${k > 1 ? '–' + k : ''} of ${N} went through with the report, but the rest of the photos didn't. Send again when you have signal (the office may get the first part twice), or text the remaining photos to 845.299.9635.`, warn: true};
+          return {extra: ` Email 1${k > 1 ? '–' + k : ''} of ${N} went through with the report, but the rest of the photos didn't. Send again when you have signal (the office may get the first part twice), or text the remaining photos to 845.232.2135.`, warn: true};
         }
       }
     }

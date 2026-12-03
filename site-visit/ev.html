@@ -715,7 +715,7 @@
       </div>
       <div class="sent-note" id="sentNote">
         <b>Almost done!</b> We couldn't send your request automatically, so your email app should open with everything filled in. Just hit <b>Send</b>, and attach your photos if you took any.
-        Didn't open? <a id="mailLink" href="#" target="_blank" rel="noopener">Click here to email it</a>, or email <b id="emailShow"></b>. You can also text photos to <b>845.299.9635</b>.
+        Didn't open? <a id="mailLink" href="#" target="_blank" rel="noopener">Click here to email it</a>, or email <b id="emailShow"></b>. You can also text photos to <b>845.232.2135</b>.
       </div>
 
       <div class="row pdf-row" id="pdfRow">
@@ -723,7 +723,7 @@
       </div>
 
       <div class="fine">By submitting, you agree that ElectricAce may contact you by phone, text, or email about your request.</div>
-      <div class="phone" style="font-size:16px;border-top:1px solid var(--line);padding-top:12px">Questions? Call or text <a href="tel:+18452999635">845.299.9635</a></div>
+      <div class="phone" style="font-size:16px;border-top:1px solid var(--line);padding-top:12px">Questions? Call or text <a href="tel:+18452322135">845.232.2135</a></div>
       <textarea class="summary" id="summaryBox" readonly></textarea>
     </div>
     <p class="disclaimer" id="discl">This is a preliminary estimate based on typical equipment ratings and the information provided, using the NEC 220.82 optional method for dwelling units. Final circuit sizing, load calculation, and any load-management or service-upgrade requirements are confirmed on site by a licensed electrician in accordance with the NEC, local code, and the utility. Charging cost estimates assume about 10% charging losses and do not include fixed monthly utility charges; actual costs vary with rates, weather, and driving.</p>
@@ -990,13 +990,13 @@
     const st = $('photoStatus'); let bad = 0;
     st.textContent = 'Processing photos…';
     for(const f of files){
-      if(PHOTOS.length >= 16){ st.textContent = 'Up to 16 photos, please. Text any others to 845.299.9635.'; break; }
+      if(PHOTOS.length >= 16){ st.textContent = 'Up to 16 photos, please. Text any others to 845.232.2135.'; break; }
       const r = await compress(f);
       if(!r){ bad++; continue; }
       PHOTOS.push({id:++pid, cat, name:`${cat} ${PHOTOS.filter(p=>p.cat===cat).length+1}`, ...r});
     }
     renderPhotos();
-    st.textContent = bad ? `${bad} photo${bad>1?'s':''} couldn't be read on this device (some iPhone HEIC files). You can text ${bad>1?'them':'it'} to 845.299.9635.` : '';
+    st.textContent = bad ? `${bad} photo${bad>1?'s':''} couldn't be read on this device (some iPhone HEIC files). You can text ${bad>1?'them':'it'} to 845.232.2135.` : '';
   }
   function renderPhotos(){
     document.querySelectorAll('[data-grid]').forEach(g=>{
@@ -1384,7 +1384,7 @@
     }
     const op = $('okPhotos');
     if(photoState==='sent'){ op.style.display=''; op.innerHTML = `📷 Your ${PHOTOS.length} photo${PHOTOS.length>1?'s were':' was'} included.`; }
-    else if(photoState==='partial' || photoState==='dropped'){ op.style.display=''; op.innerHTML = `📷 <b>We couldn't attach ${photoState==='partial'?'all of ':''}your photos automatically.</b> Please text them to <a href="sms:+18452999635">845.299.9635</a> or reply to our email with them attached. They're also included in your PDF report.`; }
+    else if(photoState==='partial' || photoState==='dropped'){ op.style.display=''; op.innerHTML = `📷 <b>We couldn't attach ${photoState==='partial'?'all of ':''}your photos automatically.</b> Please text them to <a href="sms:+18452322135">845.232.2135</a> or reply to our email with them attached. They're also included in your PDF report.`; }
     else op.style.display='none';
   }
   function setBtn(btn, state, kind){
@@ -1515,7 +1515,7 @@
       if(ea) doc.addImage(ea.data,'PNG',M,M-6,56*ea.w/ea.h,56);
       else { doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(...INK); doc.text('ElectricAce',M,M+28); }
       doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text('EV Charging Installation', W-M, M+16, {align:'right'});
-      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text('Call or text 845.299.9635', W-M, M+31, {align:'right'});
+      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text('Call or text 845.232.2135', W-M, M+31, {align:'right'});
       doc.setDrawColor(...GOLD); doc.setLineWidth(3); doc.line(M,M+62,W-M,M+62);
       y = M + 86;
     }
@@ -1525,7 +1525,7 @@
         doc.setPage(i);
         doc.setDrawColor(...LINE); doc.setLineWidth(0.8); doc.line(M,H-46,W-M,H-46);
         doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
-        doc.text('ElectricAce  ·  845.299.9635  ·  websizing@electricace.com  ·  electricace.com', M, H-32);
+        doc.text('ElectricAce  ·  845.232.2135  ·  websizing@electricace.com  ·  electricace.com', M, H-32);
         doc.text('Residential & commercial EV charger installation  ·  Hudson Valley, NY', M, H-21);
         doc.text(`Ref ${ref}`, W-M, H-32, {align:'right'});
         doc.text(`Page ${i} of ${n}`, W-M, H-21, {align:'right'});

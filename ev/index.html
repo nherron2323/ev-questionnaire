@@ -738,7 +738,7 @@
       </div>
       <div class="sent-note" id="sentNote">
         <b>Almost done!</b> We couldn't send your request automatically, so your email app should open with everything filled in. Just hit <b>Send</b>, and attach your photos if you took any.
-        Didn't open? <a id="mailLink" href="#" target="_blank" rel="noopener">Click here to email it</a>, or email <b id="emailShow"></b>. You can also text photos to <b>845.299.9635</b>.
+        Didn't open? <a id="mailLink" href="#" target="_blank" rel="noopener">Click here to email it</a>, or email <b id="emailShow"></b>. You can also text photos to <b>845.232.2135</b>.
         <div class="diag" id="sendDiag"></div>
       </div>
 
@@ -749,14 +749,14 @@
       <div class="fine">By submitting, you agree that ElectricAce may contact you by phone, text, or email about your request.</div>
       <div class="contact-bar">
         <div class="contact-q">Questions? We're happy to help.</div>
-        <div class="contact-num">845.299.9635</div>
+        <div class="contact-num">845.232.2135</div>
         <div class="contact-btns">
           <div class="cb">
-            <a class="contact-btn" href="tel:+18452999635" aria-label="Call ElectricAce at 845-299-9635"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg> Call us</a>
+            <a class="contact-btn" href="tel:+18452322135" aria-label="Call ElectricAce at 845-232-2135"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg> Call us</a>
             <div class="resp">~1 business day response</div>
           </div>
           <div class="cb">
-            <a class="contact-btn" href="sms:+18452999635?body=I%27m%20on%20your%20EV%20charging%20load%20calc%20page%20and%20%28insert%20your%20question%20here%29" aria-label="Text ElectricAce at 845-299-9635"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 1-2zm3 6v2h2V9zm4 0v2h2V9zm4 0v2h2V9z" fill="currentColor"/></svg> Text us</a>
+            <a class="contact-btn" href="sms:+18452322135?body=I%27m%20on%20your%20EV%20charging%20load%20calc%20page%20and%20%28insert%20your%20question%20here%29" aria-label="Text ElectricAce at 845-232-2135"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 1-2zm3 6v2h2V9zm4 0v2h2V9zm4 0v2h2V9z" fill="currentColor"/></svg> Text us</a>
             <div class="resp fast">~5 minute response</div>
           </div>
           <div class="cb">
@@ -1035,13 +1035,13 @@
     const st = $('photoStatus'); let bad = 0;
     st.textContent = 'Processing photos…';
     for(const f of files){
-      if(PHOTOS.length >= 16){ st.textContent = 'Up to 16 photos, please. Text any others to 845.299.9635.'; break; }
+      if(PHOTOS.length >= 16){ st.textContent = 'Up to 16 photos, please. Text any others to 845.232.2135.'; break; }
       const r = await compress(f);
       if(!r){ bad++; continue; }
       PHOTOS.push({id:++pid, cat, name:`${cat} ${PHOTOS.filter(p=>p.cat===cat).length+1}`, ...r});
     }
     renderPhotos();
-    st.textContent = bad ? `${bad} photo${bad>1?'s':''} couldn't be read on this device (some iPhone HEIC files). You can text ${bad>1?'them':'it'} to 845.299.9635.` : '';
+    st.textContent = bad ? `${bad} photo${bad>1?'s':''} couldn't be read on this device (some iPhone HEIC files). You can text ${bad>1?'them':'it'} to 845.232.2135.` : '';
   }
   function renderPhotos(){
     document.querySelectorAll('[data-grid]').forEach(g=>{
@@ -1482,7 +1482,7 @@
     }
     const op = $('okPhotos');
     if(photoState==='sent'){ op.style.display=''; op.innerHTML = `📷 Your ${PHOTOS.length} photo${PHOTOS.length>1?'s were':' was'} included.`; }
-    else if(photoState==='partial' || photoState==='dropped'){ op.style.display=''; op.innerHTML = `📷 <b>We couldn't attach ${photoState==='partial'?'all of ':''}your photos automatically.</b> Please text them to <a href="sms:+18452999635">845.299.9635</a> or reply to our email with them attached. They're also included in your PDF report.`; }
+    else if(photoState==='partial' || photoState==='dropped'){ op.style.display=''; op.innerHTML = `📷 <b>We couldn't attach ${photoState==='partial'?'all of ':''}your photos automatically.</b> Please text them to <a href="sms:+18452322135">845.232.2135</a> or reply to our email with them attached. They're also included in your PDF report.`; }
     else op.style.display='none';
   }
   function setBtn(btn, state, kind){
@@ -1625,7 +1625,7 @@
       if(ea) doc.addImage(ea.data,'PNG',M,M-6,56*ea.w/ea.h,56);
       else { doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(...INK); doc.text('ElectricAce',M,M+28); }
       doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text('EV Charging Installation', W-M, M+16, {align:'right'});
-      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text('Call or text 845.299.9635', W-M, M+31, {align:'right'});
+      doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text('Call or text 845.232.2135', W-M, M+31, {align:'right'});
       doc.setDrawColor(...GOLD); doc.setLineWidth(3); doc.line(M,M+62,W-M,M+62);
       y = M + 86;
     }
@@ -1635,7 +1635,7 @@
         doc.setPage(i);
         doc.setDrawColor(...LINE); doc.setLineWidth(0.8); doc.line(M,H-46,W-M,H-46);
         doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
-        doc.text('ElectricAce  ·  845.299.9635  ·  websizing@electricace.com  ·  electricace.com', M, H-32);
+        doc.text('ElectricAce  ·  845.232.2135  ·  websizing@electricace.com  ·  electricace.com', M, H-32);
         doc.text('Residential & commercial EV charger installation  ·  Hudson Valley, NY', M, H-21);
         doc.text(`Ref ${ref}`, W-M, H-32, {align:'right'});
         doc.text(`Page ${i} of ${n}`, W-M, H-21, {align:'right'});
