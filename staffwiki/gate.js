@@ -23,7 +23,36 @@
   function toTop(){ if(EMBED){ try{ window.parent.postMessage({type:'ea-form-top'}, '*'); }catch(e){} } }
   if(EMBED) document.documentElement.classList.add('embedded');
 
+  var STAFF = ['Rich','Luke','Aidan','Lauro','Scott','Nick','Carter','Mary'];
+  // turn a name text box into a pick list of staff, with Other for anyone not listed
+  function staffPicker(input){
+    if(!input || input.dataset.staff) return;
+    input.dataset.staff = '1';
+    var sel = document.createElement('select'); sel.id = input.id + 'Pick'; sel.setAttribute('aria-label', 'Technician');
+    sel.innerHTML = '<option value="">Choose your name\u2026</option>' + STAFF.map(function(n){ return '<option>' + n + '</option>'; }).join('') + '<option value="__other">Other (type it)</option>';
+    input.parentNode.insertBefore(sel, input);
+    var lab = input.parentNode.querySelector('label[for="' + input.id + '"]'); if(lab) lab.setAttribute('for', sel.id);
+    input.placeholder = 'Type the name';
+    function show(){
+      var v = input.value.trim();
+      if(!v){ sel.value = ''; input.style.display = 'none'; }
+      else if(STAFF.indexOf(v) > -1){ sel.value = v; input.style.display = 'none'; }
+      else { sel.value = '__other'; input.style.display = ''; }
+    }
+    sel.onchange = function(){
+      if(sel.value === '__other'){ if(STAFF.indexOf(input.value.trim()) > -1) input.value = ''; input.style.display = ''; input.style.marginTop = '8px'; input.focus(); }
+      else { input.value = sel.value; input.style.display = 'none'; }
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      sendH();
+    };
+    input.addEventListener('change', show);
+    input.style.marginTop = '8px';
+    show();
+    return sel;
+  }
+
   window.EA = {
+    STAFF: STAFF, staffPicker: staffPicker,
     ok: function(){ return get() === HASH; },
     signIn: async function(pw, keep){ var h = await sha(pw); if(h === HASH){ set(h, keep); return true; } return false; },
     signOut: clear, sendH: sendH, toTop: toTop

@@ -92,6 +92,7 @@ fieldset{border:0;padding:0;margin:0}
     return 'sms:' + nums.join(',') + '?body=' + b;
   }
   try{ $('name').value = localStorage.getItem('ea-staff-name') || ''; $('veh').value = localStorage.getItem('ea-staff-vehicle') || ''; }catch(e){}
+  EA.staffPicker($('name'));
   document.querySelectorAll('input[name=urg]').forEach(function(r){ r.onchange = function(){ $('unsafe').hidden = r.value !== 'Unsafe to drive' || !r.checked; EA.sendH(); }; });
 
   var msg = '';

@@ -46,6 +46,7 @@
   var W3F_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
   var $ = function(id){ return document.getElementById(id); };
   try{ var who = localStorage.getItem('ea-staff-name'); if(who) $('name').value = who; }catch(e){}
+  EA.staffPicker($('name'));
   $('start').addEventListener('change', function(){ if(!$('end').value || $('end').value < $('start').value) $('end').value = $('start').value; });
 
   $('form').addEventListener('submit', async function(e){

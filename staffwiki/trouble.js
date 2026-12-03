@@ -121,6 +121,7 @@
       '</div><button type="button" class="btn go tg-wide" id="tgGo">Start the test</button><div class="err" id="tgErr"></div>';
     var map = {tgTech:'tech', tgCust:'customer', tgAddr:'address', tgEquip:'equip', tgComp:'complaint'};
     Object.keys(map).forEach(function(id){ var el = $('#' + id, host); el.value = S.job[map[id]] || ''; el.oninput = function(){ S.job[map[id]] = el.value; save(); }; });
+    EA.staffPicker($('#tgTech', host));
     if(window.EAGps) EAGps.attach($('#tgAddr', host), {onFound: function(addr, info){ S.job.gps = info.lat.toFixed(6) + ', ' + info.lon.toFixed(6); save(); EA.sendH(); }});
     $('[data-x]', host).onclick = quit;
     $('#tgGo', host).onclick = function(){
