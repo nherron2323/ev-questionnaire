@@ -1,5 +1,5 @@
 <!-- evcsPLUS charger locator: paste into a custom code / HTML embed block on https://evcsplus.com/ev-charging-locations
-     The locator is hosted on GitHub Pages (charge/ folder); edit charge/locations.json on GitHub to add sites and chargers.
+     The locator is hosted at https://go.evcsplus.com (GitHub repo nherron2323/evcsplus-charge); edit _data/locations.json there to add sites and chargers.
      Charger QR codes point at this page with ?c=<serial>, e.g. https://evcsplus.com/ev-charging-locations?c=BOA1261010000210
      and this code passes that on to the locator so the driver lands on the exact charger.
      ?suggest=1 (e.g. on a flyer) opens the page straight to the Suggest a charger location form.
@@ -11,7 +11,7 @@
 </div>
 <script>
 (function () {
-  var BASE = 'https://nherron2323.github.io/ev-questionnaire/charge/';
+  var BASE = 'https://go.evcsplus.com/';
   var f = document.getElementById('evcs-charge-frame');
   var p = new URLSearchParams(location.search), q = new URLSearchParams();
   ['c', 'site', 'pick', 'suggest'].forEach(function (k) { if (p.get(k)) q.set(k, p.get(k)); });

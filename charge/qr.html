@@ -2,100 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Charger QR labels — evcsPLUS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700&display=swap" rel="stylesheet">
-<script src="qrcode.js"></script>
-<style>
-  :root{--green:#54C312;--green-t:#337A0C;--gray:#414A49;--ink:#14211B;--muted:#5b6865;--line:#dfe6e2}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#f6f8f7}
-  .tools{max-width:900px;margin:0 auto;padding:22px 16px}
-  h1{font-family:Montserrat,Inter,sans-serif;font-size:24px;margin:0 0 4px}
-  p{color:var(--muted);margin:0 0 14px;font-size:14px}
-  label{display:block;font-weight:600;font-size:13.5px;margin:10px 0 5px}
-  input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
-  .row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
-  .btn{margin-top:14px;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:700;background:var(--green);color:var(--ink);cursor:pointer}
-  .sheet{display:grid;grid-template-columns:repeat(auto-fill,4in);gap:.25in;justify-content:center;padding:16px}
-  .label{width:4in;height:5.5in;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:.28in;display:flex;flex-direction:column;align-items:center;text-align:center;break-inside:avoid;overflow:hidden}
-  .label img.logo{width:2.6in;height:auto}
-  .label .bar{width:100%;height:5px;background:var(--green);border-radius:3px;margin:.12in 0 .14in}
-  .label .site{font-weight:600;font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.08em}
-  .label .num{font-family:Montserrat,Inter,sans-serif;font-weight:700;font-size:30px;line-height:1.1;margin:2px 0 .1in}
-  .label .qr svg{width:2.5in;height:2.5in;display:block}
-  .label .scan{font-family:Montserrat,Inter,sans-serif;font-weight:700;font-size:19px;margin-top:.1in}
-  .label .specs{font-size:12.5px;font-weight:600;color:var(--green-t);margin:-.04in 0 .1in}
-  .label .typed{font-size:12.5px;color:var(--gray);margin-top:4px;word-break:break-all}
-  .label .typed strong{font-family:Montserrat,Inter,sans-serif;color:var(--ink);font-size:14px}
-  .label .small{font-size:10.5px;color:var(--muted);margin-top:auto;line-height:1.4;word-break:break-all}
-  .label a.dl{font-size:11px;margin-top:4px}
-  @media print{
-    @page{size:letter;margin:.3in}
-    .sheet{grid-template-columns:repeat(2,4in)}
-    body{background:#fff}.tools,.label a.dl{display:none}
-    .sheet{padding:0;gap:.2in}
-    .label{border:1px dashed #bbb}
-  }
-</style>
-</head>
-<body>
-<div class="tools">
-  <h1>Charger QR labels</h1>
-  <p>One label per charger from locations.json. Each code opens that exact charger on the evcsPLUS page, so drivers skip the location steps. Print on letter paper (two labels per row) or download a single code as SVG for a sign shop.</p>
-  <div class="row">
-    <div><label for="mode">QR link</label><select id="mode">
-      <option value="short">Short: go.evcsplus.com/evc001</option>
-      <option value="long">Long: evcsplus.com/ev-charging-locations?c=EVC001</option>
-    </select></div>
-    <div><label for="site">Location</label><select id="site"></select></div>
-  </div>
-  <button class="btn" onclick="print()">Print labels</button>
-</div>
-<div class="sheet" id="sheet"></div>
+<meta name="robots" content="noindex">
+<title>Moved — evcsPLUS QR labels</title>
 <script>
-let DATA = {sites: []};
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function qrSvg(text){
-  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
-  return qr.createSvgTag({cellSize: 8, margin: 2, scalable: true});
-}
-function render(){
-  const mode = document.getElementById('mode').value;
-  const pick = document.getElementById('site').value;
-  const out = [];
-  DATA.sites.filter(s => !pick || s.id === pick).forEach(s => (s.chargers || []).filter(c => c.sn || c.code).forEach(c => {
-    const soon = s.status === 'coming-soon', id = c.code || c.sn;
-    const url = mode === 'short' && c.code ? 'https://go.evcsplus.com/' + c.code.toLowerCase()
-      : 'https://evcsplus.com/ev-charging-locations?c=' + encodeURIComponent(id);
-    const typed = url.replace(/^https:\/\//, '');
-    const svg = qrSvg(url);
-    const file = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-    out.push(`<div class="label">
-      <img class="logo" src="evcsplus-logo.png" alt="evcsPLUS">
-      <div class="bar"></div>
-      <div class="site">${esc(s.name)}${(s.chargers || []).length > 1 ? ' · ' + esc(c.label || '') : ''}</div>
-      <div class="num">${esc(id)}</div>
-      <div class="specs">Level 2 · ${esc(c.kw || 11.5)} kW · ${esc(c.connector || 'J1772')}</div>
-      <div class="qr">${svg}</div>
-      <div class="scan">${soon ? 'Coming soon · scan for updates' : 'Scan to charge'}</div>
-      <div class="typed">Can’t scan? Go to <strong>${esc(typed)}</strong></div>
-      <div class="small">${soon ? 'Display unit · ' : ''}Help: (917) 722-6277</div>
-      <a class="dl" href="${file}" download="${esc((s.id + '-' + (c.label || c.sn)).replace(/\s+/g, '-').toLowerCase())}-qr.svg">Download QR (SVG)</a>
-    </div>`);
-  }));
-  document.getElementById('sheet').innerHTML = out.join('') || '<p style="text-align:center">No chargers in locations.json yet.</p>';
-}
-fetch('locations.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
-  DATA = d;
-  document.getElementById('site').innerHTML = '<option value="">All locations</option>' +
-    d.sites.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-  render();
-});
-document.getElementById('mode').onchange = render;
-document.getElementById('site').onchange = render;
+  // The charger locator moved to go.evcsplus.com (repo nherron2323/evcsplus-charge). Old links keep working.
+  location.replace('https://go.evcsplus.com/qr.html' + location.search + location.hash);
 </script>
-</body>
+<meta http-equiv="refresh" content="0; url=https://go.evcsplus.com/qr.html">
+</head>
+<body><p>The evcsPLUS charger locator is now at <a href="https://go.evcsplus.com/qr.html">go.evcsplus.com/qr.html</a>.</p></body>
 </html>
