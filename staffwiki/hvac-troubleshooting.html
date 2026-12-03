@@ -17,12 +17,36 @@
 <main><div class="wrap"><div class="card">
   <div class="callout stop"><b>Inverter units hold a charge.</b> After shutting the disconnect, wait the time on the unit's label and measure the DC bus before touching the board. Discharge run capacitors on conventional units before handling them.</div>
   <div class="callout">Read the error code first: the indoor unit's blinking LED, the remote or the manufacturer's app. Look it up in that model's service manual; codes differ between brands and series.</div>
-  <div class="findbar"><input id="find" type="search" placeholder="Search: no power, communication, GFCI, thermostat…" aria-label="Search this page"></div>
+  <div class="symptoms">
+    <h2>What are you seeing?</h2>
+    <div class="chips">
+      <button type="button" data-open="power">Nothing runs, display blank</button>
+      <button type="button" data-open="power">Remote does nothing</button>
+      <button type="button" data-open="comms">Error code after a new install</button>
+      <button type="button" data-open="comms">Indoor runs, outdoor doesn’t</button>
+      <button type="button" data-open="comms">Blinking lights on indoor unit</button>
+      <button type="button" data-open="gfci">Breaker trips when compressor starts</button>
+      <button type="button" data-open="gfci">Trips in rain or wet weather</button>
+      <button type="button" data-open="nostart">Outdoor unit hums or clicks</button>
+      <button type="button" data-open="nostart">Fan runs, compressor doesn’t</button>
+      <button type="button" data-open="nostart">Compressor runs, fan doesn’t</button>
+      <button type="button" data-open="tstat">Heats in cool mode or cools in heat mode</button>
+      <button type="button" data-open="tstat">Thermostat blank or rebooting</button>
+      <button type="button" data-open="tstat">Fan won’t shut off</button>
+      <button type="button" data-open="normal">Cold air in heat mode</button>
+      <button type="button" data-open="normal">Steam from outdoor unit</button>
+      <button type="button" data-open="normal">Outdoor fan stops in winter</button>
+      <button type="button" data-open="normal">Won’t restart right away</button>
+      <button type="button" data-open="water">Water dripping from indoor head</button>
+      <button type="button" data-open="water">Ice on indoor coil or lines</button>
+    </div>
+  </div>
+  <div class="findbar"><input id="find" type="search" placeholder="Or search: no power, communication, GFCI, thermostat…" aria-label="Search this page"></div>
   <p id="none" hidden>Nothing matches that search.</p>
 
   <div class="ref">
 
-  <details><summary>No power, nothing runs</summary><div class="body">
+  <details id="power"><summary>No power, nothing runs</summary><div class="body">
     <ol>
       <li>Breaker on? Disconnect on? Fuses in a fused disconnect good?</li>
       <li>Measure 240 V at the disconnect line side, then load side, then at the outdoor unit's terminal block.</li>
@@ -31,7 +55,7 @@
     </ol>
   </div></details>
 
-  <details><summary>Indoor and outdoor won't talk (communication errors)</summary><div class="body">
+  <details id="comms"><summary>Indoor and outdoor won't talk (communication errors)</summary><div class="body">
     <ul>
       <li>Most ductless systems (Mitsubishi and many others) run power and signal on the same interconnect: <span class="kbd">S1</span>–<span class="kbd">S2</span> carry 240 V AC, <span class="kbd">S3</span> is the signal. On Mitsubishi, S2 to S3 reads a DC voltage that moves around while the units talk.</li>
       <li>Wiring must match terminal for terminal at both ends. Swapped S2/S3 is the most common cause after a new install.</li>
@@ -41,7 +65,7 @@
     </ul>
   </div></details>
 
-  <details><summary>GFCI breaker trips on the condenser</summary><div class="body">
+  <details id="gfci"><summary>GFCI breaker trips on the condenser</summary><div class="body">
     <ul>
       <li>210.8(F) puts outdoor outlets, including condensers, on GFCI. Inverter compressors leak small currents through their drive filters, and some GFCI breakers trip on it.</li>
       <li>Confirm there's no real fault first: megger the compressor and line (unit disconnected) and look for water in the disconnect or whip.</li>
@@ -50,7 +74,7 @@
     </ul>
   </div></details>
 
-  <details><summary>Outdoor unit won't start, hums or clicks (conventional units)</summary><div class="body">
+  <details id="nostart"><summary>Outdoor unit won't start, hums or clicks (conventional units)</summary><div class="body">
     <ul>
       <li>Check for 24 V across the contactor coil when there's a call. No 24 V: thermostat, low-voltage wiring, or a safety switch is open.</li>
       <li>24 V present but contactor doesn't pull in: bad contactor. Pulled in but no 240 V out: burned contacts.</li>
@@ -59,7 +83,7 @@
     </ul>
   </div></details>
 
-  <details><summary>Thermostat and low-voltage wiring</summary><div class="body">
+  <details id="tstat"><summary>Thermostat and low-voltage wiring</summary><div class="body">
     <div class="tbl"><table>
       <tr><th>Terminal</th><th>What it does</th></tr>
       <tr><td>R / Rc / Rh</td><td class="l">24 V hot from the transformer</td></tr>
@@ -77,7 +101,7 @@
     </ul>
   </div></details>
 
-  <details><summary>"It's blowing cold air in heat mode" and other normal behavior</summary><div class="body">
+  <details id="normal"><summary>"It's blowing cold air in heat mode" and other normal behavior</summary><div class="body">
     <ul>
       <li><b>Defrost:</b> in cold, damp weather the outdoor unit stops its fan and may steam for a few minutes. The indoor unit may stop blowing during defrost. Normal.</li>
       <li>Supply air from a heat pump feels cooler than a furnace (often 90–100 °F) even when it's working right.</li>
@@ -86,11 +110,11 @@
     </ul>
   </div></details>
 
-  <details><summary>Water leaking from an indoor head</summary><div class="body">
+  <details id="water"><summary>Water leaking from an indoor head</summary><div class="body">
     <p>Clogged drain line or pan, a condensate pump that's failed, or the head isn't level. Clear the drain and check the pump's float. If the coil is icing, the system may be low on refrigerant or the filters are blocked: clean the filters, then hand off to the HVAC tech.</p>
   </div></details>
 
-  <details><summary>Before you leave</summary><div class="body">
+  <details id="leave"><summary>Before you leave</summary><div class="body">
     <ul>
       <li>Wire and breaker match the nameplate MCA and MOCP.</li>
       <li>Disconnect within sight of the unit; whip and fittings tight and sealed.</li>

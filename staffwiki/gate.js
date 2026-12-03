@@ -42,6 +42,25 @@
       setTimeout(sendH, 300); toTop();
       document.querySelectorAll('details').forEach(function(d){ d.addEventListener('toggle', sendH); });
     }
+    // symptom picker on troubleshooting pages: each chip opens the section that covers it
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.symptoms [data-open]'));
+    chips.forEach(function(c){
+      var d = document.getElementById(c.getAttribute('data-open')); if(!d) return;
+      var body = d.querySelector('.body'), box = body.querySelector('.sym');
+      if(!box){ box = document.createElement('p'); box.className = 'sym'; box.innerHTML = '<b>Symptoms:</b> '; body.insertBefore(box, body.firstChild); }
+      var span = document.createElement('span'); span.textContent = c.textContent; box.appendChild(span);
+      c.addEventListener('click', function(){
+        var on = c.classList.contains('on');
+        chips.forEach(function(x){ x.classList.remove('on'); });
+        var q = document.getElementById('find'); if(q && q.value){ q.value = ''; q.dispatchEvent(new Event('input')); }
+        document.querySelectorAll('.ref details').forEach(function(x){ x.hidden = false; x.open = false; });
+        if(on){ sendH(); return; }
+        c.classList.add('on'); d.open = true; sendH();
+        if(EMBED){ try{ window.parent.postMessage({type:'ea-form-scroll', offset: d.getBoundingClientRect().top + window.pageYOffset}, '*'); }catch(e){} }
+        else d.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+
     // search box on reference pages: filters the <details> sections and opens matches
     var q = document.getElementById('find');
     if(q){
@@ -55,6 +74,7 @@
           d.open = !!t && m;
         });
         if(none) none.hidden = hits > 0;
+        if(t) document.querySelectorAll('.symptoms .on').forEach(function(x){ x.classList.remove('on'); });
         sendH();
       });
     }

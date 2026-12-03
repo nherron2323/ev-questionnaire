@@ -72,7 +72,17 @@ td.l{white-space:normal}
 .calc .grid{margin-bottom:8px;gap:10px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 .calc output{display:block;font-weight:700;font-size:16px}
 #none{color:var(--muted)}
-@media print{.logobar,header.hero .back,.findbar,footer{display:none}header.hero{padding:10px 0;background:none;color:#000}header.hero p{color:#333}main{margin:0}.card{box-shadow:none;padding:0}.ref details{break-inside:avoid}}
+.symptoms{margin:0 0 18px}
+.symptoms h2{font-size:18px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:14px;font-weight:600;color:var(--navy2);background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;min-height:40px;text-align:left}
+.chips button:hover{border-color:#b9c4d1}
+.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chips button:focus-visible{outline:3px solid rgba(238,181,0,.6);outline-offset:2px}
+.ref .sym{background:#fff8ea;border-radius:8px;padding:8px 12px;font-size:14px}
+.ref .sym span:not(:last-child)::after{content:" · ";color:var(--muted)}
+.ref details{scroll-margin-top:12px}
+@media print{.logobar,header.hero .back,.findbar,.symptoms,footer{display:none}header.hero{padding:10px 0;background:none;color:#000}header.hero p{color:#333}main{margin:0}.card{box-shadow:none;padding:0}.ref details{break-inside:avoid}}
 
 /* inside the electricace.com page: the site shows its own logo and footer */
 html.embedded body{background:transparent}

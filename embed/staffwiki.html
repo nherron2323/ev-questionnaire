@@ -11,6 +11,7 @@
   window.addEventListener('message', function (e) {
     if (!f || e.source !== f.contentWindow || !e.data || typeof e.data.type !== 'string') return;
     if (e.data.type === 'ea-form-height') f.style.height = (e.data.height + 20) + 'px';
+    else if (e.data.type === 'ea-form-scroll') window.scrollTo({ top: f.getBoundingClientRect().top + window.pageYOffset + e.data.offset - 80, behavior: 'smooth' });
     else if (e.data.type === 'ea-form-top') window.scrollTo({ top: f.getBoundingClientRect().top + window.pageYOffset - 80, behavior: 'smooth' });
   });
 })();
