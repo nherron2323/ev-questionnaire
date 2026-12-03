@@ -77,7 +77,7 @@ window.EA_PLATES = {
         if(/\bPU[ZY]-|\bPUMY|\bPKA-|\bPEA-/.test(t)) return 'P-Series / Mr. Slim';
         return 'M-Series';
       }},
-      {brand:'Fujitsu', model:/\bA[SORU]U\d{1,2}[A-Z0-9]{2,}\b/, test:/FUJITSU|HALCYON|AIRSTAGE|\bA[SORU]U\d{1,2}/, series: function(t){
+      {brand:'Fujitsu', model:/\bA[SORUG]UH?(?:7|9|0?9|12|14|15|18|22|24|30|36|45|48|54|60)[A-Z][A-Z0-9]{1,}\b/, test:/FUJITSU|HALCYON|AIRSTAGE|\bA[SORU]U\d{1,2}/, series: function(t){
         if(/AIRSTAGE/.test(t)) return 'Airstage';
         if(/\bAOU/.test(t)) return 'Halcyon outdoor (AOU)';
         if(/\bASU/.test(t)) return 'Halcyon wall indoor (ASU)';

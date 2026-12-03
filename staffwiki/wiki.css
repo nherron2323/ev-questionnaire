@@ -217,3 +217,17 @@ html.embedded main{padding-bottom:16px}
 .tg-ltests{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.tg-ltests span{font-size:12px;border-radius:6px;padding:1px 6px;background:#eef2f6}
 .tg-ltests .pass{background:#e9f8f1;color:#145c40}.tg-ltests .fail{background:#fdeee6;color:var(--warn)}
 .tp-badge.recorded{display:none}
+
+/* data plate reading */
+.tg-ocrbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tg-ocrbar .btn{flex:1;min-width:150px;min-height:42px;font-size:14px}
+.tg-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.tg-chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font:600 12.5px/1.2 inherit;color:var(--navy2);cursor:pointer}
+.tg-crop{margin-top:10px}
+.tg-cropwrap{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px;overflow:hidden;background:#000}
+.tg-cropwrap img{display:block;width:100%;height:auto;pointer-events:none}
+.tg-cropbox{position:absolute;border:3px solid var(--amber);box-shadow:0 0 0 9999px rgba(0,0,0,.45);border-radius:3px}
+.tg-cropbox[hidden]{display:none}
+.tg-ocrtext{margin-top:10px;font-size:13px}
+.tg-ocrtext summary{cursor:pointer;color:var(--navy2);font-weight:600}
+.tg-ocrtext pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;max-height:260px;overflow:auto}

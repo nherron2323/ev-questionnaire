@@ -78,6 +78,7 @@
       });
       w.querySelectorAll('input[type=file]').forEach(function(inp){ inp.onchange = async function(e){
         var files = Array.prototype.slice.call(e.target.files || []);
+        if(/data plate/i.test(label) && files.length) RAW = {file: files[files.length - 1], at: Date.now(), crop: null};
         for(var i = 0; i < files.length; i++){ var d = await shrink(files[i]); if(d) list.push(d); }
         draw(); onChange();
       }; });
@@ -148,67 +149,254 @@
       document.head.appendChild(sc);
     });
   }
-  function prep(src){   // grayscale and stretch contrast so plate text reads better
-    return new Promise(function(res){
-      var im = new Image();
-      im.onload = function(){
-        var k = Math.min(2, 1800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
-        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-        var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
-        try{
-          var d = g.getImageData(0, 0, c.width, c.height), a = d.data, lo = 255, hi = 0, i, v;
-          for(i = 0; i < a.length; i += 4){ v = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11; a[i] = v; if(v < lo) lo = v; if(v > hi) hi = v; }
-          var span = Math.max(1, hi - lo);
-          for(i = 0; i < a.length; i += 4){ v = (a[i] - lo) * 255 / span; a[i] = a[i + 1] = a[i + 2] = v; }
-          g.putImageData(d, 0, 0);
-        }catch(e){}
-        res(c.toDataURL('image/jpeg', .9));
-      };
-      im.onerror = function(){ res(src); };
-      im.src = src;
+  // Plate photos are read from the full-size original (kept in memory only), not the small copy stored for the report.
+  var RAW = {file: null, at: 0}, BUSY = false, LASTP = [];
+  function loadImg(src){
+    return new Promise(function(res, rej){
+      var url = src instanceof Blob ? URL.createObjectURL(src) : src, im = new Image();
+      im.onload = function(){ res(im); }; im.onerror = function(){ rej(new Error('photo could not be opened')); }; im.src = url;
     });
   }
-  // label words plates use for model and serial; the value can follow on the same line or sit on the next line
-  var MODEL_LBL = /\b(?:MODEL|MOD)\s*(?:NO\.?|NUMBER|NUM|#)?\s*[:.\-]?|\bM\/N\s*[:.]?/;
-  var SERIAL_LBL = /\b(?:SERIAL|SER)\s*(?:NO\.?|NUMBER|NUM|#)?\s*[:.\-]?|\bS\/N\s*[:.]?|\bSN\s*[:#.]/;
-  var VAL = /([A-Z0-9][A-Z0-9\-\/\.]{3,})/;
-  function cleanVal(v, serial){
-    v = String(v || '').replace(/^[\-\/\.]+|[\-\/\.]+$/g, '');
-    if(/^(NO|NUMBER|MODEL|SERIAL|TYPE|VOLTS?|AMPS?|HZ|PHASE|KW|MFG|DATE)$/.test(v)) return '';
-    if(serial) v = v.replace(/O(?=\d)/g, '0').replace(/(\d)O/g, '$10');   // OCR reads 0 as O inside serials
-    return v.length >= 4 ? v : '';
+  // gray canvas of the photo (or a cropped part of it), sized so plate text is big enough for the reader
+  function grayCanvas(im, crop, rot){
+    var cx = 0, cy = 0, cw = im.naturalWidth || im.width, ch = im.naturalHeight || im.height;
+    if(crop){ cx = Math.round(crop.x * cw); cy = Math.round(crop.y * ch); cw = Math.max(20, Math.round(crop.w * cw)); ch = Math.max(20, Math.round(crop.h * ch)); }
+    var k = Math.min(crop ? 8 : 4, 2600 / Math.max(cw, ch)); if(Math.min(cw, ch) * k < 1100) k = Math.min(crop ? 8 : 4, 1100 / Math.min(cw, ch), 3200 / Math.max(cw, ch));
+    var w = Math.round(cw * k), h = Math.round(ch * k), sw = rot % 180 ? h : w, sh = rot % 180 ? w : h;
+    var c = document.createElement('canvas'); c.width = sw; c.height = sh;
+    var g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.translate(sw / 2, sh / 2); g.rotate((rot || 0) * Math.PI / 180); g.drawImage(im, cx, cy, cw, ch, -w / 2, -h / 2, w, h);
+    var d = g.getImageData(0, 0, sw, sh), a = d.data, n = sw * sh, gray = new Float32Array(n), hist = new Uint32Array(256);
+    for(var i = 0, p = 0; i < n; i++, p += 4){ var v = a[p] * .299 + a[p + 1] * .587 + a[p + 2] * .114; gray[i] = v; hist[v | 0]++; }
+    // stretch between the 1st and 99th percentile so washed-out or dark photos use the full range
+    var lo = 0, hi = 255, acc = 0; for(lo = 0; lo < 255 && (acc += hist[lo]) < n * .01; lo++); acc = 0; for(hi = 255; hi > 0 && (acc += hist[hi]) < n * .01; hi--);
+    var span = Math.max(1, hi - lo); for(i = 0; i < n; i++){ var s = (gray[i] - lo) * 255 / span; gray[i] = s < 0 ? 0 : s > 255 ? 255 : s; }
+    return {w: sw, h: sh, gray: gray};
   }
-  function labeled(lines, lbl, serial){
-    for(var i = 0; i < lines.length; i++){
-      var m = lines[i].match(lbl); if(!m) continue;
-      var rest = lines[i].slice(m.index + m[0].length).trim();
-      var SP = /^([A-Z]{1,4} \d{4,})\b/;   // serials like "FXN 011061"
-      var v = serial && SP.test(rest) ? rest.match(SP)[1] : (rest.match(VAL) || [])[1];
-      if(!v && lines[i + 1]){ var nx = lines[i + 1].trim(); v = serial && SP.test(nx) ? nx.match(SP)[1] : (nx.match(VAL) || [])[1]; }
-      v = cleanVal(v, serial); if(v) return v;
+  function toCanvas(G, px){
+    var c = document.createElement('canvas'); c.width = G.w; c.height = G.h;
+    var g = c.getContext('2d'), d = g.createImageData(G.w, G.h), a = d.data;
+    for(var i = 0, p = 0; i < px.length; i++, p += 4){ a[p] = a[p + 1] = a[p + 2] = px[i]; a[p + 3] = 255; }
+    g.putImageData(d, 0, 0); return c;
+  }
+  function sharpen(G){   // unsharp mask: brings out etched and stamped letters
+    var w = G.w, h = G.h, s = G.gray, o = new Float32Array(s.length);
+    for(var y = 0; y < h; y++) for(var x = 0; x < w; x++){
+      var i = y * w + x;
+      if(x === 0 || y === 0 || x === w - 1 || y === h - 1){ o[i] = s[i]; continue; }
+      var v = 5 * s[i] - s[i - 1] - s[i + 1] - s[i - w] - s[i + w]; o[i] = v < 0 ? 0 : v > 255 ? 255 : v;
     }
-    return '';
+    return o;
   }
-  function identify(text){
-    var t = String(text || '').toUpperCase().replace(/[‐-―]/g, '-').replace(/[|]/g, 'I');
+  // local (Bradley) threshold: black and white against the brightness nearby, so glare and shadow don't wipe out text
+  function adaptive(G, px, frac, t, invert){
+    var w = G.w, h = G.h, I = new Float64Array((w + 1) * (h + 1)), o = new Uint8ClampedArray(w * h), r = Math.max(8, Math.round(Math.max(w, h) * frac / 2));
+    for(var y = 0; y < h; y++){ var row = 0; for(var x = 0; x < w; x++){ row += px[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row; } }
+    for(y = 0; y < h; y++){
+      var y1 = Math.max(0, y - r), y2 = Math.min(h - 1, y + r);
+      for(x = 0; x < w; x++){
+        var x1 = Math.max(0, x - r), x2 = Math.min(w - 1, x + r), cnt = (x2 - x1 + 1) * (y2 - y1 + 1);
+        var sum = I[(y2 + 1) * (w + 1) + x2 + 1] - I[y1 * (w + 1) + x2 + 1] - I[(y2 + 1) * (w + 1) + x1] + I[y1 * (w + 1) + x1];
+        var dark = px[y * w + x] * cnt < sum * (1 - t);
+        o[y * w + x] = (dark !== !!invert) ? 0 : 255;
+      }
+    }
+    return o;
+  }
+  // the reading passes, best first; each one is a different clean-up of the same photo
+  function passes(G){
+    var sh;
+    return [
+      {name:'high contrast', psm:'3', make: function(){ return toCanvas(G, G.gray); }},
+      {name:'local threshold', psm:'3', make: function(){ sh = sh || sharpen(G); return toCanvas(G, adaptive(G, sh, 1 / 10, .14)); }},
+      {name:'scattered text', psm:'11', make: function(){ return toCanvas(G, G.gray); }},
+      {name:'sharpened', psm:'6', make: function(){ sh = sh || sharpen(G); return toCanvas(G, sh); }},
+      {name:'glare filter', psm:'11', make: function(){ sh = sh || sharpen(G); return toCanvas(G, adaptive(G, sh, 1 / 22, .1)); }},
+      {name:'light-on-dark', psm:'3', make: function(){ return toCanvas(G, adaptive(G, G.gray, 1 / 10, .14, true)); }}
+    ];
+  }
+
+  // OCR mix-ups: letters and digits that look alike on a stamped plate
+  var CONF = {O:['0','D'], '0':['O','D'], D:['O','0'], Q:['O','0'], I:['1','L'], L:['1','I'], '1':['I','L'], S:['5'], '5':['S'], B:['8'], '8':['B'], Z:['2'], '2':['Z'], G:['6','C'], '6':['G'], C:['G'], T:['7'], '7':['T'], U:['V'], V:['U'], E:['F'], F:['E'], H:['N'], N:['H'], X:['K'], K:['X'], A:['4'], '4':['A']};
+  var BRAND_WORDS = ['FUJITSU', 'HALCYON', 'AIRSTAGE', 'MITSUBISHI', 'BOSCH', 'TOSOT', 'COOPER', 'HUNTER', 'GENERAC', 'GUARDIAN', 'POWERPACT', 'KOHLER', 'CUMMINS', 'BRIGGS', 'STRATTON', 'GENERAL', 'ELECTRIC'];
+  function lev(a, b){
+    var m = a.length, n = b.length, d = []; for(var i = 0; i <= m; i++){ d[i] = [i]; } for(var j = 0; j <= n; j++) d[0][j] = j;
+    for(i = 1; i <= m; i++) for(j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  function letters(w){ return w.replace(/0/g, 'O').replace(/1/g, 'I').replace(/5/g, 'S').replace(/8/g, 'B').replace(/6/g, 'G'); }
+  function normText(text){
+    var t = String(text || '').toUpperCase().replace(/[‐-―]/g, '-').replace(/[|\]\[!]/g, 'I').replace(/[‘’`]/g, "'");
+    t = t.replace(/(^|[^A-Z0-9])(?:[MN]?[O0QD])D[E3F][L1I]\b(?=\s*(?:N[O0]|#|:|\.|$))/gm, '$1MODEL').replace(/\b[MN][O0Q]D[E3F][L1I]\b/g, 'MODEL').replace(/(^|[^A-Z0-9])[S5]?[EF3]R[I1L][A4][L1I]\b/gm, '$1SERIAL').replace(/\bN[O0][.,]/g, 'NO.').replace(/\b[S5]\s*\/\s*N\b/g, 'S/N').replace(/\bM\s*\/\s*N\b/g, 'M/N');
+    return t.replace(/[A-Z0-9]{5,}/g, function(w){   // misread brand names (FUJlTSU, GENERAG) become the brand
+      var L = letters(w);
+      for(var i = 0; i < BRAND_WORDS.length; i++){ var b = BRAND_WORDS[i]; if(Math.abs(L.length - b.length) <= 1 && lev(L, b) <= (b.length >= 7 ? 2 : 1)) return b; }
+      return w;
+    });
+  }
+  function full(re){ return new RegExp('^(?:' + re.source.replace(/\\b/g, '') + ')$'); }
+  // nudge a misread model toward the brand's model pattern by swapping look-alike characters
+  function fixModel(v, rule){
+    if(!rule || !rule.model || !v) return null;
+    var re = rule._full || (rule._full = full(rule.model)); if(re.test(v)) return {v: v, ch: 0};
+    var c = v.split(''), pos = []; for(var i = 0; i < c.length; i++) if(CONF[c[i]]) pos.push(i);
+    var best = null;
+    (function walk(start, ch){   // try up to 3 look-alike swaps, fewest first wins
+      if(best && best.ch <= ch) return;
+      if(ch && re.test(c.join(''))){ best = {v: c.join(''), ch: ch}; return; }
+      if(ch === 3) return;
+      for(var k = start; k < pos.length; k++){ var p = pos[k], o = c[p]; for(var a = 0; a < CONF[o].length; a++){ c[p] = CONF[o][a]; walk(k + 1, ch + 1); } c[p] = o; }
+    })(0, 0);
+    return best;
+  }
+  function fixSerial(v){
+    v = v.replace(/^[\-\/\.]+|[\-\/\.]+$/g, '');
+    var m = v.match(/^([A-Z]{0,4}[ \-]?)(.*)$/), tail = m[2], digits = (tail.match(/\d/g) || []).length;
+    if(tail.length >= 4 && digits / tail.length >= .6) tail = tail.replace(/[OQD]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8');
+    return m[1] + tail;
+  }
+  // label words plates use for model and serial; the value can follow on the same line or sit on the next line
+  var MODEL_LBL = /\b(?:MODEL|MOD)\s*(?:NO\.?|NUMBER|NUM|#)?\s*[:.\-]?|\bM\/N\s*[:.]?/g;
+  var SERIAL_LBL = /\b(?:SERIAL|SER)\s*(?:NO\.?|NUMBER|NUM|#)?\s*[:.\-]?|\bS\/N\s*[:.]?|\bSN\s*[:#.]/g;
+  var VAL = /([A-Z0-9][A-Z0-9\-\/\.]{3,})/, SP = /^([A-Z]{1,4} \d{4,})\b/;
+  var STOP = /^(NO|NUMBER|MODEL|SERIAL|TYPE|VOLTS?|AMPS?|HZ|PHASE|KW|MFG|DATE|INDOOR|OUTDOOR|UNIT|USE|SOURCE|RATED)$/;
+  function labeledAll(lines, lbl, serial){
+    var out = [];
+    lines.forEach(function(line, i){
+      lbl.lastIndex = 0; var m;
+      while((m = lbl.exec(line))){
+        if(!m[0].length){ lbl.lastIndex++; continue; }
+        var rest = line.slice(m.index + m[0].length).trim(), nx = (lines[i + 1] || '').trim();
+        [rest, nx].some(function(s, k){
+          var v = serial && SP.test(s) ? s.match(SP)[1] : (s.match(VAL) || [])[1];
+          if(v && !serial){ var j2 = s.match(new RegExp(v.replace(/[.\-\/]/g, '\\$&') + ' ([A-Z0-9]{1,3})(?![A-Z0-9])')); if(j2) v += j2[1]; }
+          v = String(v || '').replace(/^[\-\/\.]+|[\-\/\.]+$/g, '');
+          if(v.length >= 4 && !STOP.test(v) && /\d/.test(v)){ out.push({v: v, next: k === 1}); return true; }
+          return false;
+        });
+      }
+    });
+    return out;
+  }
+  function add(list, v, s, lab){ if(!v) return; for(var i = 0; i < list.length; i++) if(list[i].v === v){ list[i].s += s; list[i].lab = list[i].lab || !!lab; return; } list.push({v: v, s: s, lab: !!lab}); }
+  function ruleFor(t){ if(PL) for(var i = 0; i < PL.rules.length; i++) if(PL.rules[i].test.test(t)) return PL.rules[i]; return null; }
+  function identify(text, hint){
+    var t = normText(text);
     var lines = t.split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean);
-    var out = {brand:'', series:'', model:'', serial:'', refrigerant:''};
-    var rule = null;
-    if(PL) for(var i = 0; i < PL.rules.length; i++){ if(PL.rules[i].test.test(t)){ rule = PL.rules[i]; break; } }
-    out.model = labeled(lines, MODEL_LBL, false);
-    out.serial = labeled(lines, SERIAL_LBL, true);
-    if(!out.model && rule && rule.model){ var mm = t.match(rule.model); if(mm) out.model = mm[0]; }   // brand model pattern, no label
-    if(out.serial && out.serial === out.model) out.serial = '';
-    var rf = t.match(/R-?(410A|454B|32|22)\b/); if(rf) out.refrigerant = 'R-' + rf[1];
+    var out = {brand:'', series:'', model:'', serial:'', refrigerant:'', cand:{model:[], serial:[]}};
+    var rule = ruleFor(t) || (hint && PL ? PL.rules.filter(function(r){ return r.brand === hint; })[0] || null : null);
+    labeledAll(lines, MODEL_LBL, false).forEach(function(x){ var f = fixModel(x.v, rule); add(out.cand.model, f ? f.v : x.v, (x.next ? 2.5 : 3) + (f ? 1.5 - f.ch * .2 : 0), true); });
+    labeledAll(lines, SERIAL_LBL, true).forEach(function(x){ add(out.cand.serial, fixSerial(x.v), x.next ? 2.5 : 3, true); });
+    if(rule && rule.model){   // the brand's model pattern anywhere in the text (also catches unlabeled plates)
+      var seen = {}, skip = false;   // skip lists of matching indoor units / combinations, which also look like model numbers
+      lines.forEach(function(l){
+        if(/APPLICABLE|INDOOR\s*UNIT|COMBINATION|MATCH(?:ED|ING)?\s|USE\s*WITH|COMPATIBLE/.test(l)) skip = true;
+        if(skip) return;
+        (l.match(/[A-Z0-9][A-Z0-9\-]{4,}/g) || []).forEach(function(tok){ var f = fixModel(tok, rule); if(f && !seen[f.v]){ seen[f.v] = 1; add(out.cand.model, f.v, 1.2 - f.ch * .2); } });
+      });
+    }
+    out.cand.model.sort(function(a, b){ return b.s - a.s; }); out.cand.serial = out.cand.serial.filter(function(x){ return !out.cand.model.some(function(m){ return m.v === x.v; }); }).sort(function(a, b){ return b.s - a.s; });
+    out.model = out.cand.model[0] ? out.cand.model[0].v : ''; out.serial = out.cand.serial[0] ? out.cand.serial[0].v : '';
+    var rf = t.match(/R-?\s?(410A|454B|32|22)\b/); if(rf) out.refrigerant = 'R-' + rf[1];
     var v = t.match(/\b(1[12]0\/240|208\/230|208-230|230\/208|115|120|208|230|240|277|460)\s*V(?:AC|OLTS?)?\b/);
-    var ph = t.match(/\b([13])\s*(?:PH|\u00d8|PHASE)\b|SINGLE\s*PHASE/), hz = t.match(/\b(50|60)\s*HZ\b/);
+    var ph = t.match(/\b([13])\s*-?\s*(?:PH|Ø|PHASE)\b|SINGLE\s*PHASE/), hz = t.match(/\b(50|60)\s*HZ\b/);
     if(v) out.volts = v[1] + ' V' + (ph ? ', ' + (ph[1] ? ph[1] : '1') + '-phase' : '') + (hz ? ', ' + hz[1] + ' Hz' : '');
-    var mca = t.match(/(?:\bM\.?C\.?A\.?|MIN(?:IMUM|\.)?\s*CIRCUIT\s*AMP(?:ACITY|S)?)\s*[:.]?\s*(\d{1,3}(?:\.\d)?)/); if(mca) out.mca = mca[1] + ' A';
-    var mo = t.match(/(?:\bMOCP|\bMOP|MAX(?:IMUM|\.)?\s*(?:OVERCURRENT|O\.?C\.?P\.?|FUSE|BREAKER|FUSE\s*(?:OR|\/)\s*(?:CKT\.?|CIRCUIT)?\s*BREAKER)(?:\s*(?:SIZE|PROTECTION|PROT\.?))?)\s*[:.]?\s*(\d{1,3})/); if(mo) out.mocp = mo[1] + ' A';
-    var ch = t.match(/(\d{1,2})\s*LBS?\.?\s*(\d{1,2})\s*OZ/) ; if(ch) out.charge = ch[1] + ' lb ' + ch[2] + ' oz'; else { var kg = t.match(/(\d{1,2}\.\d{1,2})\s*KG/); if(kg) out.charge = kg[1] + ' kg'; }
+    var mca = t.match(/(?:\bM\.?C\.?A\.?|MIN(?:IMUM|\.)?\s*CIRCUIT\s*AMP(?:ACITY|S)?)\s*[:.]?\s*(\d{1,3}(?:[.,]\d)?)/); if(mca) out.mca = mca[1].replace(',', '.') + ' A';
+    var mo = t.match(/(?:\bMOCP|\bMOP|MAX(?:IMUM|\.)?\s*(?:OVERCURRENT|O\.?C\.?P\.?|(?:CKT|CIRCUIT)\.?\s*(?:BKR|BREAKER)\.?|FUSE\s*(?:OR|\/)\s*(?:CKT\.?|CIRCUIT)?\s*BREAKER|FUSE|BREAKER)(?:\s*(?:SIZE|PROTECTION|PROT\.?))?)\s*[:.]?\s*(\d{1,3})/); if(mo) out.mocp = mo[1] + ' A';
+    var ch = t.match(/(\d{1,2})\s*[L1I]BS?\.?\s*(\d{1,2})\s*[O0]Z/); if(ch) out.charge = ch[1] + ' lb ' + ch[2] + ' oz'; else { var kg = t.match(/(\d{1,2}\.\d{1,2})\s*KG/); if(kg) out.charge = kg[1] + ' kg'; }
     var kw = t.match(/\b(\d{1,3}(?:\.\d)?)\s*KW\b/); if(kw) out.kw = kw[1] + ' kW';
     if(rule){ out.brand = rule.brand; out.series = rule.series(t + ' ' + out.model); }
     return out;
+  }
+  // combine several passes: model/serial by score, everything else by vote
+  function merge(results){
+    var m = {model:[], serial:[]}, votes = {}, texts = [];
+    results.forEach(function(r){
+      var w = (.6 + Math.max(0, Math.min(100, r.conf || 0)) / 250) * (r.w || 1);   // a cleaner pass, or a close-up of the label, counts more
+      r.id.cand.model.forEach(function(x){ add(m.model, x.v, x.s * w, x.lab); });
+      r.id.cand.serial.forEach(function(x){ add(m.serial, x.v, x.s * w, x.lab); });
+      ['brand', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw'].forEach(function(k){ var v = r.id[k]; if(v){ votes[k] = votes[k] || {}; votes[k][v] = (votes[k][v] || 0) + w; } });
+      texts.push(r.text);
+    });
+    var out = {cand: m};
+    Object.keys(votes).forEach(function(k){ out[k] = Object.keys(votes[k]).sort(function(a, b){ return votes[k][b] - votes[k][a]; })[0]; });
+    if(out.brand){   // keep model guesses that fit this brand's pattern ahead of stray text
+      var rule = PL && PL.rules.filter(function(r){ return r.brand === out.brand; })[0];
+      if(rule && rule.model) m.model.forEach(function(x){ if(full(rule.model).test(x.v)) x.s += 2; });
+      out.series = rule ? rule.series(normText(texts.join('\n')) + ' ' + ((m.model.sort(function(a, b){ return b.s - a.s; })[0] || {}).v || '')) : '';
+    }
+    if(m.model.some(function(x){ return x.lab; })) m.model.forEach(function(x){ if(!x.lab) x.s *= .3; });
+    var brule = out.brand && PL ? PL.rules.filter(function(r){ return r.brand === out.brand; })[0] : null;
+    m.model.sort(function(a, b){ return b.s - a.s; }); consensus(m.model, brule, true);
+    m.serial.sort(function(a, b){ return b.s - a.s; }); consensus(m.serial, null, false);
+    m.model.sort(function(a, b){ return b.s - a.s; });
+    m.serial = m.serial.filter(function(x){ return !m.model.length || x.v !== m.model[0].v; }).sort(function(a, b){ return b.s - a.s; });
+    out.model = m.model[0] ? m.model[0].v : ''; out.serial = m.serial[0] ? m.serial[0].v : '';
+    out.text = texts.sort(function(a, b){ return b.length - a.length; })[0] || '';
+    return out;
+  }
+  // letter-by-letter vote across passes that read the same length (fixes one-off misreads)
+  function consensus(list, rule, isModel){
+    var groups = {}; list.slice(0, 8).forEach(function(x){ var k = x.v.length; (groups[k] = groups[k] || []).push(x); });
+    Object.keys(groups).forEach(function(k){
+      var g = groups[k]; if(g.length < 2) return;
+      var out = '', tot = 0;
+      for(var i = 0; i < +k; i++){ var v = {}; g.forEach(function(x){ v[x.v[i]] = (v[x.v[i]] || 0) + x.s; }); out += Object.keys(v).sort(function(a, b){ return v[b] - v[a]; })[0]; }
+      g.forEach(function(x){ tot += x.s; });
+      if(isModel){ var f = fixModel(out, rule); if(rule && rule.model && !f) return; if(f) out = f.v; } else out = fixSerial(out);
+      add(list, out, tot * .5);
+    });
+  }
+  // find where the MODEL / SERIAL lines sit in the photo, so they can be read again close up
+  function labelRegion(results, G, spec){
+    var boxes = [];
+    results.forEach(function(r){ (r.words || []).forEach(function(w){
+      var L = letters(String(w.text || '').toUpperCase().replace(/[^A-Z0-9\/]/g, ''));
+      if(!L || !w.bbox) return;
+      if(spec ? (L.length >= 3 && ['MINIMUM', 'CIRCUIT', 'AMPACITY', 'REFRIGERANT', 'FACTORY', 'CHARGED', 'CHARGE', 'BKR', 'BREAKER', 'FUSE', 'MCA', 'MOCP', 'RATED', 'OUTPUT'].some(function(k){ return lev(L, k) <= (k.length > 5 ? 2 : 0); }))
+        : ((L.length >= 4 && L.length <= 6 && (lev(L, 'MODEL') <= 1 || L === 'ODEL')) || (L.length >= 5 && L.length <= 7 && lev(L, 'SERIAL') <= 2) || /^[SM]\/N$/.test(L))) boxes.push(w.bbox);
+    }); });
+    if(!boxes.length) return null;
+    boxes.sort(function(a, b){ return a.y0 - b.y0; });
+    var top = boxes[0], h = Math.max(8, top.y1 - top.y0), keep = boxes.filter(function(b){ return b.y0 - top.y0 < h * 8; });
+    var x0 = Math.min.apply(null, keep.map(function(b){ return b.x0; })) - h, y0 = Math.min.apply(null, keep.map(function(b){ return b.y0; })) - h * 1.2;
+    var y1 = Math.max.apply(null, keep.map(function(b){ return b.y1; })) + h * 2.2, x1 = x0 + Math.max(h * 34, G.w * (spec ? .9 : .55));
+    x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(G.w, x1); y1 = Math.min(G.h, y1);
+    if(x1 - x0 < 20 || y1 - y0 < 10) return null;
+    return {x: x0 / G.w, y: y0 / G.h, w: (x1 - x0) / G.w, h: (y1 - y0) / G.h};
+  }
+  async function readImage(src, crop, onStep, hint){
+    var T = await loadOcr(), im = await loadImg(src);
+    onStep('Loading the text reader');
+    var worker = await T.createWorker('eng');
+    var results = [], G0 = null;
+    try{
+      var run = async function(cr, rot, list, psm, w, tag){
+        var G = grayCanvas(im, cr, rot), ps = passes(G).filter(function(p, i){ return list.indexOf(i) >= 0; });
+        if(!cr && !rot) G0 = G;
+        for(var i = 0; i < ps.length; i++){
+          onStep('Pass ' + (results.length + 1) + ': ' + ps[i].name + (tag || ''));
+          await worker.setParameters({tessedit_pageseg_mode: psm || ps[i].psm, preserve_interword_spaces: '1', user_defined_dpi: '300'});
+          var r = await worker.recognize(ps[i].make()), d = (r && r.data) || {}, text = d.text || '';
+          results.push({text: text, conf: d.confidence || 0, id: identify(text, hint), pass: ps[i].name + (tag || ''), w: w || 1,
+            words: (d.words || []).map(function(x){ return {text: x.text, bbox: x.bbox}; })});
+        }
+      };
+      await run(crop, 0, [0, 1, 2, 3, 4, 5]);
+      var got = merge(results);
+      // second look: zoom in on the MODEL / SERIAL lines and read them again
+      if(!crop && G0){
+        var reg = labelRegion(results, G0);
+        if(reg){ hint = hint || got.brand; await run(reg, 0, [0, 1, 3, 5], '6', 1.8, ' (close-up of the model and serial lines)'); got = merge(results); got.zoom = reg; }
+        var sreg = !(got.mca && got.mocp && (got.charge || got.kw)) && labelRegion(results, G0, true);
+        if(sreg){ await run(sreg, 0, [0, 1, 5], '6', 1.5, ' (close-up of the electrical ratings)'); got = merge(results); }
+      }
+      if(!crop && !got.brand && !got.model && !got.serial){   // nothing useful: the photo may be sideways
+        for(var rot of [90, 270]){ await run(null, rot, [0, 1], null, 1, ' (turned ' + rot + '°)'); got = merge(results); if(got.model || got.brand) break; }
+      }
+      LASTP = results.map(function(r){ return {pass: r.pass, conf: r.conf, text: r.text, model: r.id.model, serial: r.id.serial}; });
+      return got;
+    } finally { try{ await worker.terminate(); }catch(e){} }
   }
   // ---------- unit for this page (photos + data plate), shared by every test started here ----------
   var PKEY = 'ea-unit-' + location.pathname.split('/').pop();
@@ -254,10 +442,10 @@
     var u = st.unit || (st.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
     var bl = brands();
     box.innerHTML = '<div class="tg-unit">' +
-      '<p class="tg-ustat">' + (u.status ? esc(u.status) : 'Take the data plate photo and the brand and model are read automatically. You can also pick them yourself.') + '</p>' +
+      '<p class="tg-ustat">' + (u.status ? esc(u.status) : 'Take the data plate photo and the brand, model and serial are read automatically. Tips: fill the frame with the label, hold steady, and tilt the phone so there\u2019s no glare. You can also pick them yourself.') + '</p>' +
       '<div class="grid"><div class="full"><label class="f" for="tgBrand">Brand</label><select id="tgBrand"><option value="">Not sure / other</option>' + bl.map(function(b){ return '<option' + (b === u.brand ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div>' +
-      '<div><label class="f" for="tgModel">Model number</label><input id="tgModel" type="text" value="' + esc(u.model) + '" autocapitalize="characters"></div>' +
-      '<div><label class="f" for="tgSerial">Serial number</label><input id="tgSerial" type="text" value="' + esc(u.serial) + '" autocapitalize="characters"></div>' +
+      '<div><label class="f" for="tgModel">Model number</label><input id="tgModel" type="text" value="' + esc(u.model) + '" autocapitalize="characters">' + chips(u, 'model') + '</div>' +
+      '<div><label class="f" for="tgSerial">Serial number</label><input id="tgSerial" type="text" value="' + esc(u.serial) + '" autocapitalize="characters">' + chips(u, 'serial') + '</div>' +
       '<div><label class="f" for="tgRef">Refrigerant / fuel</label><input id="tgRef" type="text" value="' + esc(u.refrigerant) + '" autocapitalize="characters"></div>' +
       '<div><label class="f" for="tgVolts">Voltage / phase</label><input id="tgVolts" type="text" value="' + esc(u.volts) + '"></div>' +
       '<div><label class="f" for="tgMca">MCA / rated amps</label><input id="tgMca" type="text" value="' + esc(u.mca) + '"></div>' +
@@ -266,7 +454,9 @@
       (window.EA_CODES && EA_CODES.controllers && EA_CODES.controllers[u.brand] ?
         '<div class="full"><label class="f" for="tgSeries">Controller <span class="hint">(look at the panel)</span></label><select id="tgSeries"><option value="">Pick the controller</option>' + EA_CODES.controllers[u.brand].map(function(x){ return '<option' + (x === u.series ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' + (EA_CODES.hints && EA_CODES.hints[u.brand] ? '<p class="hint">' + esc(EA_CODES.hints[u.brand]) + '</p>' : '') + '</div>' :
         '<div class="full"><label class="f" for="tgSeries">Series / controller</label><input id="tgSeries" type="text" value="' + esc(u.series) + '" list="tgSeriesList"><datalist id="tgSeriesList">' + seriesFor(u.brand).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div></div>') +
-      (u.brand ? '<p class="tg-uok">✓ Steps will include ' + esc(u.brand) + ' details and its error codes for each test.</p>' : '') + '</div>';
+      (u.brand ? '<p class="tg-uok">✓ Steps will include ' + esc(u.brand) + ' details and its error codes for each test.</p>' : '') +
+      (st.intake && st.intake.plate.length && !BUSY ? '<div class="tg-ocrbar"><button type="button" class="btn quiet" data-crop>\u2702 Box in the label and read again</button><button type="button" class="btn quiet" data-reread>\u21bb Read again</button></div><div class="tg-crop" hidden></div>' : '') +
+      (u.ocrText ? '<details class="tg-ocrtext"><summary>What the camera read</summary><pre>' + esc(u.ocrText) + '</pre></details>' : '') + '</div>';
     var b = $('#tgBrand', box), mo = $('#tgModel', box), se = $('#tgSeries', box), sn = $('#tgSerial', box), rf = $('#tgRef', box);
     sn.oninput = function(){ u.serial = sn.value.trim(); done(); };
     rf.oninput = function(){ u.refrigerant = rf.value.trim(); done(); };
@@ -274,30 +464,61 @@
     var done = function(){ syncEquip(st); persist(); if(st === P) unitChanged(); };
     b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); u.series = ss.indexOf(u.series) >= 0 ? u.series : (ss.length === 1 || !(window.EA_CODES && EA_CODES.controllers && EA_CODES.controllers[u.brand]) ? (ss[0] || '') : ''); u.status = u.brand ? 'Brand set by hand.' : ''; done(); plateUi(box, st, persist); EA.sendH(); };
     mo.oninput = function(){ u.model = mo.value.trim(); done(); };
+    box.querySelectorAll('[data-chip]').forEach(function(c){ c.onclick = function(){ var k = c.getAttribute('data-chip'); u[k] = c.getAttribute('data-v'); if(k === 'model' && u.brand){ var r = PL && PL.rules.filter(function(x){ return x.brand === u.brand; })[0]; if(r) u.series = r.series(u.model) || u.series; } done(); plateUi(box, st, persist); }; });
+    var rr = $('[data-reread]', box); if(rr) rr.onclick = function(){ readPlate(box, st, persist, RAW.crop); };
+    var cb = $('[data-crop]', box); if(cb) cb.onclick = function(){ cropUi($('.tg-crop', box), st, function(crop){ RAW.crop = crop; readPlate(box, st, persist, crop); }); };
     se.oninput = se.onchange = function(){ u.series = se.value.trim(); done(); };
+  }
+  function chips(u, k){
+    var c = (u.cand && u.cand[k] || []).filter(function(v){ return v && v !== u[k]; }).slice(0, 3);
+    return c.length ? '<div class="tg-chips"><span>Also read:</span>' + c.map(function(v){ return '<button type="button" data-chip="' + k + '" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div>' : '';
+  }
+  // drag a box around the label so only that part is read
+  function cropUi(el, st, go){
+    var stored = st.intake.plate[st.intake.plate.length - 1], src = RAW.file || stored;
+    var url = src instanceof Blob ? URL.createObjectURL(src) : src;
+    el.hidden = false;
+    el.innerHTML = '<p class="hint">Drag your finger across the label (corner to corner) to box in the model and serial lines, then tap Read this area.</p>' +
+      '<div class="tg-cropwrap"><img alt="Data plate" src="' + url + '"><div class="tg-cropbox" hidden></div></div>' +
+      '<div class="tg-ocrbar"><button type="button" class="btn go" data-go disabled>Read this area</button><button type="button" class="btn quiet" data-cancel>Cancel</button></div>';
+    var wrap = $('.tg-cropwrap', el), bx = $('.tg-cropbox', el), btn = $('[data-go]', el), a = null, rect = null;
+    var pt = function(e){ var r = wrap.getBoundingClientRect(); return {x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))}; };
+    var draw = function(p){ rect = {x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), w: Math.abs(p.x - a.x), h: Math.abs(p.y - a.y)};
+      bx.hidden = false; bx.style.left = rect.x * 100 + '%'; bx.style.top = rect.y * 100 + '%'; bx.style.width = rect.w * 100 + '%'; bx.style.height = rect.h * 100 + '%';
+      btn.disabled = rect.w < .05 || rect.h < .03; };
+    wrap.onpointerdown = function(e){ e.preventDefault(); a = pt(e); try{ wrap.setPointerCapture(e.pointerId); }catch(x){} draw(a); };
+    wrap.onpointermove = function(e){ if(a) draw(pt(e)); };
+    wrap.onpointerup = wrap.onpointercancel = function(e){ if(a) draw(pt(e)); a = null; };
+    $('img', el).onload = EA.sendH;
+    btn.onclick = function(){ if(!rect) return; var c = {x: rect.x, y: rect.y, w: rect.w, h: rect.h}; el.hidden = true; el.innerHTML = ''; go(c); };
+    $('[data-cancel]', el).onclick = function(){ el.hidden = true; el.innerHTML = ''; EA.sendH(); };
+    EA.sendH();
   }
   function syncEquip(st){
     st = st || S; var u = st.unit; if(!u || !st.job) return;
     var auto = [u.brand, u.model, u.series && '(' + u.series + ')', u.serial && 'S/N ' + u.serial].filter(Boolean).join(' ');
     if(!st.job.equip || st.job.equipAuto === st.job.equip){ st.job.equip = auto; st.job.equipAuto = auto; }
   }
-  async function readPlate(box, st, persist){
+  async function readPlate(box, st, persist, crop){
     st = st || S; persist = persist || save;
-    var src = st.intake.plate[st.intake.plate.length - 1]; if(!src) return;
+    var stored = st.intake.plate[st.intake.plate.length - 1]; if(!stored) return;
+    var src = RAW.file || stored;
     var u = st.unit || (st.unit = {brand:'', series:'', model:'', serial:'', refrigerant:'', status:''});
-    u.status = 'Reading the data plate…'; plateUi(box, st, persist); EA.sendH();
+    if(BUSY) return; BUSY = true; u.status = 'Reading the data plate. This takes 20–60 seconds; it reads the photo several different ways and compares them.'; plateUi(box, st, persist); EA.sendH();
     try{
-      var T = await loadOcr(), img = await prep(src);
-      var r = await T.recognize(img, 'eng');
-      var found = identify(r && r.data ? r.data.text : '');
+      var found = await readImage(src, crop || null, function(msg){ var el = $('.tg-ustat', box); if(el) el.innerHTML = '<span class="spin dark"></span>Reading the data plate (20–60 s): ' + esc(msg) + '…'; }, crop ? u.brand : '');
       ['model', 'serial', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw'].forEach(function(k){ if(found[k]) u[k] = found[k]; });
-      if(found.brand){ u.brand = found.brand; u.series = found.series; }
-      if(found.brand === 'Generac') found.hint = ' The plate doesn\u2019t say which controller is fitted; pick it below.';
-      if(found.brand === 'Briggs & Stratton') found.hint = ' Check the display: FC_# codes = Home Generator System, named alarms = GC-1030. Set the series below.';
+      if(found.brand){ u.brand = found.brand; if(found.series || !u.series) u.series = found.series; }
+      u.cand = {model: found.cand.model.slice(0, 4).map(function(x){ return x.v; }), serial: found.cand.serial.slice(0, 4).map(function(x){ return x.v; })};
+      u.ocrText = String(found.text || '').trim().slice(0, 2500);
+      var hint = found.brand === 'Generac' ? ' The plate doesn’t say which controller is fitted; pick it below.' :
+        found.brand === 'Briggs & Stratton' ? ' Check the display: FC_# codes = Home Generator System, named alarms = GC-1030. Set the series below.' : '';
       var got = [found.model && 'model ' + found.model, found.serial && 'serial ' + found.serial].filter(Boolean).join(', ');
-      u.status = found.brand ? 'Read from the plate: ' + found.brand + (got ? ', ' + got : '') + '. Check it’s right.' + (!found.serial ? ' Serial not read; type it in.' : '') + (found.hint || '') :
-        (got ? 'Read ' + got + ' but not the brand. Pick the brand below.' : 'Couldn’t read the plate. Pick the brand below and type the model and serial, or retake the photo closer and without glare.');
-    }catch(e){ u.status = 'Couldn’t read the plate here (' + e.message + '). Pick the brand below.'; }
+      var miss = (!found.model || !found.serial) ? ' Didn’t get the ' + [!found.model && 'model', !found.serial && 'serial'].filter(Boolean).join(' or ') + ': tap “Box in the label” and drag around those lines, or type it in.' : '';
+      u.status = found.brand ? 'Read from the plate: ' + found.brand + (got ? ', ' + got : '') + '. Check it against the plate.' + miss + hint :
+        (got ? 'Read ' + got + ' but not the brand. Pick the brand below.' + miss : 'Couldn’t read the plate. Tap “Box in the label” and drag around the model and serial lines, or retake the photo closer and without glare.');
+    }catch(e){ u.status = 'Couldn’t read the plate here (' + e.message + '). Pick the brand below and type the model and serial.'; }
+    BUSY = false;
     syncEquip(st); persist(); plateUi(box, st, persist); if(st === P) unitChanged(); EA.sendH();
   }
   function noteFor(id){
@@ -625,7 +846,7 @@
     }
   }
 
-  window.EATrouble = {start: start, unit: function(){ return P.unit; }, identify: identify};
+  window.EATrouble = {start: start, unit: function(){ return P.unit; }, identify: identify, readImage: readImage, lastPasses: function(){ return LASTP; }};
 
   // ---------- hook into the page ----------
   document.addEventListener('DOMContentLoaded', function(){
