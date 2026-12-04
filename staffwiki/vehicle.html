@@ -7,8 +7,8 @@
 <title>Vehicle Maintenance — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261203s">
-<script src="gate.js?v=20261203s" data-gate></script>
+<link rel="stylesheet" href="wiki.css?v=20261203v">
+<script src="gate.js?v=20261203v" data-gate></script>
 <style>
 #done[hidden],#form[hidden]{display:none}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:18px}
@@ -67,7 +67,7 @@ fieldset{border:0;padding:0;margin:0}
 
   <div id="done" hidden>
     <h2 style="margin:0 0 6px">Send the text</h2>
-    <p class="hint" style="margin:0 0 10px">This opens Messages with a group text to Nick (845.789.2952) and Mary (845.694.7115). Add photos there if you have them, then tap send.</p>
+    <p class="hint" style="margin:0 0 10px">This opens Messages with a group text to Nick (<span data-c="nick"></span>) and Mary (<span data-c="mary"></span>). Add photos there if you have them, then tap send.</p>
     <div class="preview" id="preview"></div>
     <a class="btn go" id="smsBoth" target="_top" href="#" style="width:100%;text-decoration:none">💬 Text Nick &amp; Mary</a>
     <div class="alt">
@@ -79,11 +79,12 @@ fieldset{border:0;padding:0;margin:0}
     <button class="btn quiet" type="button" id="edit" style="margin-top:6px">← Edit</button>
   </div>
 </div></div></main>
-<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span><span><b>Nick</b> · Technical · <a href="tel:+18457892952">845.789.2952</a></span><span><b>Mary</b> · Admin · <a href="tel:+18456947115">845.694.7115</a></span></footer>
+<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
 
 <script>
 (function(){
-  var NICK = '+18457892952', MARY = '+18456947115';
+  var NICK = '', MARY = '';
+  EA.contacts().then(function(c){ if(c){ NICK = c.nick.tel; MARY = c.mary.tel; } });
   var $ = function(id){ return document.getElementById(id); };
   var iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function smsLink(nums, body){
@@ -115,6 +116,7 @@ fieldset{border:0;padding:0;margin:0}
       notes ? 'Details: ' + notes : '',
       new Date().toLocaleString('en-US', {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})
     ].filter(Boolean).join('\n');
+    if(!NICK || !MARY){ $('err').textContent = 'Sign out and back in on the Staff Wiki menu so the text can go to Nick and Mary.'; return; }
     $('preview').textContent = msg;
     $('smsBoth').href = smsLink([NICK, MARY], msg);
     $('smsNick').href = smsLink([NICK], msg);

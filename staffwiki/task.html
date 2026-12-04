@@ -7,9 +7,9 @@
 <title>Task Detail — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261203u">
-<script src="gate.js?v=20261203u" data-gate></script>
-<script src="../site-visit/gps.js?v=20261203u"></script>
+<link rel="stylesheet" href="wiki.css?v=20261203v">
+<script src="gate.js?v=20261203v" data-gate></script>
+<script src="../site-visit/gps.js?v=20261203v"></script>
 <style>
 #lock[hidden],#form[hidden],#done[hidden],#share[hidden]{display:none}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
@@ -107,13 +107,14 @@ fieldset{border:0;padding:0;margin:0}
     </div>
   </div>
 </div></div></main>
-<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span><span><b>Nick</b> · Technical · <a href="tel:+18457892952">845.789.2952</a></span><span><b>Mary</b> · Admin · <a href="tel:+18456947115">845.694.7115</a></span></footer>
+<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
 
 <script>
 (function(){
   /* Second password for this page only. Stored as a salted SHA-256 hash, never the password itself. */
   var TSALT = 'electricace-taskdetail-v1:';
   var THASH = 'ebb121791d5dbe2d6708f18986c17d95f0c9aebb2313cc99a8b334d10296a90d';
+  var CT = null; EA.contacts().then(function(c){ CT = c; });
   var TKEY = 'ea-taskdetail', DRAFT = 'ea-task-draft', MAX = 8;
   var H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
   var $ = function(id){ return document.getElementById(id); };
@@ -200,7 +201,7 @@ fieldset{border:0;padding:0;margin:0}
       (t.mat ? '<div class="sec"><h2>Material &amp; tools</h2><div class="txt">' + esc(t.mat) + '</div></div>' : '') +
       (t.shots.length ? '<div class="sec"><h2>Photos</h2><div class="photos">' + t.shots.map(function(s, i){ return '<figure><img src="' + s.src + '"><figcaption><b>Fig. ' + (i + 1) + '</b>' + (s.cap ? ' — ' + esc(s.cap) : '') + '</figcaption></figure>'; }).join('') + '</div></div>' : '') +
       '<div class="sec"><table class="sig"><tr><td style="width:auto;color:#5d6b7c">Done by</td><td><div class="ln"></div></td><td style="width:60px;color:#5d6b7c">Date</td><td style="width:140px"><div class="ln"></div></td></tr></table></div>' +
-      '<div class="sec" style="color:#5d6b7c;font-size:10.5px">ElectricAce · 845.232.2135 · Nick (technical) 845.789.2952 · Mary (admin) 845.694.7115</div></body></html>';
+      '<div class="sec" style="color:#5d6b7c;font-size:10.5px">ElectricAce · 845.232.2135' + (CT ? ' · Nick (technical) ' + CT.nick.disp + ' · Mary (admin) ' + CT.mary.disp : '') + '</div></body></html>';
   }
   async function renderPdf(html){
     var fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;

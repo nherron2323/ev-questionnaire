@@ -41,7 +41,7 @@ After sign-in the menu offers:
 | Electrical / Generator / HVAC troubleshooting | `staffwiki/electrical-troubleshooting.html`, `generator-troubleshooting.html`, `hvac-troubleshooting.html` |
 | Time off request | `staffwiki/time-off.html`: emails the office through the site-visit Web3Forms key (QuoteThis@ inbox). Change `W3F_KEY` in that file to send elsewhere. |
 | Inventory | `staffwiki/inventory.html`: running low / out request with items and quantities, who requested it, where it's for, needed-by, and at least one photo (up to 6, attached as JPGs). Sends through the Web3Forms form "Staff Wiki Inventory Requests" (`INVENTORY_KEY`), which emails only inventory@electricace.com. |
-| Vehicle maintenance | `staffwiki/vehicle.html`: service due / problem / damage form; opens Messages with a group text to Nick (845.789.2952) and Mary (845.694.7115), plus single-recipient and copy fallbacks. Numbers are at the top of its script. |
+| Vehicle maintenance | `staffwiki/vehicle.html`: service due / problem / damage form; opens Messages with a group text to Nick and Mary, plus single-recipient and copy fallbacks. Numbers are at the top of its script. |
 | Task detail | `staffwiki/task.html`: office-only task write-up behind a second password (salted SHA-256 `THASH` in its script, salt `electricace-taskdetail-v1:`). Created by Nick / Mary / Carter, assigned staffer, priority, due time, job and on-site contact, GPS address, details, checklist, material, captioned photos (up to 8). Builds a PDF in the browser; "Save or send" opens the phone's share sheet (Save to Files, Messages), with Download / Open fallbacks. Nothing is sent to a server. The Walter embed needs `web-share` in its iframe `allow` for the share sheet. |
 | Generator Spotter | `generator-spotter/` (new tab) |
 
@@ -60,7 +60,7 @@ After sign-in the menu offers:
   - Engine: `staffwiki/trouble.js`. Tests: `flows-electrical.js`, `flows-generator.js`, `flows-hvac.js` (format explained at the top of `flows-electrical.js`).
   - Email: `TROUBLE_KEY` in `trouble.js` is the Web3Forms form "Staff Wiki Troubleshooting Reports", which sends only to troubleshooting@electricace.com. (If the key is ever blanked, it falls back to the office key with troubleshooting@ as CC.)
 - **Staff list:** technician name fields (troubleshooting tests, time off, vehicle maintenance) are a pick list from `STAFF` in `staffwiki/gate.js`, with Other to type a name. The site-visit "Prepared by" lists (`site-visit/index.html`, `site-visit/generator.html`) carry the same names; update both places when staff change.
-- **Contacts:** every staffwiki page footer has tap-to-call links for Nick (technical, 845.789.2952) and Mary (admin, 845.694.7115).
+- **Contacts:** every page footer shows the main number (845.232.2135). Nick's and Mary's direct numbers appear only after sign-in: they're stored encrypted in `gate.js` (`CBLOB`, AES-GCM; key = SHA-256 of `electricace-staffwiki-contacts-v1:` + the staff password, saved at sign-in as `ea-staffwiki-k`). Pages use `EA.contacts()` and `<span data-c="nick">`. To change the numbers or the password, re-encrypt `CBLOB` with the new values (the password change must update `HASH` and `CBLOB` together).
 - **Editing content:** each reference topic is a `<details>` block; copy one to add a topic. The search box finds any text inside them.
 
 ## Charger locator (moved)

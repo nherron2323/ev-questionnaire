@@ -7,8 +7,8 @@
 <title>Inventory — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261203s">
-<script src="gate.js?v=20261203s" data-gate></script>
+<link rel="stylesheet" href="wiki.css?v=20261203v">
+<script src="gate.js?v=20261203v" data-gate></script>
 <style>
 #done[hidden],#form[hidden]{display:none}
 .item{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:8px;margin-bottom:8px;align-items:end}
@@ -84,7 +84,7 @@ fieldset{border:0;padding:0;margin:0}
     <button class="btn go" type="button" id="again">Send another</button> <a class="btn quiet" href="./" style="text-decoration:none">Back to Staff Wiki</a>
   </div>
 </div></div></main>
-<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span><span><b>Nick</b> · Technical · <a href="tel:+18457892952">845.789.2952</a></span><span><b>Mary</b> · Admin · <a href="tel:+18456947115">845.694.7115</a></span></footer>
+<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
 
 <script>
 (function(){
@@ -176,7 +176,7 @@ fieldset{border:0;padding:0;margin:0}
       if(!r.ok || j.success === false) throw new Error(j.message || ('HTTP ' + r.status));
       $('form').hidden = true; $('done').hidden = false; EA.sendH(); EA.toTop(); window.scrollTo(0, 0);
     }catch(x){
-      err.textContent = 'It didn’t send (' + x.message + '). Check your signal and try again, or text Mary at 845.694.7115.';
+      err.textContent = 'It didn’t send (' + x.message + '). Check your signal and try again, or text Mary (her number is at the bottom of the page).';
     }finally{ btn.disabled = false; btn.textContent = 'Send to inventory'; }
   };
   $('again').onclick = function(){
