@@ -166,6 +166,18 @@ window.EAPlateOCR = function(PL){
     var mo = t.match(/(?:\bMOCP|\bMOP|MAX(?:IMUM|\.)?\s*(?:OVERCURRENT|O\.?C\.?P\.?|(?:CKT|CIRCUIT)\.?\s*(?:BKR|BREAKER)\.?|FUSE\s*(?:OR|\/)\s*(?:CKT\.?|CIRCUIT)?\s*BREAKER|FUSE|BREAKER)(?:\s*(?:SIZE|PROTECTION|PROT\.?))?)\s*[:.]?\s*(\d{1,3})/); if(mo) out.mocp = mo[1] + ' A';
     var ch = t.match(/(\d{1,2})\s*[L1I]BS?\.?\s*(\d{1,2})\s*[O0]Z/); if(ch) out.charge = ch[1] + ' lb ' + ch[2] + ' oz'; else { var kg = t.match(/(\d{1,2}\.\d{1,2})\s*KG/); if(kg) out.charge = kg[1] + ' kg'; }
     var kw = t.match(/\b(\d{1,3}(?:\.\d)?)\s*KW\b/); if(kw) out.kw = kw[1] + ' kW';
+    // generator fuel: LP, NG or diesel, with the kW / amp rating for each fuel when the plate lists both
+    var FU = function(f){ return /DIESEL/.test(f) ? 'Diesel' : /N\.?G|NATURAL/.test(f) ? 'NG' : 'LP'; }, FW = '(LPV?|L\\.P\\.|PROPANE|N\\.?G\\.?|NATURAL\\s*GAS|DIESEL)', m;
+    var r1 = new RegExp('(\\d{1,3}(?:\\.\\d)?)\\s*KW\\s*[(\\/:\\-]?\\s*' + FW, 'g'), r2 = new RegExp(FW + '\\s*[):\\-]?\\s*(\\d{1,3}(?:\\.\\d)?)\\s*KW', 'g');
+    while((m = r1.exec(t))) out['kw' + FU(m[2])] = m[1] + ' kW';
+    while((m = r2.exec(t))) if(!out['kw' + FU(m[1])]) out['kw' + FU(m[1])] = m[2] + ' kW';
+    var a1 = new RegExp('(\\d{2,3}(?:\\.\\d)?)\\s*A(?:MPS?)?\\.?\\s*[(\\/:\\-]?\\s*' + FW, 'g');
+    while((m = a1.exec(t))) out['amps' + FU(m[2])] = m[1] + ' A';
+    var am = t.match(/(?:RATED\s*)?(?:AMPS?|AMPERES?|CURRENT)\s*[:.]?\s*(\d{2,3}(?:\.\d)?)\b|\b(\d{2,3}(?:\.\d)?)\s*AMPS\b/); if(am) out.amps = (am[1] || am[2]) + ' A';
+    var hasLP = /PROPANE|\bLPG\b|\bLP\s*(?:GAS|VAPOR)|\bLPV?\b\s*[:\-]?\s*\d|KW\s*[(\/:\-]?\s*LPV?\b|\bLPV?\s*\/\s*N\.?G\b|\bN\.?G\.?\s*\/\s*LPV?\b/.test(t) || !!(out.kwLP || out.ampsLP);
+    var hasNG = /NATURAL\s*GAS|\bN\.?G\.?\s*[:\-]?\s*\d|KW\s*[(\/:\-]?\s*N\.?G\b|\bLPV?\s*\/\s*N\.?G\b|\bN\.?G\.?\s*\/\s*LPV?\b/.test(t) || !!(out.kwNG || out.ampsNG);
+    if(/DIESEL/.test(t)) out.fuel = 'Diesel'; else if(hasLP && !hasNG) out.fuel = 'LP'; else if(hasNG && !hasLP) out.fuel = 'NG'; else if(hasLP && hasNG) out.dual = 'LP / NG';
+    if(out.fuel && out['kw' + out.fuel]) out.kw = out['kw' + out.fuel];
     if(rule){ out.brand = rule.brand; out.series = rule.series(t + ' ' + out.model); }
     return out;
   }
@@ -176,11 +188,13 @@ window.EAPlateOCR = function(PL){
       var w = (.6 + Math.max(0, Math.min(100, r.conf || 0)) / 250) * (r.w || 1);   // a cleaner pass, or a close-up of the label, counts more
       r.id.cand.model.forEach(function(x){ add(m.model, x.v, x.s * w, x.lab); });
       r.id.cand.serial.forEach(function(x){ add(m.serial, x.v, x.s * w, x.lab); });
-      ['brand', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw'].forEach(function(k){ var v = r.id[k]; if(v){ votes[k] = votes[k] || {}; votes[k][v] = (votes[k][v] || 0) + w; } });
+      ['brand', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw', 'fuel', 'dual', 'kwLP', 'kwNG', 'kwDiesel', 'ampsLP', 'ampsNG', 'amps'].forEach(function(k){ var v = r.id[k]; if(v){ votes[k] = votes[k] || {}; votes[k][v] = (votes[k][v] || 0) + w; } });
       texts.push(r.text);
     });
     var out = {cand: m};
     Object.keys(votes).forEach(function(k){ out[k] = Object.keys(votes[k]).sort(function(a, b){ return votes[k][b] - votes[k][a]; })[0]; });
+    if(out.fuel === 'LP' && out.kwNG && !out.kwLP || out.fuel === 'NG' && out.kwLP && !out.kwNG){ out.dual = 'LP / NG'; out.fuel = ''; }
+    if(out.dual || out.kwLP && out.kwNG){ out.dual = 'LP / NG'; if(!out.fuel || out.fuel === 'Diesel'){ out.fuel = out.fuel === 'Diesel' ? 'Diesel' : ''; } if(!out.fuel){ out.kw = ''; if(out.ampsLP || out.ampsNG) out.amps = ''; } else if(out['kw' + out.fuel]) out.kw = out['kw' + out.fuel]; }
     if(out.brand){   // keep model guesses that fit this brand's pattern ahead of stray text
       var rule = PL && PL.rules.filter(function(r){ return r.brand === out.brand; })[0];
       if(rule && rule.model) m.model.forEach(function(x){ if(full(rule.model).test(x.v)) x.s += 2; });

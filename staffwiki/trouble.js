@@ -154,7 +154,7 @@
   if(P.unit && P.unit.reidentify && P.unit.ocrText && OCRX){   // plate handed over from another page: read its text with this page's brands
     var ri = identify(P.unit.ocrText), pu = P.unit; delete pu.reidentify;
     pu.brand = ri.brand || pu.brand || ''; pu.series = ri.series || '';
-    ['model', 'serial', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw'].forEach(function(k){ if(ri[k] && !pu[k]) pu[k] = ri[k]; });
+    ['model', 'serial', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw', 'fuel', 'dual', 'kwLP', 'kwNG', 'kwDiesel', 'ampsLP', 'ampsNG', 'amps'].forEach(function(k){ if(ri[k] && !pu[k]) pu[k] = ri[k]; });
     pu.other = null; pu.status = (pu.brand ? 'Plate brought over: ' + pu.brand + '. ' : 'Plate brought over. Pick the brand below. ') + 'Check the model and serial, or tap Read again.';
   }
   function saveP(){
@@ -201,10 +201,11 @@
       '<div class="grid"><div class="full"><label class="f" for="tgBrand">Brand</label><select id="tgBrand"><option value="">Not sure / other</option>' + bl.map(function(b){ return '<option' + (b === u.brand ? ' selected' : '') + '>' + esc(b) + '</option>'; }).join('') + '</select></div>' +
       '<div><label class="f" for="tgModel">Model number</label><input id="tgModel" type="text" value="' + esc(u.model) + '" autocapitalize="characters">' + chips(u, 'model') + '</div>' +
       '<div><label class="f" for="tgSerial">Serial number</label><input id="tgSerial" type="text" value="' + esc(u.serial) + '" autocapitalize="characters">' + chips(u, 'serial') + '</div>' +
-      '<div><label class="f" for="tgRef">Refrigerant / fuel</label><input id="tgRef" type="text" value="' + esc(u.refrigerant) + '" autocapitalize="characters"></div>' +
+      (GENP ? '<div><label class="f" for="tgFuel">Fuel</label><select id="tgFuel"><option value="">Pick the fuel</option>' + ['LP', 'NG', 'Diesel'].map(function(f){ return '<option value="' + f + '"' + (u.fuel === f ? ' selected' : '') + '>' + {LP:'LP (propane)', NG:'NG (natural gas)', Diesel:'Diesel'}[f] + '</option>'; }).join('') + '</select>' + (u.dual && !u.fuel ? '<p class="hint">Plate lists both LP and NG ratings. Pick what it\u2019s running on.</p>' : '') + '</div>'
+        : '<div><label class="f" for="tgRef">Refrigerant</label><input id="tgRef" type="text" value="' + esc(u.refrigerant) + '" autocapitalize="characters"></div>') +
       '<div><label class="f" for="tgVolts">Voltage / phase</label><input id="tgVolts" type="text" value="' + esc(u.volts) + '"></div>' +
-      '<div><label class="f" for="tgMca">MCA / rated amps</label><input id="tgMca" type="text" value="' + esc(u.mca) + '"></div>' +
-      '<div><label class="f" for="tgMocp">Max breaker (MOCP)</label><input id="tgMocp" type="text" value="' + esc(u.mocp) + '"></div>' +
+      '<div><label class="f" for="tgMca">' + (GENP ? 'Rated amps' : 'MCA (min. circuit amps)') + '</label><input id="tgMca" type="text" value="' + esc(GENP ? genAmps(u) : u.mca) + '"></div>' +
+      '<div><label class="f" for="tgMocp">' + (GENP ? 'Generator main breaker' : 'Max breaker (MOCP)') + '</label><input id="tgMocp" type="text" value="' + esc(u.mocp) + '"></div>' +
       '<div class="full"><label class="f" for="tgCharge">' + (/generator/i.test(PAGE) ? 'Rated kW' : 'Factory charge') + '</label><input id="tgCharge" type="text" value="' + esc(/generator/i.test(PAGE) ? u.kw : u.charge) + '"></div>' +
       (window.EA_CODES && EA_CODES.controllers && EA_CODES.controllers[u.brand] ?
         '<div class="full"><label class="f" for="tgSeries">Controller <span class="hint">(look at the panel)</span></label><select id="tgSeries"><option value="">Pick the controller</option>' + EA_CODES.controllers[u.brand].map(function(x){ return '<option' + (x === u.series ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' + (EA_CODES.hints && EA_CODES.hints[u.brand] ? '<p class="hint">' + esc(EA_CODES.hints[u.brand]) + '</p>' : '') + '</div>' :
@@ -215,8 +216,9 @@
       (u.ocrText ? '<details class="tg-ocrtext"><summary>What the camera read</summary><pre>' + esc(u.ocrText) + '</pre></details>' : '') + '</div>';
     var b = $('#tgBrand', box), mo = $('#tgModel', box), se = $('#tgSeries', box), sn = $('#tgSerial', box), rf = $('#tgRef', box);
     sn.oninput = function(){ u.serial = sn.value.trim(); done(); };
-    rf.oninput = function(){ u.refrigerant = rf.value.trim(); done(); };
-    [['tgVolts', 'volts'], ['tgMca', 'mca'], ['tgMocp', 'mocp'], ['tgCharge', /generator/i.test(PAGE) ? 'kw' : 'charge']].forEach(function(x){ var el = $('#' + x[0], box); el.oninput = function(){ u[x[1]] = el.value.trim(); done(); }; });
+    if(rf) rf.oninput = function(){ u.refrigerant = rf.value.trim(); done(); };
+    var fu = $('#tgFuel', box); if(fu) fu.onchange = function(){ u.fuel = fu.value; if(u['kw' + u.fuel]) u.kw = u['kw' + u.fuel]; if(u.ampsLP || u.ampsNG || u.ampsDiesel) u.amps = u['amps' + u.fuel] || ''; done(); plateUi(box, st, persist); };
+    [['tgVolts', 'volts'], ['tgMca', GENP ? 'amps' : 'mca'], ['tgMocp', 'mocp'], ['tgCharge', GENP ? 'kw' : 'charge']].forEach(function(x){ var el = $('#' + x[0], box); el.oninput = function(){ u[x[1]] = el.value.trim(); done(); }; });
     var done = function(){ syncEquip(st); persist(); if(st === P) unitChanged(); };
     b.onchange = function(){ u.brand = b.value; var ss = seriesFor(u.brand); u.series = ss.indexOf(u.series) >= 0 ? u.series : (ss.length === 1 || !(window.EA_CODES && EA_CODES.controllers && EA_CODES.controllers[u.brand]) ? (ss[0] || '') : ''); u.status = u.brand ? 'Brand set by hand.' : ''; done(); plateUi(box, st, persist); EA.sendH(); };
     mo.oninput = function(){ u.model = mo.value.trim(); done(); };
@@ -251,9 +253,11 @@
     $('[data-cancel]', el).onclick = function(){ el.hidden = true; el.innerHTML = ''; EA.sendH(); };
     EA.sendH();
   }
+  var GENP = /generator/i.test(PAGE);
+  function genAmps(u){ return u.fuel && (u.ampsLP || u.ampsNG || u.ampsDiesel) ? (u['amps' + u.fuel] || '') : (u.amps || ''); }
   function syncEquip(st){
     st = st || S; var u = st.unit; if(!u || !st.job) return;
-    var auto = [u.brand, u.model, u.series && '(' + u.series + ')', u.serial && 'S/N ' + u.serial].filter(Boolean).join(' ');
+    var auto = [u.brand, u.model, u.series && '(' + u.series + ')', u.serial && 'S/N ' + u.serial, u.kw && u.fuel ? '\u00b7 ' + u.kw + ' ' + u.fuel : ''].filter(Boolean).join(' ');
     if(!st.job.equip || st.job.equipAuto === st.job.equip){ st.job.equip = auto; st.job.equipAuto = auto; }
   }
   async function readPlate(box, st, persist, crop){
@@ -264,7 +268,7 @@
     if(BUSY) return; BUSY = true; u.status = 'Reading the data plate. This takes 20–60 seconds; it reads the photo several different ways and compares them.'; plateUi(box, st, persist); EA.sendH();
     try{
       var found = await readImage(src, crop || null, function(msg){ var el = $('.tg-ustat', box); if(el) el.innerHTML = '<span class="spin dark"></span>Reading the data plate (20–60 s): ' + esc(msg) + '…'; }, crop ? u.brand : '');
-      ['model', 'serial', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw'].forEach(function(k){ if(found[k]) u[k] = found[k]; });
+      ['model', 'serial', 'refrigerant', 'volts', 'mca', 'mocp', 'charge', 'kw', 'fuel', 'dual', 'kwLP', 'kwNG', 'kwDiesel', 'ampsLP', 'ampsNG', 'amps'].forEach(function(k){ if(found[k]) u[k] = found[k]; else if(!crop) u[k] = ''; });   // a fresh read replaces the last plate's values
       if(found.brand){ u.brand = found.brand; if(found.series || !u.series) u.series = found.series; }
       u.cand = {model: found.cand.model.slice(0, 4).map(function(x){ return x.v; }), serial: found.cand.serial.slice(0, 4).map(function(x){ return x.v; })};
       u.ocrText = String(found.text || '').trim().slice(0, 2500);
@@ -339,8 +343,8 @@
   // from the step itself or from window.EA_TESTS['flow.step']. A row can carry brand:{Name:{...}} overrides.
   function testsFor(id){
     var n = node(S.flow, id), list = (n && n.tests) || (window.EA_TESTS && EA_TESTS[S.flow + '.' + id]) || [];
-    var br = S.unit && S.unit.brand;
-    return list.map(function(t){ var o = {}; for(var k in t) if(k !== 'brand') o[k] = t[k]; if(br && t.brand && t.brand[br]) for(var k2 in t.brand[br]) o[k2] = t.brand[br][k2]; return o; });
+    var br = S.unit && S.unit.brand, fu = S.unit && S.unit.fuel;
+    return list.map(function(t){ var o = {}; for(var k in t) if(k !== 'brand' && k !== 'fuel') o[k] = t[k]; if(br && t.brand && t.brand[br]) for(var k2 in t.brand[br]) o[k2] = t.brand[br][k2]; if(fu && t.fuel && t.fuel[fu]) for(var k3 in t.fuel[fu]) o[k3] = t.fuel[fu][k3]; return o; });
   }
   function grade(t, v){
     v = String(v == null ? '' : v).trim(); if(!v) return '';
@@ -506,7 +510,7 @@
       '<div class="hd"><p class="k">ElectricAce field diagnostic &amp; service notes</p><h1>' + esc(head) + '</h1><p>' + esc(sub || titles) + '</p></div>' +
       '<div class="conc"><b>Diagnostic conclusion &amp; required repair</b>' + esc(S.conclusion || autoConclusion()).replace(/\n/g, '<br>') + (S.parts ? '<br><b style="display:inline">Part(s):</b> ' + esc(S.parts) : '') + '<br><b style="display:inline">Status:</b> ' + esc(S.status || '—') + '</div>' +
       '<div class="sec"><h2>1. Job</h2>' + kv([['Customer', j.customer], ['Service address', j.address + (j.gps ? ' (GPS ' + j.gps + ')' : '')], ['Technician', j.tech], ['Date', d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'}) + ', started ' + d.toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'})], ['Complaint', j.complaint], ['Error code', S.code ? S.code.brand + ' ' + S.code.code + ': ' + S.code.name : ''], ['Tests run', titles]]) + '</div>' +
-      '<div class="sec keep"><h2>2. Equipment &amp; nameplate specifications</h2>' + kv([['Manufacturer &amp; series'.replace('&amp;', '&'), [u.brand, u.series].filter(Boolean).join(' — ')], ['Model No.', u.model], ['Serial No.', u.serial], ['Electrical', u.volts], ['MCA / rated amps', u.mca], ['Max breaker (MOCP)', u.mocp], ['Refrigerant / charge', [u.refrigerant, u.charge].filter(Boolean).join(' • ')], ['Rated output', u.kw], ['Equipment / location', j.equip]]) + '</div>' +
+      '<div class="sec keep"><h2>2. Equipment &amp; nameplate specifications</h2>' + kv([['Manufacturer &amp; series'.replace('&amp;', '&'), [u.brand, u.series].filter(Boolean).join(' — ')], ['Model No.', u.model], ['Serial No.', u.serial], ['Electrical', u.volts], ['MCA / rated amps', u.mca], ['Max breaker (MOCP)', u.mocp], ['Fuel', GENP ? u.fuel || u.dual : ''], ['Rated amps', GENP ? genAmps(u) : ''], ['Refrigerant / charge', [u.refrigerant, u.charge].filter(Boolean).join(' • ')], ['Rated output', u.kw], ['Equipment / location', j.equip]]) + '</div>' +
       '<div class="sec"><h2>3. Fault symptom &amp; diagnostic test sequence</h2>' + (S.code ? '<p>' + esc(S.code.brand + ' code ' + S.code.code + ': ' + S.code.name + (S.code.check ? ' — ' + S.code.check : '')) + '</p>' : '') +
         '<table class="tt"><tr><th>Inspection / test point</th><th>Measured reading / observation</th><th>Expected spec</th><th>Result</th></tr>' + trows + '</table></div>' +
       '<div class="sec keep"><h2>4. Repair, parts &amp; work done</h2>' + kv([['Finding', f.t], ['Part number(s)', S.parts], ['Work done', S.work], ['Status', S.status]]) + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +

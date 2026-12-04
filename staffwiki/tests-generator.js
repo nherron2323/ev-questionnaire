@@ -7,7 +7,7 @@ window.EA_TESTS = {
   'overcrank.s2': [
     {k:'st', l:'Static inlet pressure', at:'Manometer on the generator’s inlet test port, unit off', u:'in. w.c.', type:'info'},
     {k:'run', l:'Running inlet pressure', at:'Same port, while cranking / under load', u:'in. w.c.', type:'info'},
-    {k:'ok', l:'Within the spec sheet range', at:'Compare both readings to the model’s spec sheet', type:'check', spec:'Both within range; running drop small', brand:{'Briggs & Stratton':{spec:'LP 11–14 in. w.c., NG 3.5–7 in. w.c. (Briggs)'}}}
+    {k:'ok', l:'Within the spec sheet range', at:'Compare both readings to the model’s spec sheet', type:'check', spec:'Both within range; running drop small', fuel:{LP:{spec:'LP: about 10–14 in. w.c. at the inlet, running (check the spec sheet)'}, NG:{spec:'NG: about 3.5–7 in. w.c. at the inlet, running (check the spec sheet)'}, Diesel:{l:'Fuel supply and filters', at:'Tank level, fuel shutoff, water separator, filters', spec:'Fuel at the injection pump; filters clean; no air in the lines'}}, brand:{'Briggs & Stratton':{spec:'LP 11–14 in. w.c., NG 3.5–7 in. w.c. (Briggs)'}}}
   ],
   'overcrank.s4': [ {k:'cv', l:'Battery voltage while cranking', at:'At the battery posts', u:'V DC', min:10, spec:'Stays above about 10 V while cranking'} ],
   'overcrank.s5': [
@@ -19,7 +19,7 @@ window.EA_TESTS = {
   'oil.s1': [ {k:'lvl', l:'Oil level', at:'Dipstick, unit level, OFF', type:'check', spec:'At the full mark'} ],
   'oil.s2': [ {k:'psi', l:'Oil pressure with a gauge', at:'Gauge at the pressure switch port, running', u:'psi', type:'info'}, {k:'ok', l:'Pressure within manual spec', at:'Compare to the engine manual', type:'check', spec:'Within spec at running speed'} ],
   'rpm.s1': [ {k:'cv', l:'Battery voltage while cranking', at:'Battery posts', u:'V DC', min:10, spec:'Stays above about 10 V'} ],
-  'rpm.s2': [ {k:'run', l:'Inlet pressure under load', at:'Inlet test port, carrying load', u:'in. w.c.', type:'info'}, {k:'ok', l:'Holds within spec under load', at:'Compare to the spec sheet', type:'check', spec:'Does not drop below the minimum'} ],
+  'rpm.s2': [ {k:'run', l:'Inlet pressure under load', at:'Inlet test port, carrying load', u:'in. w.c.', type:'info'}, {k:'ok', l:'Holds within spec under load', at:'Compare to the spec sheet', type:'check', spec:'Does not drop below the minimum', fuel:{LP:{spec:'LP: stays about 10–14 in. w.c. under full load'}, NG:{spec:'NG: stays about 3.5–7 in. w.c. under full load'}}} ],
   'rpm.s3': [ {k:'l1', l:'Load amps L1', at:'Clamp at the generator output', u:'A', type:'info'}, {k:'l2', l:'Load amps L2', at:'Clamp at the generator output', u:'A', type:'info'}, {k:'ok', l:'Within the unit’s rating', at:'Compare to nameplate amps', type:'check', spec:'At or below rated amps'} ],
   'battery.s1': [
     {k:'rest', l:'Resting battery voltage', at:'Battery posts, charger off 10 minutes', u:'V DC', min:12.4, spec:'12.4 V or more (12.6 V+ fully charged)'},

@@ -7,12 +7,12 @@
 <title>Scan a Data Plate — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261203n">
-<script src="gate.js?v=20261203n" data-gate></script>
-<script src="plates.js?v=20261203n"></script>
-<script src="plate-ocr.js?v=20261203n"></script>
+<link rel="stylesheet" href="wiki.css?v=20261203q">
+<script src="gate.js?v=20261203q" data-gate></script>
+<script src="plates.js?v=20261203q"></script>
+<script src="plate-ocr.js?v=20261203q"></script>
 <style>
-#res[hidden]{display:none}
+#res[hidden],#fuelRow[hidden]{display:none}
 .drop{border:2px dashed #c8d2de;border-radius:14px;padding:16px;background:#f8fafc;text-align:center}
 .drop img{max-width:100%;max-height:320px;border-radius:10px;display:block;margin:0 auto 12px}
 .addrow{display:flex;flex-wrap:wrap;gap:8px}
@@ -60,6 +60,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-word;background:#fff;borde
         </select></div>
       <div><label class="f" for="kBrand">Brand</label><input id="kBrand" type="text"></div>
       <div><label class="f" for="kModel">Model number</label><input id="kModel" type="text" autocapitalize="characters"><div class="tg-chips" id="cModel"></div></div>
+      <div id="fuelRow" hidden><label class="f" for="kFuel">Fuel</label><select id="kFuel"><option value="">Pick the fuel</option><option value="LP">LP (propane)</option><option value="NG">NG (natural gas)</option><option value="Diesel">Diesel</option></select><p class="hint" id="fuelHint"></p></div>
       <div><label class="f" for="kSerial">Serial number</label><input id="kSerial" type="text" autocapitalize="characters"><div class="tg-chips" id="cSerial"></div></div>
     </div>
     <p class="ratings" id="kRat"></p>
@@ -92,6 +93,7 @@ details.raw pre{white-space:pre-wrap;word-break:break-word;background:#fff;borde
   function goLabel(){
     var v = $('kSel').value.split('|'), page = v[0], lab = v[1];
     $('kTag').textContent = lab;
+    $('fuelRow').hidden = lab !== 'Standby generator';
     $('goBtn').textContent = (page.indexOf('generator') === 0 ? 'Open Generator troubleshooting' : page.indexOf('hvac') === 0 ? 'Open HVAC troubleshooting' : 'Open Electrical troubleshooting') + ' with this unit →';
     $('goNote').textContent = page.indexOf('electrical') === 0 ? 'The equipment details fill in on the visit and go on the PDF report. Pick the symptom on the next page.' : 'The plate photo and unit details carry over, so the error codes and test steps match this unit. Add the equipment and problem photos there.';
     EA.sendH();
@@ -114,8 +116,9 @@ details.raw pre{white-space:pre-wrap;word-break:break-word;background:#fff;borde
       $('kBrand').value = found.brand || ''; $('kModel').value = found.model || ''; $('kSerial').value = found.serial || '';
       chips($('cModel'), found.cand.model.map(function(x){ return x.v; }), found.model, $('kModel'));
       chips($('cSerial'), found.cand.serial.map(function(x){ return x.v; }), found.serial, $('kSerial'));
-      $('kRat').textContent = [found.volts, found.mca && 'MCA ' + found.mca, found.mocp && 'Max breaker ' + found.mocp, found.refrigerant, found.charge && 'Charge ' + found.charge, found.kw].filter(Boolean).join(' · ');
+      $('kRat').textContent = [found.volts, found.mca && 'MCA ' + found.mca, found.mocp && 'Max breaker ' + found.mocp, found.refrigerant, found.charge && 'Charge ' + found.charge, found.kwLP && found.kwNG ? 'LP ' + found.kwLP + ' / NG ' + found.kwNG : found.kw, found.amps && !found.mca ? found.amps : ''].filter(Boolean).join(' · ');
       $('raw').textContent = String(found.text || '').trim();
+      $('kFuel').value = found.fuel || ''; $('fuelHint').textContent = found.dual && !found.fuel ? 'Plate lists both LP and NG ratings (' + [found.kwLP && 'LP ' + found.kwLP, found.kwNG && 'NG ' + found.kwNG].filter(Boolean).join(', ') + '). Pick what it\u2019s running on.' : '';
       $('stat').textContent = found.model || found.serial ? 'Done. Check the details against the plate.' : 'Read the plate but not the model or serial. Type them in, or retake the photo closer and without glare.';
       $('res').hidden = false; goLabel();
     }catch(e){ $('stat').textContent = 'Couldn’t read the plate here (' + e.message + '). Try again, or pick the troubleshooting page from the menu.'; }
@@ -126,9 +129,13 @@ details.raw pre{white-space:pre-wrap;word-break:break-word;background:#fff;borde
   $('goBtn').onclick = function(){
     var v = $('kSel').value.split('|'), f = found || {cand:{model:[], serial:[]}};
     var unit = {brand: $('kBrand').value.trim(), series: '', model: $('kModel').value.trim(), serial: $('kSerial').value.trim(), refrigerant: f.refrigerant || '',
-      volts: f.volts || '', mca: f.mca || '', mocp: f.mocp || '', charge: f.charge || '', kw: f.kw || '',
+      volts: f.volts || '', mca: f.mca || '', mocp: f.mocp || '', charge: f.charge || '', kw: f.kw || '', fuel: $('kFuel').value, dual: f.dual || '',
+      kwLP: f.kwLP || '', kwNG: f.kwNG || '', kwDiesel: f.kwDiesel || '', ampsLP: f.ampsLP || '', ampsNG: f.ampsNG || '', amps: f.amps || '',
       cand: {model: f.cand.model.map(function(x){ return x.v; }).slice(0, 4), serial: f.cand.serial.map(function(x){ return x.v; }).slice(0, 4)},
       ocrText: String(f.text || '').trim().slice(0, 2500), equipType: v[1], reidentify: v[0] !== 'electrical-troubleshooting.html'};
+    if(unit.fuel && unit['kw' + unit.fuel]) unit.kw = unit['kw' + unit.fuel];
+    if(unit.fuel && (unit.ampsLP || unit.ampsNG || unit.ampsDiesel)) unit.amps = unit['amps' + unit.fuel] || '';
+    if(v[1] !== 'Standby generator'){ unit.fuel = ''; unit.dual = ''; }
     if(v[0] === 'electrical-troubleshooting.html'){ unit.series = v[1]; unit.reidentify = false; }
     EAPlateHandoff(v[0], unit, small);
   };
