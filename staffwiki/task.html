@@ -7,9 +7,9 @@
 <title>Task Detail — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261203s">
-<script src="gate.js?v=20261203s" data-gate></script>
-<script src="../site-visit/gps.js?v=20261203s"></script>
+<link rel="stylesheet" href="wiki.css?v=20261203t">
+<script src="gate.js?v=20261203t" data-gate></script>
+<script src="../site-visit/gps.js?v=20261203t"></script>
 <style>
 #lock[hidden],#form[hidden],#done[hidden],#share[hidden]{display:none}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
@@ -88,6 +88,7 @@ fieldset{border:0;padding:0;margin:0}
     </div>
     <button class="btn go" type="submit" id="make" style="width:100%">Create the task PDF</button>
     <div class="err" id="err" role="alert"></div>
+    <button class="btn quiet" type="button" id="newt2" style="width:100%;margin-top:12px">+ New task (clear this form)</button>
   </form>
 
   <div id="done" hidden>
@@ -247,6 +248,17 @@ fieldset{border:0;padding:0;margin:0}
     catch(x){ if(x && x.name !== 'AbortError') $('shareNote').textContent = 'The share sheet didn’t open (' + x.message + '). Use Download PDF or Open PDF instead.'; }
   };
   $('edit').onclick = function(){ $('done').hidden = true; $('form').hidden = false; EA.sendH(); };
+  function clearForm(){
+    FIELDS.forEach(function(k){ if(k !== 'by') $(k).value = ''; }); $('to').dispatchEvent(new Event('change'));
+    document.querySelectorAll('input[name=pri]').forEach(function(r){ r.checked = r.value === 'Today'; });
+    shots = []; drawShots(); saveDraft(); $('err').textContent = ''; $('done').hidden = true; $('form').hidden = false; EA.sendH(); EA.toTop(); window.scrollTo(0, 0);
+  }
+  var armed = null;
+  $('newt2').onclick = function(){   // two taps so a filled-in task isn't wiped by accident
+    var b = $('newt2'), filled = FIELDS.some(function(k){ return k !== 'by' && $(k).value.trim(); }) || shots.length;
+    if(filled && !armed){ b.textContent = 'Tap again to clear this task and start a new one'; armed = setTimeout(function(){ armed = null; b.textContent = '+ New task (clear this form)'; }, 4000); return; }
+    clearTimeout(armed); armed = null; b.textContent = '+ New task (clear this form)'; clearForm();
+  };
   $('newt').onclick = function(){
     FIELDS.forEach(function(k){ if(k !== 'by') $(k).value = ''; }); $('to').dispatchEvent(new Event('change'));
     document.querySelectorAll('input[name=pri]').forEach(function(r){ r.checked = r.value === 'Today'; });
