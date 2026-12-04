@@ -233,3 +233,12 @@ html.embedded main{padding-bottom:16px}
 .tg-ocrtext pre{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;max-height:260px;overflow:auto}
 .tg-wrong{margin:10px 0 0;padding:10px 12px;background:#fff1ea;border-left:4px solid #c2410c;border-radius:8px;font-size:14px}
 .tg-wrong .btn{display:block;width:100%;margin-top:8px;min-height:42px;font-size:14px}
+.tg-parts{margin:14px 0;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#f8fafc}
+.tg-parts h3{margin-top:0}
+.tg-part{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.tg-part b{font-size:16px;display:block;margin-top:4px}
+.tg-part p{margin:4px 0 0;font-size:14px}
+.tg-part .btn{margin-top:8px;min-height:40px;font-size:14px}
+.tg-pfit{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:#e7edf5;color:var(--navy2)}
+.tg-pfit.model{background:#e3f4ea;color:#1f7a50}.tg-pfit.common{background:#fff4dc;color:#8a5a00}
+.tg-plook{margin:8px 0 4px;font-size:14px;font-weight:600}

@@ -419,6 +419,7 @@
       '<div class="tg-top"><button type="button" class="btn quiet" data-back>← Previous step</button><span class="tg-tag">Finding</span></div>' +
       '<div class="tg-end"><p class="tg-kick">Result</p><h2 class="tg-h">' + esc(n.t) + '</h2>' +
       (n.fix ? '<h3>What to do</h3><ul>' + n.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+      partsHtml(S.cur) +
       (procFor(S.cur).length ? '<h3>Repair &amp; verification procedure</h3><ol class="tg-proc">' + procFor(S.cur).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') +
       (n.next ? '<button type="button" class="btn quiet tg-next" data-next>Continue with: ' + esc(FLOWS[n.next].title) + ' →</button>' : '') +
       '</div>' +
@@ -438,6 +439,12 @@
     cc.value = S.conclusion || ''; pt.value = S.parts || '';
     cc.oninput = function(){ S.conclusion = cc.value; S.concEdited = true; save(); };
     pt.oninput = function(){ S.parts = pt.value; save(); };
+    host.querySelectorAll('[data-usepart]').forEach(function(b){ b.onclick = function(){
+      var v = b.getAttribute('data-usepart'); if((pt.value || '').indexOf(v) < 0) pt.value = pt.value ? pt.value + '; ' + v : v;
+      S.parts = pt.value; save(); b.textContent = '\u2713 Added to the part numbers'; pt.scrollIntoView({block: 'center'}); };
+    });
+    var auto = partsFor(S.cur).filter(function(p){ return p.fit === 'model'; })[0];
+    if(auto && !S.parts){ pt.value = auto.part + ' \u2014 ' + auto.desc; S.parts = pt.value; save(); }
     w.oninput = function(){ S.work = w.value; save(); }; st.onchange = function(){ S.status = st.value; save(); };
     save();
     $('[data-back]', host).onclick = back;
@@ -449,6 +456,28 @@
     EA.sendH(); EA.toTop();
   }
 
+  // replacement part suggestions for the component the test found bad
+  function partsFor(id){
+    var u = S.unit || {}, model = String(u.model || '').toUpperCase().replace(/\s+/g, '');
+    return (window.EA_PARTS || []).filter(function(p){
+      if(p.ends.indexOf(id) < 0) return false;
+      if(p.brand !== '*' && p.brand !== u.brand) return false;
+      return !p.model || p.model.test(model);
+    }).sort(function(a, b){ var o = {model: 0, common: 1, spec: 2}; return o[a.fit] - o[b.fit]; });
+  }
+  function partsHtml(id){
+    var list = partsFor(id), words = window.EA_PART_WORDS && EA_PART_WORDS[id], u = S.unit || {};
+    if(!list.length && !words) return '';
+    var q = [u.brand, u.model, words || (FLOWS._ends[id] || {}).t, 'part number'].filter(Boolean).join(' ');
+    var badge = {model: 'Matches this model', common: 'Common fit: confirm', spec: 'Buy to this spec'};
+    return '<div class="tg-parts"><h3>Suggested replacement part</h3>' +
+      (list.length ? list.map(function(p){
+        return '<div class="tg-part"><span class="tg-pfit ' + p.fit + '">' + badge[p.fit] + '</span><b>' + esc(p.part) + '</b><p>' + esc(p.desc) + '</p>' + (p.note ? '<p class="hint">' + esc(p.note) + '</p>' : '') +
+          (p.fit !== 'spec' ? '<button type="button" class="btn quiet" data-usepart="' + esc(p.part + ' \u2014 ' + p.desc) + '">+ Use this part number</button>' : '<button type="button" class="btn quiet" data-usepart="' + esc(p.part + ': ' + p.desc) + '">+ Add to the report</button>') + '</div>';
+      }).join('') : '<p class="hint">No part number on file for ' + esc(u.brand ? u.brand + (u.model ? ' ' + u.model : '') : 'this unit') + '. Read the label on the old part, or look it up below.</p>') +
+      (words ? '<p class="tg-plook"><a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Look up the part: \u201c' + esc(q) + '\u201d \u2197</a></p>' : '') +
+      '<p class="hint">Always check the part number on the old part and the unit\u2019s parts list before ordering; numbers get superseded.</p></div>';
+  }
   function procFor(id){ return (window.EA_PROC && EA_PROC[id]) || []; }
   function allTests(){ var out = []; S.log.forEach(function(l){ (l.tests || []).forEach(function(t){ if(t.result && t.result !== 'Not tested') out.push(t); }); }); return out; }
   function autoConclusion(){
