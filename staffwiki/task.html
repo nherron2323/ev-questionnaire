@@ -131,7 +131,8 @@ fieldset{border:0;padding:0;margin:0}
   };
 
   EA.staffPicker($('to'));
-  var toSel = $('toPick'); if(toSel){ toSel.setAttribute('aria-label', 'Assign to'); toSel.options[0].textContent = 'Choose the staffer…'; }
+  var toSel = $('toPick'); if(toSel){ toSel.setAttribute('aria-label', 'Assign to'); toSel.options[0].textContent = 'Choose the staffer…'; toSel.options[toSel.options.length - 1].textContent = 'Other (sub, helper, new hire…): type the name'; }
+  $('to').placeholder = 'Type the name of the person doing this task'; $('to').setAttribute('aria-label', 'Name of the person doing this task');
   if(window.EAGps) EAGps.attach($('addr'), {onFound: function(){ saveDraft(); EA.sendH(); }});
 
   // photos with captions
