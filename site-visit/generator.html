@@ -2434,7 +2434,8 @@
         title: subjReport(), path: 'Generator Installation', text: detailsText() + '\n\n' + orderText(),
         visit: {customer: val('customer'), phone: val('phone') || '', email: val('email') || '', address: val('address'), date: val('idate'), prepby: val('prepby')},
         photos: allPhotos().filter(p => p.url && !p.err).map(p => ({url: p.url, c: p.cap || 'photo'})),
-        file: {html: await fullReport('install'), name: `Install-Report-${who || 'client'}.html`, what: 'site sketch' + (np ? ' and ' + np + ' photo' + (np > 1 ? 's' : '') : '')}
+        file: {html: await fullReport('install'), name: `Install-Report-${who || 'client'}.html`, what: 'site sketch' + (np ? ' and ' + np + ' photo' + (np > 1 ? 's' : '') : '')},
+        chooserAnchor: btn.parentNode
       });
       done.push('Install report sent to the office.' + esc(r.extra)); warn = r.warn;
     }catch(e){
@@ -2754,7 +2755,7 @@ up();})();<\/script>
   EAVisit.link({customer:'customer', address:'address', date:'idate', prepby:'prepby', jobno:'jobno', meterNo:'meterNo', utility:'radio:util'}, true); }catch(e){}
   try{ EAGps.attach(document.getElementById('address')); }catch(e){} }
 </script>
-<script src="send.js"></script>
+<script src="send.js?v=20261204a"></script>
 
 </body>
 </html>

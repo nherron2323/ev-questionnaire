@@ -168,6 +168,20 @@ window.EASend = (function(){
       else { batches.push([f]); room = BUDGET - f.blob.size; }
     }
     const N = batches.length, nP = photosF.length;
+    // too big for one form email: offer to send everything as ONE email from the phone's mail app instead
+    if(N > 1 && d.chooserAnchor !== false){
+      const files = (file ? [file] : []).concat(photosF).map(f => { try{ return new File([f.blob], f.name, {type: f.blob.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : /\.html?$/i.test(f.name) ? 'text/html' : 'image/jpeg')}); }catch(e){ return null; } }).filter(Boolean);
+      let ok = false; try{ ok = !!(navigator.canShare && navigator.share && files.length && navigator.canShare({files})); }catch(e){}
+      if(ok){
+        const mb = files.reduce((a, f) => a + f.size, 0) / 1e6;
+        const choice = await chooser({anchor: d.chooserAnchor, N, nP, mb, files, subject: d.title, body: d.text, hasReport: !!file});
+        if(choice === 'mail'){
+          // the files went from the mail app; still get the words to the office through the form, in case the email is slow or stuck
+          try{ await post(JSON.stringify(Object.assign({}, fields, {'Attachments': `Report${file ? ' PDF' : ''} + ${nP} photo${nP === 1 ? '' : 's'} sent separately as one email from the installer's mail app (${mb.toFixed(1)} MB).`})), false); }catch(e){}
+          return {extra: ` ${file ? 'The report and ' : 'The '}${nP} photo${nP === 1 ? '' : 's'} went as one email from your mail app, and the office got the details through the form too. Check your Sent folder to make sure it went.`, warn: false};
+        }
+      }
+    }
     let pn = 0;
     for(let k = 0; k < N; k++){
       const fd = new FormData();
@@ -192,6 +206,40 @@ window.EASend = (function(){
     }
     const what = (file ? `full report${how === 'PDF' ? ' (PDF)' : ''}` : 'report text only') + (nP ? ` and ${nP} photo${nP > 1 ? 's' : ''}` : '');
     return {extra: ` Attached: ${what}${N > 1 ? ` (${N} emails, so every photo fits)` : ''}.${file && file.shrunk ? ' Photos in the PDF were shrunk to fit; the separate photos are full size.' : ''}${how === 'HTML' ? ' The PDF couldn\'t be made on this phone, so the report went as a web page file.' : ''}`, warn: how === 'HTML'};
+  }
+
+  /* Choice card: one email from the mail app (share sheet) or several form emails. Resolves 'mail' or 'form'. */
+  function chooser(o){
+    return new Promise(resolve => {
+      if(!document.getElementById('easCss')){ const st = document.createElement('style'); st.id = 'easCss'; st.textContent = CSS; document.head.appendChild(st); }
+      const card = document.createElement('div'); card.className = 'eas easc';
+      card.innerHTML = `<h3>Send it as one email?</h3>
+        <p class="lead">${o.hasReport ? 'The report and ' : 'The '}${o.nP} photo${o.nP === 1 ? '' : 's'} come to ${o.mb.toFixed(1)} MB. That's too big for one form email, so the form would split it into <b>${o.N} separate emails</b>.</p>
+        <button type="button" class="go" data-mail>📧 Send as one email from my mail app</button>
+        <p class="hint" style="margin:8px 0 0">Your phone's share menu opens with ${o.hasReport ? 'the report PDF and ' : ''}every photo attached: pick <b>Mail</b> (or Outlook / Gmail), and send it to <b>${esc(OFFICE)}</b>. iPhone Mail sends big attachments with Mail Drop.</p>
+        <button type="button" class="go" data-copy style="background:#fff;border:1.5px solid #dde3ea;color:#1b2430;margin-top:10px">Copy the office address</button>
+        <button type="button" class="go" data-form style="background:#fff;border:1.5px solid #dde3ea;color:#1b2430;margin-top:10px">Send as ${o.N} form emails instead</button>
+        <div class="msg" role="status"></div>`;
+      const at = o.anchor && o.anchor.nodeType === 1 ? o.anchor : null;
+      if(at) at.appendChild(card); else document.body.appendChild(card);
+      try{ card.scrollIntoView({behavior: 'smooth', block: 'center'}); }catch(e){}
+      const msg = card.querySelector('.msg');
+      const say = (t, err) => { msg.style.display = 'block'; msg.className = 'msg' + (err ? ' err' : ''); msg.innerHTML = t; };
+      const done = v => { card.remove(); resolve(v); };
+      card.querySelector('[data-copy]').onclick = e => {
+        const b = e.currentTarget;
+        try{ navigator.clipboard.writeText(OFFICE).then(() => { b.textContent = '✓ Copied ' + OFFICE; }, () => { b.textContent = OFFICE; }); }catch(x){ b.textContent = OFFICE; }
+      };
+      card.querySelector('[data-form]').onclick = () => done('form');
+      card.querySelector('[data-mail]').onclick = () => {
+        // share() has to start right here in the tap, so nothing is awaited before it
+        const text = 'To: ' + OFFICE + '\nSubject: ' + o.subject + '\n\n' + o.body;
+        navigator.share({files: o.files, title: o.subject, text}).then(() => done('mail'), err => {
+          if(err && err.name === 'AbortError') say('Nothing was sent. Tap a button to try again.');
+          else say('The share menu didn\'t open here (' + esc(err && err.message || 'not supported') + '). Use the form emails instead.', true);
+        });
+      };
+    });
   }
 
   /* Quote list to the supplier on the supplier key (its recipient is set in Web3Forms). Replies come back to the office. */
@@ -256,6 +304,8 @@ window.EASend = (function(){
         d = await getData();
         if(note.value.trim()) d.text = 'NOTE FROM THE INSTALLER\n' + note.value.trim() + '\n\n' + d.text;
         text = d.text;
+        btn.innerHTML = '<span class="spin"></span>Sending…';
+        d.chooserAnchor = box;
         btn.innerHTML = '<span class="spin"></span>Sending…';
         const r = await office(d);
         say('✅ Sent to the office.' + esc(r.extra), r.warn);

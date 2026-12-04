@@ -21,6 +21,7 @@ Crew tool for site visits. The start page asks what the project is (residential 
 
 - **Version:** shown at the bottom of the start page and in every office email ("Worksheet version"). Bump `VERSION` in `site-visit/visit.js` with every change.
 - **Sending to the office:** every project sends through Web3Forms (office key in `site-visit/send.js`, Pro plan) to QuoteThis@electricace.com. Each send attaches the complete report as a PDF (styling, site sketch, photos) plus every photo as its own file; photos continue in extra emails if they pass the ~5 MB limit. The PDF is made on the phone with html2pdf.js (EV uses its own jsPDF plan), so sending needs signal.
+- **One email instead of several:** when the report and photos won't fit one Web3Forms submission (about 5 MB), "Send to the office" first offers **Send as one email from my mail app**: the phone's share menu opens with the report PDF and every photo attached, addressed by the installer to QuoteThis@ (with a Copy address button). The form still sends the details (no attachments) so the office has the words either way. Choosing **Send as N form emails** keeps the old split behavior. Phones or browsers that can't share files go straight to the form emails.
 - **Supplier quote (generator):** the quote list only goes to the supplier through a separate Web3Forms key whose recipient is the supplier. Replies go to QuoteThis@.
 - **Single-file copy:** the same worksheet is also built as one self-contained HTML file for pages that can't host a folder.
 
