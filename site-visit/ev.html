@@ -602,6 +602,12 @@
         <div><label class="f">&nbsp;</label><label class="photo-add" style="padding:10px"><input type="file" accept="image/*" data-cat="Meter">📷 Photo of the meter</label></div>
       </div>
       <div class="photos" data-grid="Meter"></div>
+      <fieldset style="margin-top:14px"><legend>Utility work</legend>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="utilDR" value="1"><span><b>Disconnect / Reconnect required</b><small>Utility pulls and resets the meter</small></span></label>
+        <label class="opt"><input type="checkbox" name="utilTap" value="1"><span><b>Tap-On project</b><small>New service or line-side tap by the utility</small></span></label>
+      </div>
+    </fieldset>
     </div>
     <div class="photoblock">
       <h3>📍 Charger location</h3>
@@ -754,6 +760,7 @@
   const $ = id => document.getElementById(id);
   const val = n => { const el = form.elements[n]; if(!el) return ''; if(el instanceof RadioNodeList) return el.value; if(el.type==='checkbox') return el.checked; return el.value; };
   const chk = n => !!(form.elements[n] && form.elements[n].checked);
+  const utilWork = () => [chk('utilDR') && 'Disconnect / Reconnect required', chk('utilTap') && 'Tap-On project'].filter(Boolean).join(', ');
   const kva = va => (va/1000).toFixed(1) + ' kVA';
   const amps = va => Math.round(va/240) + ' A';
   const money = (x, d) => '$' + (d===undefined ? (x>=100 ? Math.round(x).toLocaleString() : x.toFixed(2)) : x.toFixed(d));
@@ -1280,7 +1287,7 @@
       ['Vs. gas vehicle', (cost.save>=0?'Save ':'Costs ')+money(Math.abs(cost.save),0)+'/mo'], ['Utility', val('utility')],
       ['Charger location', val('loc')], ['Panel location', val('panelLoc')],
       ['Wire route', routeText()], ['Distance', chk('distUnk') ? 'Measure on site' : val('dist')+' ft'],
-      ['Meter #', val('meterNo') || (PHOTOS.some(p=>p.cat==='Meter') ? 'See photo' : '—')], ['Photos', PHOTOS.length ? PHOTOS.length+' added' : 'None']
+      ['Meter #', val('meterNo') || (PHOTOS.some(p=>p.cat==='Meter') ? 'See photo' : '—')], ['Utility work', utilWork() || 'None flagged'], ['Photos', PHOTOS.length ? PHOTOS.length+' added' : 'None']
     ];
     $('sumGrid').innerHTML = sg.map(r=>`<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('');
 
@@ -1304,7 +1311,7 @@
       `INSTALL: Location: ${val('loc')} | Route: ${routeText()} | Distance: ${chk('distUnk')?'measure on site':val('dist')+' ft'}`,
       (chk('r_trench') || /Pedestal|Detached|Parking/.test(val('loc'))) ? `Trench: ${val('trenchFt')||'?'} ft through ${val('surface')}` : null,
       `Wall: ${val('wall')} | Wi-Fi at spot: ${val('wifi')}`,
-      `Meter #: ${val('meterNo')||'—'} | Photos: ${PHOTOS.length ? PHOTOS.map(p=>p.name).join(', ') : 'none'}`,
+      `Meter #: ${val('meterNo')||'—'}${utilWork() ? ' | Utility work: ' + utilWork() : ''} | Photos: ${PHOTOS.length ? PHOTOS.map(p=>p.name).join(', ') : 'none'}`,
       '', 'LOADS:',
       ...withEv.items.map(i=>`- ${i.name}: ${Math.round(i.va)} VA`),
       `- New EV charger: ${evVA} VA`,
@@ -1437,6 +1444,7 @@
       'Recommended circuit': `${C.p.brk} A (${C.p.a} A charger)`,
       'Load check': `${C.verdict} (${Math.round(C.pct*100)}% of ${C.svcA} A)`,
       'Meter number': val('meterNo') || '—',
+      'Utility work': utilWork() || '—',
       'Photos': PHOTOS.length ? PHOTOS.length+' taken' : 'None'
     }, sched, { message: $('summaryBox').value, botcheck: '' });
     let photoState = PHOTOS.length ? 'sent' : null;
@@ -1716,12 +1724,12 @@
   load(); clampDate(); applyUpgrade(); updateConditional(); show(0);
 })();
 </script>
-<script src="visit.js"></script>
+<script src="visit.js?v=20261204b"></script>
 <script src="gps.js"></script>
 <script>
 { try{ EAVisit.bar('ev');
   EAVisit.link({address:'addrSearch'}, false);
-  EAVisit.link({customer:'name', email:'email', phone:'phone', address:'address'}, true); }catch(e){}
+  EAVisit.link({customer:'name', email:'email', phone:'phone', address:'address'}, true); EAVisit.linkChecks && EAVisit.linkChecks('utilReq', {dr:'utilDR', tap:'utilTap'}, true); }catch(e){}
   try{ EAGps.attach(document.getElementById('addrSearch'), {onFound: () => document.getElementById('addrSearch').focus()}); }catch(e){} }
 </script>
 <script src="send.js?v=20261204a"></script>

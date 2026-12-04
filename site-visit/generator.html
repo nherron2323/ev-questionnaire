@@ -252,6 +252,12 @@
       <div><label class="f" for="poleNo">Pole # <span class="hint">(optional)</span></label><input type="text" id="poleNo" name="poleNo"></div>
     </div>
     <div class="photos" id="meterGrid"></div>
+    <fieldset style="margin-top:14px"><legend>Utility work</legend>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="utilDR" value="1"><span><b>Disconnect / Reconnect required</b><small>Utility pulls and resets the meter</small></span></label>
+        <label class="opt"><input type="checkbox" name="utilTap" value="1"><span><b>Tap-On project</b><small>New service or line-side tap by the utility</small></span></label>
+      </div>
+    </fieldset>
     <fieldset style="margin-top:22px">
       <legend>Run a generator sizing to attach to this job?</legend>
       <div class="opts">
@@ -2254,6 +2260,9 @@
 
   function notesFor(){
     const n = [];
+    { const u = val('util')==='other' ? (val('utilOther').trim()||'the utility') : (val('util')||'the utility'), m = val('meterNo') ? ' (meter #'+val('meterNo')+')' : '';
+      if(chk('utilDR')) n.push(['warn', `Disconnect / Reconnect required: request it from ${u}${m} and schedule the outage with the customer.`]);
+      if(chk('utilTap')) n.push(['warn', `Tap-On project: submit the ${u} tap-on / service connection request${m}; inspection sign-off is needed before they connect.`]); }
     if([1,2,3].slice(0,atsN()).some(i=>sw(i).type==='nse')) n.push(['warn','Non-service-rated transfer switch: confirm the existing main breaker stays as the service disconnect and the neutral-ground bond stays in the main panel.']);
     if([1,2,3].slice(0,atsN()).some(i=>sw(i).amps==='400')) n.push(['info','400A service: confirm whether this is one 400A switch or two 200A switches before ordering.']);
     const gasUs = val('gasBy')==='us', lp = val('fuel')==='lp';
@@ -2565,6 +2574,7 @@ up();})();<\/script>
     const mp = allPhotos().some(p=>p.cap==='Meter number');
     if(val('meterNo') || mp) r.push(['Meter #', (val('meterNo')||'see photo')+(val('meterNo')&&mp?' (photo attached)':'')]);
     if(val('poleNo').trim()) r.push(['Pole #', val('poleNo').trim()]);
+    const ur = [chk('utilDR') && 'Disconnect / Reconnect required', chk('utilTap') && 'Tap-On project'].filter(Boolean); if(ur.length) r.push(['Utility work', ur.join(', ')]);
     return r;
   }
   function detailRows(){
@@ -2748,11 +2758,11 @@ up();})();<\/script>
     box.addEventListener('click', e=>{ const b=e.target.closest('button[data-i]'); if(b) pick(+b.dataset.i); });
   })();
 </script>
-<script src="visit.js"></script>
+<script src="visit.js?v=20261204b"></script>
 <script src="gps.js"></script>
 <script>
 { try{ EAVisit.bar('generator');
-  EAVisit.link({customer:'customer', address:'address', date:'idate', prepby:'prepby', jobno:'jobno', meterNo:'meterNo', utility:'radio:util'}, true); }catch(e){}
+  EAVisit.link({customer:'customer', address:'address', date:'idate', prepby:'prepby', jobno:'jobno', meterNo:'meterNo', utility:'radio:util'}, true); EAVisit.linkChecks && EAVisit.linkChecks('utilReq', {dr:'utilDR', tap:'utilTap'}, true); }catch(e){}
   try{ EAGps.attach(document.getElementById('address')); }catch(e){} }
 </script>
 <script src="send.js?v=20261204a"></script>

@@ -1,7 +1,7 @@
 /* Shared visit state for every ElectricAce site-visit worksheet.
    One visit = one customer/address, any number of project paths. */
 window.EAVisit = (function(){
-  const VERSION = '2026.12.04.1';   // bump on every change so the office can tell which worksheet a report came from
+  const VERSION = '2026.12.04.2';   // bump on every change so the office can tell which worksheet a report came from
   const K = 'ea-visit', P = 'ea-visit-projects';
   const PATHS = {
     residential: {t:'Residential electrical', href:'residential.html', stores:['ea-res-v1','ea-res-v1-photos']},
@@ -87,5 +87,12 @@ window.EAVisit = (function(){
       el.addEventListener('input', w); el.addEventListener('change', w);
     });
   }
-  return {PATHS, info, save, mark, projects, reset, bar, link, esc, hub, VERSION};
+  /* share a set of checkboxes as one list value: linkChecks('utilReq', {dr:'utilDR', tap:'utilTap'}) (values -> checkbox names) */
+  function linkChecks(key, map, fire){
+    const els = Object.entries(map).map(([val, name]) => [val, document.querySelector(`input[type=checkbox][name="${name}"]`)]).filter(x => x[1]);
+    const cur = info()[key];
+    if(Array.isArray(cur) && cur.length && !els.some(x => x[1].checked)) els.forEach(([val, el]) => { if(cur.includes(val)){ el.checked = true; if(fire) el.dispatchEvent(new Event('change', {bubbles:true})); } });
+    els.forEach(([, el]) => el.addEventListener('change', () => save({[key]: els.filter(x => x[1].checked).map(x => x[0])})));
+  }
+  return {PATHS, info, save, mark, projects, reset, bar, link, linkChecks, esc, hub, VERSION};
 })();

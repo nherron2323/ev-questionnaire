@@ -143,6 +143,13 @@ window.Wiz = function(P){
   }
 
   // ---------- review ----------
+  // utility work flagged next to the meter # (shared by every path)
+  function utilNotes(v){
+    const u = v.utility === 'other' ? (v.utilOther || 'the utility') : (v.utility || 'the utility'), m = v.meterNo ? ' (meter #' + v.meterNo + ')' : '', n = [];
+    if(inc(v.utilReq, 'dr')) n.push(['warn', `Disconnect / Reconnect required: request it from ${u}${m} and schedule the outage with the customer.`]);
+    if(inc(v.utilReq, 'tap')) n.push(['warn', `Tap-On project: submit the ${u} tap-on / service connection request${m}; inspection sign-off is needed before they connect.`]);
+    return n;
+  }
   function answers(){
     const out = [];
     steps.forEach(s => {
@@ -163,6 +170,7 @@ window.Wiz = function(P){
   }
   function mats(){
     const R = P.review(v, {photos: id => (photos[id] || []).length});
+    R.notes = utilNotes(v).concat(R.notes || []);
     const groups = (R.mats || []).map(g => ({cat: g.cat, items: g.items.filter(Boolean).map(i => Object.assign({}, i, {qty: (i.key in st.over) ? st.over[i.key] : i.qty}))}));
     if(st.extra.length) groups.push({cat: 'Added on site', items: st.extra.map((e, i) => Object.assign({key: 'x' + i, extra: i}, e))});
     return {R, groups};
@@ -334,10 +342,11 @@ window.jobFields = (omit = []) => [
   {id:'prepby', label:'Prepared by', type:'select', half:true, visit:'prepby', opts:['Nick','Rich','Luke','Scott','Mary','Aidan','Lauro']},
   {id:'utility', type:'radio', label:'Utility provider', visit:'utility', opts:['Central Hudson','NYSEG','National Grid','Orange & Rockland',['other','Other']]},
   {id:'meterNo', label:'Meter #', half:true, visit:'meterNo'},
+  {id:'utilReq', type:'check', label:'Utility work', sm:true, visit:'utilReq', opts:[['dr','Disconnect / Reconnect required','Utility pulls and resets the meter'],['tap','Tap-On project','New service or line-side tap by the utility']]},
   {id:'yearBuilt', label:'Year built', hint:'approx.', type:'number', half:true, visit:'yearBuilt'},
   {id:'propType', type:'radio', label:'Property type', visit:'propType', opts:[['sfh','Single-family'],['multi','Multi-family'],['condo','Condo / townhouse','HOA may need to approve'],['comm','Light commercial']]},
   {id:'occ', type:'radio', label:'Occupied during the work?', sm:true, opts:[['yes','Yes'],['no','Vacant'],['part','Partly']]}
-].filter(f => !omit.includes(f.id));
+].filter(f => !omit.includes(f.id) && !(f.id === 'utilReq' && omit.includes('meterNo')));
 /* small helpers the path files share */
 window.inc = (a, x) => Array.isArray(a) && a.includes(x);
 window.num = x => { const n = parseFloat(x); return isFinite(n) ? n : 0; };

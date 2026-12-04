@@ -82,6 +82,7 @@ const steps = [
     {id:'utility', type:'radio', label:'Utility provider', visit:'utility', opts:['Central Hudson','NYSEG','National Grid','Orange & Rockland',['other','Other']]},
     {id:'utilOther', label:'Utility name', half:true, show:v => v.utility === 'other'},
     {id:'meterNo', label:'Meter #', half:true, visit:'meterNo'},
+    {id:'utilReq', type:'check', label:'Utility work', sm:true, visit:'utilReq', opts:[['dr','Disconnect / Reconnect required','Utility pulls and resets the meter'],['tap','Tap-On project','New service or line-side tap by the utility']]},
     {id:'poleNo', label:'Pole / transformer #', hint:'optional', half:true},
     {id:'acctName', label:'Name on the utility account', hint:'if not the customer', half:true},
     {id:'meterLoc', type:'select', label:'Meter location', half:true, opts:['Exterior, same wall as panel','Exterior, other wall','Detached pedestal / pole','Inside (old install)']},
