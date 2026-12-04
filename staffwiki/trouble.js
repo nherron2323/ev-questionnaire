@@ -439,6 +439,7 @@
     cc.value = S.conclusion || ''; pt.value = S.parts || '';
     cc.oninput = function(){ S.conclusion = cc.value; S.concEdited = true; save(); };
     pt.oninput = function(){ S.parts = pt.value; save(); };
+    host.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick = function(){ var v = b.getAttribute('data-copy'); try{ navigator.clipboard.writeText(v).then(function(){ b.textContent = '\u2713 Serial copied'; }, function(){ b.textContent = v; }); }catch(e){ b.textContent = v; } }; });
     host.querySelectorAll('[data-usepart]').forEach(function(b){ b.onclick = function(){
       var v = b.getAttribute('data-usepart'); if((pt.value || '').indexOf(v) < 0) pt.value = pt.value ? pt.value + '; ' + v : v;
       S.parts = pt.value; save(); b.textContent = '\u2713 Added to the part numbers'; pt.scrollIntoView({block: 'center'}); };
@@ -475,8 +476,28 @@
         return '<div class="tg-part"><span class="tg-pfit ' + p.fit + '">' + badge[p.fit] + '</span><b>' + esc(p.part) + '</b><p>' + esc(p.desc) + '</p>' + (p.note ? '<p class="hint">' + esc(p.note) + '</p>' : '') +
           (p.fit !== 'spec' ? '<button type="button" class="btn quiet" data-usepart="' + esc(p.part + ' \u2014 ' + p.desc) + '">+ Use this part number</button>' : '<button type="button" class="btn quiet" data-usepart="' + esc(p.part + ': ' + p.desc) + '">+ Add to the report</button>') + '</div>';
       }).join('') : '<p class="hint">No part number on file for ' + esc(u.brand ? u.brand + (u.model ? ' ' + u.model : '') : 'this unit') + '. Read the label on the old part, or look it up below.</p>') +
-      (words ? '<p class="tg-plook"><a href="https://www.google.com/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">Look up the part: \u201c' + esc(q) + '\u201d \u2197</a></p>' : '') +
+      lookHtml(u, words || (FLOWS._ends[id] || {}).t || '') +
       '<p class="hint">Always check the part number on the old part and the unit\u2019s parts list before ordering; numbers get superseded.</p></div>';
+  }
+  // look-up links built from the model and serial: OEM lookups, parts dealers that list parts by model, and web searches
+  function lookHtml(u, comp){
+    var brand = u.brand || '', model = String(u.model || '').trim(), serial = String(u.serial || '').trim();
+    if(!model && !brand) return '<p class="hint">Add the model number above (Scan the plate or type it) to get part look-ups for this unit.</p>';
+    var g = function(q){ return 'https://www.google.com/search?q=' + encodeURIComponent(q); };
+    var L = [];
+    if(model) L.push(['Search: ' + [brand, model, comp, 'part number'].filter(Boolean).join(' '), g([brand, model, comp, 'part number'].filter(Boolean).join(' ')), 'web']);
+    if(model) L.push(['OEM parts dealers listing ' + model, g('"' + model + '" ' + comp + ' (site:partstown.com OR site:searspartsdirect.com OR site:appliancepartspros.com OR site:repairclinic.com OR site:partselect.com)'), 'dealers']);
+    if(model) L.push(['AppliancePartsPros: parts for model ' + model, 'https://www.appliancepartspros.com/search.aspx?model=' + encodeURIComponent(model.replace(/\s+/g, '')), 'dealers']);
+    if(/Fujitsu|Mitsubishi/.test(brand) && model) L.push(['Parts Town: ' + brand + ' ' + model + ' parts & manuals', 'https://www.partstown.com/m/' + brand.toLowerCase() + '/' + encodeURIComponent(model.toLowerCase().replace(/\s+/g, '')), 'oem']);
+    if(brand === 'Generac'){
+      L.push(['Generac product lookup (parts list by model or serial' + (serial ? ': ' + serial : '') + ')', 'https://www.generac.com/service-support', 'oem']);
+      L.push(['Generac parts store (order by part number)', 'https://generac.ordertree.com', 'oem']);
+    }
+    if(brand === 'Briggs & Stratton' || /^GE/.test(brand)) L.push(['Briggs & Stratton manuals & parts lists (by model number)', 'https://www.briggsandstratton.com/en-us/support/manuals', 'oem']);
+    if(serial && model) L.push(['Search with the serial: ' + [brand, model, serial, comp].filter(Boolean).join(' '), g([brand, model, '"' + serial + '"', comp].filter(Boolean).join(' ')), 'web']);
+    return '<div class="tg-look"><b>Find the part for this unit</b>' + (serial ? '<button type="button" class="btn quiet tg-copy" data-copy="' + esc(serial) + '">Copy serial ' + esc(serial) + '</button>' : '') +
+      '<ul>' + L.map(function(x){ return '<li><a href="' + x[1] + '" target="_blank" rel="noopener">' + esc(x[0]) + ' \u2197</a></li>'; }).join('') + '</ul>' +
+      (brand === 'Generac' ? '<p class="hint">Generac parts change by serial range: put the serial into the product lookup to get the parts list for this exact unit.</p>' : '<p class="hint">Parts can change by serial (production revision): check it on the parts list.</p>') + '</div>';
   }
   function procFor(id){ return (window.EA_PROC && EA_PROC[id]) || []; }
   function allTests(){ var out = []; S.log.forEach(function(l){ (l.tests || []).forEach(function(t){ if(t.result && t.result !== 'Not tested') out.push(t); }); }); return out; }

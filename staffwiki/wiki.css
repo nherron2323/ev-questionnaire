@@ -242,3 +242,6 @@ html.embedded main{padding-bottom:16px}
 .tg-pfit{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:#e7edf5;color:var(--navy2)}
 .tg-pfit.model{background:#e3f4ea;color:#1f7a50}.tg-pfit.common{background:#fff4dc;color:#8a5a00}
 .tg-plook{margin:8px 0 4px;font-size:14px;font-weight:600}
+.tg-look{margin:10px 0 6px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.tg-look ul{margin:8px 0 4px;padding-left:18px}.tg-look li{margin-bottom:6px}
+.tg-look .tg-copy{display:block;margin-top:8px;min-height:38px;font-size:13.5px}
