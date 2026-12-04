@@ -403,7 +403,7 @@
         if(n.photo && !S.pending.length && !warned){ warned = true; $('#tgErr', host).textContent = 'No photo yet. Take the photo, or tap your answer again to go on without it.'; EA.sendH(); return; }
         var tv = tpVals(), tests = TL.map(function(t){ var v = tv[t.k] || ''; return {k: t.k, raw: v, l: t.l, at: t.at || '', reading: v ? (t.type === 'check' ? '' : v + (t.u && !/[a-z]/i.test(v) ? ' ' + t.u : '')) : '', spec: t.spec || ((t.min != null ? t.min : '') + (t.max != null ? '\u2013' + t.max : '+') + ' ' + (t.u || '')), result: grade(t, v) || (v ? '' : 'Not tested')}; });
         S.log.push({id: id, flow: S.flow, step: n.t, result: o[0], reading: $('#tgRead', host) ? $('#tgRead', host).value.trim() : '', note: $('#tgNote', host).value.trim(), tests: tests, photos: S.pending.slice(), photoLabel: n.photo || '', time: now()});
-        S.pending = []; S.draft = null; go(o[1]);
+        S.pending = []; S.draft = null; jump(o[1]);
       };
       box.appendChild(b);
     });
@@ -423,6 +423,7 @@
       (procFor(S.cur).length ? '<h3>Repair &amp; verification procedure</h3><ol class="tg-proc">' + procFor(S.cur).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') +
       (n.next ? '<button type="button" class="btn quiet tg-next" data-next>Continue with: ' + esc(FLOWS[n.next].title) + ' →</button>' : '') +
       '</div>' +
+      '<details class="tg-gap"' + (S.gap ? ' open' : '') + '><summary>This didn\u2019t find the real problem</summary><label class="f" for="tgGap">What\u2019s actually wrong, or what you\u2019d test next</label><textarea id="tgGap" rows="3" placeholder="e.g. Fan motor tested good, found the board fuse blown"></textarea><p class="hint">It goes on the report and marks the email \u201cGuide gap\u201d so the test can be extended. You can still go back and try other answers.</p></details>' +
       '<div class="tg-close"><h3>Close out the visit</h3>' +
       '<label class="f" for="tgConc">Diagnostic conclusion <span class="hint">(goes at the top of the report; edit as needed)</span></label><textarea id="tgConc" rows="5"></textarea>' +
       '<label class="f" for="tgParts">Replacement part number(s) <span class="hint">(if any)</span></label><input id="tgParts" type="text" placeholder="OEM part #, supersedes, supplier">' +
@@ -437,6 +438,7 @@
     S.finding = {t: n.t, fix: n.fix || []};
     if(!S.concEdited) S.conclusion = autoConclusion();
     cc.value = S.conclusion || ''; pt.value = S.parts || '';
+    var gp = $('#tgGap', host); if(gp){ gp.value = S.gap || ''; gp.oninput = function(){ S.gap = gp.value; save(); }; }
     cc.oninput = function(){ S.conclusion = cc.value; S.concEdited = true; save(); };
     pt.oninput = function(){ S.parts = pt.value; save(); };
     host.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick = function(){ var v = b.getAttribute('data-copy'); try{ navigator.clipboard.writeText(v).then(function(){ b.textContent = '\u2713 Serial copied'; }, function(){ b.textContent = v; }); }catch(e){ b.textContent = v; } }; });
@@ -508,9 +510,16 @@
       .map(function(x){ return x.l + (x.reading ? ' ' + x.reading : '') + ' (' + x.result.toLowerCase() + ')'; });
     return lead + (ev.length ? 'Testing found: ' + ev.join('; ') + '. ' : '') + 'Conclusion: ' + f.t + '.';
   }
+  // an option can point into another flow as 'flow:step'
+  function jump(t){
+    var i = String(t).indexOf(':');
+    if(i > 0){ var fl = t.slice(0, i), st = t.slice(i + 1); if(FLOWS[fl]){ S.flow = fl; if(S.chain[S.chain.length - 1] !== fl) S.chain.push(fl); return go(st); } }
+    go(t);
+  }
   function back(){
     var last = S.log.pop(); S.finding = null; S.concEdited = false;
     if(last.flow) S.flow = last.flow;
+    if(last.step !== 'Finding') while(S.chain.length > 1 && S.chain[S.chain.length - 1] !== S.flow && S.chain.indexOf(S.flow) > -1) S.chain.pop();
     if(last.step === 'Finding'){ S.chain.pop(); S.pending = []; S.draft = null; }
     else { var tp0 = {}; (last.tests || []).forEach(function(x){ if(x.k) tp0[x.k] = x.raw || ''; }); S.pending = last.photos || []; S.draft = {id: last.id, read: last.reading, note: last.note, tp: tp0}; }
     go(last.id);
@@ -563,6 +572,7 @@
       '<div class="sec keep"><h2>2. Equipment &amp; nameplate specifications</h2>' + kv([['Manufacturer &amp; series'.replace('&amp;', '&'), [u.brand, u.series].filter(Boolean).join(' — ')], ['Model No.', u.model], ['Serial No.', u.serial], ['Electrical', u.volts], ['MCA / rated amps', u.mca], ['Max breaker (MOCP)', u.mocp], ['Fuel', GENP ? u.fuel || u.dual : ''], ['Rated amps', GENP ? genAmps(u) : ''], ['Refrigerant / charge', [u.refrigerant, u.charge].filter(Boolean).join(' • ')], ['Rated output', u.kw], ['Equipment / location', j.equip]]) + '</div>' +
       '<div class="sec"><h2>3. Fault symptom &amp; diagnostic test sequence</h2>' + (S.code ? '<p>' + esc(S.code.brand + ' code ' + S.code.code + ': ' + S.code.name + (S.code.check ? ' — ' + S.code.check : '')) + '</p>' : '') +
         '<table class="tt"><tr><th>Inspection / test point</th><th>Measured reading / observation</th><th>Expected spec</th><th>Result</th></tr>' + trows + '</table></div>' +
+      (S.gap ? '<div class="sec keep"><h2>Guide gap flagged by the technician</h2><p style="background:#fff1ea;border-left:4px solid #c2410c;padding:8px 10px">' + esc(S.gap) + '</p></div>' : '') +
       '<div class="sec keep"><h2>4. Repair, parts &amp; work done</h2>' + kv([['Finding', f.t], ['Part number(s)', S.parts], ['Work done', S.work], ['Status', S.status]]) + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
       (proc.length ? '<div class="sec keep"><h2>5. Repair &amp; verification procedure</h2><ol>' + proc.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>' : '') +
       (figs.length ? '<div class="sec"><h2>' + (proc.length ? '6' : '5') + '. Field diagnostic documentation</h2><div class="photos">' + figs.join('') + '</div></div>' : '') +
@@ -577,11 +587,11 @@
   function reportText(){
     var j = S.job, f = S.finding || {t:'—'};
     var tl = allTests().map(function(t){ return '  - ' + t.l + ': ' + (t.reading || '') + ' [' + t.result + '] (expected ' + t.spec + ')'; });
-    return ['DIAGNOSTIC CONCLUSION: ' + (S.conclusion || autoConclusion()), S.parts ? 'Part(s): ' + S.parts : '', '', 'TEST POINTS'].concat(tl).concat(['', 'TROUBLESHOOTING VISIT', 'Customer: ' + (j.customer || '—'), 'Address: ' + j.address + (j.gps ? ' (GPS ' + j.gps + ')' : ''), 'Technician: ' + j.tech, 'Equipment: ' + (j.equip || '—'), (S.unit && S.unit.brand ? 'Unit: ' + [S.unit.brand, S.unit.series, S.unit.model, S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' / ') : ''), 'Complaint: ' + (j.complaint || '—'), '',
+    return (S.gap ? ['GUIDE GAP (tech says the guide didn\u2019t find it): ' + S.gap, ''] : []).concat(['DIAGNOSTIC CONCLUSION: ' + (S.conclusion || autoConclusion()), S.parts ? 'Part(s): ' + S.parts : '', '', 'TEST POINTS'].concat(tl).concat(['', 'TROUBLESHOOTING VISIT', 'Customer: ' + (j.customer || '—'), 'Address: ' + j.address + (j.gps ? ' (GPS ' + j.gps + ')' : ''), 'Technician: ' + j.tech, 'Equipment: ' + (j.equip || '—'), (S.unit && S.unit.brand ? 'Unit: ' + [S.unit.brand, S.unit.series, S.unit.model, S.unit.serial, S.unit.refrigerant].filter(Boolean).join(' / ') : ''), 'Complaint: ' + (j.complaint || '—'), '',
       (INTAKE && S.intake ? 'Equipment photos: data plate ' + S.intake.plate.length + ', equipment ' + S.intake.equip.length + ', problem ' + S.intake.issue.length : ''), '',
       'RESULT: ' + f.t, 'Status: ' + (S.status || '—'), 'Work done: ' + (S.work || '—'), '', 'TEST LOG'].concat(
       S.log.map(function(l, i){ return (i + 1) + '. ' + l.step + ' [' + l.time + ']\n   → ' + l.result + (l.reading ? '\n   Reading: ' + l.reading : '') + (l.note ? '\n   Note: ' + l.note : '') + (l.photos && l.photos.length ? '\n   Photos: ' + l.photos.length : ''); })
-    )).concat(['', 'The full report with photos is attached as a PDF.']).join('\n');
+    ))).concat(['', 'The full report with photos is attached as a PDF.']).join('\n');
   }
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function reencode(src, w, q){
@@ -630,7 +640,7 @@
       var fd = new FormData();
       fd.append('access_key', TROUBLE_KEY || OFFICE_KEY);
       if(!TROUBLE_KEY) fd.append('ccemail', TO);
-      fd.append('subject', 'Troubleshooting: ' + (S.finding ? S.finding.t : '') + ' · ' + (S.job.customer || S.job.address));
+      fd.append('subject', (S.gap ? '[Guide gap] ' : '') + 'Troubleshooting: ' + (S.finding ? S.finding.t : '') + ' · ' + (S.job.customer || S.job.address));
       fd.append('from_name', 'ElectricAce Staff Wiki · ' + PAGE);
       fd.append('name', S.job.tech);
       fd.append('Customer', S.job.customer || '—');

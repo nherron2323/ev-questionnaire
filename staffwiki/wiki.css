@@ -245,3 +245,5 @@ html.embedded main{padding-bottom:16px}
 .tg-look{margin:10px 0 6px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:14px}
 .tg-look ul{margin:8px 0 4px;padding-left:18px}.tg-look li{margin-bottom:6px}
 .tg-look .tg-copy{display:block;margin-top:8px;min-height:38px;font-size:13.5px}
+.tg-gap{margin:14px 0;padding:10px 12px;border:1.5px dashed #c2410c;border-radius:10px;background:#fffaf6}
+.tg-gap summary{cursor:pointer;font-weight:700;color:#c2410c}

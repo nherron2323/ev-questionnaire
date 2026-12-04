@@ -34,6 +34,22 @@ window.EA_TESTS = {
   'transfer.s2': [ {k:'em', l:'Voltage at transfer switch emergency lugs', at:'Generator running', u:'V AC', min:228, max:252, spec:'240 V ±5%'} ],
   'transfer.s4': [ {k:'ll', l:'Voltage at switch load lugs', at:'After transfer', u:'V AC', min:228, max:252, spec:'240 V ±5%'}, {k:'pm', l:'Voltage at panel main', at:'After transfer', u:'V AC', min:228, max:252, spec:'Same as load lugs'} ],
   'retransfer.s1': [ {k:'ut', l:'Utility voltage at the switch', at:'Utility lugs L1–L2', u:'V AC', min:228, max:252, spec:'240 V ±5%, steady'} ],
+  'crank.c2': [ {k:'rest', l:'Resting battery voltage', at:'Posts, charger off 10 min', u:'V DC', min:12.4, spec:'12.4 V or more'}, {k:'load', l:'Load test', at:'Battery load tester', type:'check', spec:'Passes at its CCA rating'} ],
+  'crank.c3': [ {k:'cv', l:'Battery voltage while cranking', at:'At the posts', u:'V DC', min:9.6, spec:'9.6 V or more (about 10 V+ is healthy)'} ],
+  'crank.c4': [ {k:'pd', l:'Positive-side voltage drop while cranking', at:'Battery + post to starter B+ stud', u:'V', max:0.5, spec:'0.5 V or less'} ],
+  'crank.c5': [ {k:'gd', l:'Ground-side voltage drop while cranking', at:'Battery \u2013 post to engine block', u:'V', max:0.3, spec:'0.3 V or less'}, {k:'cg', l:'Battery \u2013 to controller ground', at:'While cranking', u:'V', max:0.3, spec:'0.3 V or less'} ],
+  'crank.c6': [ {k:'rv', l:'Voltage at the starter relay coil while cranking', at:'Relay coil wire (Generac 56)', u:'V DC', min:10, spec:'Battery voltage'} ],
+  'crank.c8': [ {k:'sa', l:'Starter current while cranking', at:'Clamp the starter cable', u:'A', type:'info'}, {k:'hand', l:'Engine turns freely by hand (plugs out)', at:'Flywheel / pull', type:'check', spec:'Turns smoothly'} ],
+  'hardstart.h2': [ {k:'out', l:'Regulator outlet pressure while cranking', at:'Regulator outlet test port', u:'in. w.c.', type:'info'} ],
+  'hardstart.h5': [ {k:'lash', l:'Valve lash, intake / exhaust', at:'Feeler gauge, engine cold, TDC compression', type:'info'}, {k:'ok', l:'Within the manual spec', at:'Compare each valve', type:'check', spec:'All valves in spec'} ],
+  'hardstart.h6': [ {k:'c1', l:'Compression cylinder 1', at:'Plugs out, throttle open', u:'psi', type:'info'}, {k:'c2', l:'Compression cylinder 2', at:'Plugs out, throttle open', u:'psi', type:'info'}, {k:'ok', l:'Within spec and within 10% of each other', at:'Compare to the manual', type:'check', spec:'In spec, cylinders within 10%'} ],
+  'spark.k2': [ {k:'gap', l:'Coil air gap', at:'Feeler gauge, coil to flywheel magnets', type:'info'}, {k:'ok', l:'Gap and coil resistance in spec', at:'Compare to the manual', type:'check', spec:'Per the engine manual'} ],
+  'solsig.q1': [ {k:'v', l:'Fuel / run output at the controller', at:'Back-probe at the controller connector while cranking', u:'V DC', min:10, spec:'Battery voltage while cranking'} ],
+  'alt.a2': [ {k:'r', l:'Rotor resistance', at:'Across the slip rings', u:'\u03a9', type:'info'}, {k:'g', l:'Rotor to shaft', at:'Each ring to the shaft (megger)', u:'M\u03a9', min:1, spec:'Open / megohms'} ],
+  'alt.a3': [ {k:'w', l:'Stator winding resistances', at:'Each winding, leads unplugged', type:'info'}, {k:'g', l:'Stator insulation', at:'Each winding to ground (500 V)', u:'M\u03a9', min:1, spec:'1 M\u03a9 or more'} ],
+  'alt.a4': [ {k:'f', l:'Field voltage at the brushes', at:'Running, DC across the brushes', u:'V DC', type:'info'} ],
+  'atsdeep.t1': [ {k:'v', l:'Voltage at the transfer coil when commanded', at:'Coil terminals', u:'V AC', type:'info'} ],
+  'tempdeep.p3': [ {k:'ir', l:'Head temperature (IR) near the sensor', at:'Running under load', u:'\u00b0F', type:'info'}, {k:'ct', l:'Controller temperature reading', at:'Controller display', u:'\u00b0F', type:'info'} ],
   'maint.m4': [ {k:'rest', l:'Battery resting voltage', at:'Battery posts', u:'V DC', min:12.4, spec:'12.4 V or more'} ]
 };
 window.EA_PROC = {

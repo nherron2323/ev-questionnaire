@@ -1,5 +1,9 @@
 /* Measured test points and repair procedures for the electrical tests. Format: see tests-hvac.js. */
 window.EA_TESTS = {
+  'locate.l4': [ {k:'meg', l:'Cable insulation (500 V)', at:'Run disconnected both ends; H\u2013N, H\u2013G, N\u2013G', u:'M\u03a9', min:1, spec:'Well into the megohms'}, {k:'cont', l:'Continuity each conductor', at:'End to end', type:'check', spec:'Continuous'} ],
+  'appl.a2': [ {k:'lk', l:'Highest appliance leakage', at:'Leakage clamp on hot + neutral', u:'mA', max:1, spec:'Under 1 mA'} ],
+  'neutral.n1': [ {k:'na', l:'Neutral current with its breaker off', at:'Clamp the neutral at the bar', u:'A', max:0.1, spec:'Zero'} ],
+  'neutral.n3': [ {k:'ng', l:'Neutral to ground (500 V)', at:'Neutral lifted at the bar', u:'M\u03a9', min:1, spec:'Megohms once the fault is isolated'} ],
   'dead.s1': [ {k:'brk', l:'Breaker positions', at:'Panel, visual', type:'check', spec:'All fully ON, no trip indicators'} ],
   'dead.s3': [
     {k:'hn', l:'Hot to neutral', at:'At the dead outlet', u:'V AC', min:114, max:126, spec:'114–126 V'},

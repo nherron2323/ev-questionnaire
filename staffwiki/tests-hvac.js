@@ -3,6 +3,13 @@
    EA_PROC[result id] = numbered repair and verification steps shown on the result and in the report.
    Values are general field specs; the unit's service manual and wiring diagram have the final word. */
 window.EA_TESTS = {
+  'comp.c1': [ {k:'la', l:'Start amps (common lead)', at:'Clamp on C while calling', u:'A', type:'info'}, {k:'ra', l:'Running amps', at:'Clamp on C', u:'A', type:'info'} ],
+  'comp.c2': [ {k:'cs', l:'C\u2013S', at:'Compressor terminals, leads off', u:'\u03a9', type:'info'}, {k:'cr', l:'C\u2013R', at:'Compressor terminals, leads off', u:'\u03a9', type:'info'}, {k:'sr', l:'S\u2013R', at:'Should equal C\u2013S + C\u2013R', u:'\u03a9', type:'info'} ],
+  'comp.c3': [ {k:'meg', l:'Compressor terminals to copper', at:'500 V megger, leads off', u:'M\u03a9', min:1, spec:'1 M\u03a9 or more (higher is better)'} ],
+  'perf.f1': [ {k:'ret', l:'Return air', at:'At the indoor unit', u:'\u00b0F', type:'info'}, {k:'sup', l:'Supply air', at:'At the indoor unit', u:'\u00b0F', type:'info'} ],
+  'perf.f4': [ {k:'suc', l:'Suction line temp', at:'At the outdoor service valve', u:'\u00b0F', type:'info'}, {k:'liq', l:'Liquid line temp', at:'At the outdoor service valve', u:'\u00b0F', type:'info'} ],
+  'commsdeep.m2': [ {k:'s23', l:'S2\u2013S3 at the outdoor unit, indoor S3 lifted', at:'Outdoor terminal block', u:'V DC', type:'info'} ],
+  'gfcideep.g1': [ {k:'cm', l:'Compressor terminals to copper', at:'Leads lifted', u:'M\u03a9', min:1, spec:'1 M\u03a9 or more'}, {k:'ln', l:'Line, disconnect to unit', at:'Each conductor to ground', u:'M\u03a9', min:1, spec:'1 M\u03a9 or more'} ],
   // ----- outdoor fan motor -----
   'ofan.s1': [
     {k:'cav', l:'Fan cavity', at:'Visual, power off', type:'check', spec:'No ice, debris or broken blade'},
