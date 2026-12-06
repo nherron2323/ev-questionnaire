@@ -7,9 +7,9 @@
 <title>Utility Service Request — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261206d">
-<script src="gate.js?v=20261206d" data-gate></script>
-<script src="../site-visit/gps.js?v=20261206d"></script>
+<link rel="stylesheet" href="wiki.css?v=20261206e">
+<script src="gate.js?v=20261206e" data-gate></script>
+<script src="../site-visit/gps.js?v=20261206e"></script>
 <style>
 .usec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 .usec h2{font-size:18px;margin:0 0 4px}
@@ -200,7 +200,7 @@
     {sec: 'Contractor: ElectricAce company info (filled in automatically)', c: 1},
     {id: 'cBiz', t: 'text', l: 'Business name', c: 1, need: 1, def: 'ElectricAce'},
     {id: 'cName', t: 'text', l: 'Electrician', c: 1, need: 1, def: 'Nick Herron'},
-    {id: 'cLic', t: 'text', l: 'License #', c: 1, need: 'cenhud'},
+    {id: 'cLic', t: 'text', l: 'License #', c: 1, need: 'cenhud', def: 'Kingston 357 / Ulster County 274'},
     {id: 'cAddr', t: 'text', l: 'Business address', c: 1, need: 'cenhud ngrid', def: '6565 Spring Brook Ave, Suite 8-181'},
     {id: 'cTown', t: 'text', l: 'Town', c: 1, def: 'Rhinebeck'},
     {id: 'cZip', t: 'text', l: 'Zip', c: 1, def: '12572'},
@@ -214,7 +214,7 @@
   function load(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null') || {}; }catch(e){ return {}; } }
   var D = load(DKEY), C = load(CKEY);
   // company info: filled in automatically; bump CO when it changes so every phone picks up the new values
-  var CO = 2;
+  var CO = 3;
   Q.forEach(function(q){ if(q.c && q.def && (C[q.id] == null || C[q.id] === '' || C._co !== CO)) C[q.id] = q.def; });
   C._co = CO;
   function save(){
@@ -478,7 +478,7 @@
       msg.textContent = 'Answers copied. On NYSEG’s page tap your Fill NYSEG bookmark.';
     };
     var setBm = function(){ var a = $('#nyBm'); if(a && bmCode) a.href = bmCode; };
-    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261206d').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
+    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261206e').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
     $('#nyBm').onclick = function(e){ e.preventDefault(); msg.textContent = 'Drag this button to your bookmarks bar instead of clicking it.'; };
     $('#nyBmCopy').onclick = function(){ if(!bmCode){ msg.textContent = 'Still loading: try again in a second.'; return; } copy(bmCode, $('#nyBmCopy')); try{ localStorage.setItem('ea-nyseg-bm', '1'); }catch(e){} };
   }
