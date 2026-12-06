@@ -458,7 +458,7 @@
       '<div class="tg-top"><button type="button" class="btn quiet" data-back>← Previous step</button><span class="tg-tag">Finding</span></div>' +
       '<div class="tg-end"><p class="tg-kick">Result</p><h2 class="tg-h">' + esc(n.t) + '</h2>' +
       (n.fix ? '<h3>What to do</h3><ul>' + n.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
-      partsHtml(S.cur) +
+      partsHtml(S.cur) + supportHtml() +
       (procFor(S.cur).length ? '<h3>Repair &amp; verification procedure</h3><ol class="tg-proc">' + procFor(S.cur).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '') +
       (n.next ? '<button type="button" class="btn quiet tg-next" data-next>Continue with: ' + esc(FLOWS[n.next].title) + ' →</button>' : '') +
       '</div>' +
@@ -499,6 +499,18 @@
   }
 
   // replacement part suggestions for the component the test found bad
+  // the maker's tech support line for this unit
+  function supportFor(){ var b = S && S.unit && S.unit.brand; return b && window.EA_SUPPORT ? (EA_SUPPORT[b] ? {b: b, s: EA_SUPPORT[b]} : null) : null; }
+  function supportHtml(){
+    var x = supportFor(), u = S.unit || {};
+    if(!x) return '';
+    var s = x.s;
+    return '<div class="tg-support"><h3>' + esc(x.b) + ' tech support</h3>' +
+      (s.line ? '<a class="btn go tg-call" href="tel:' + s.tel + '" target="_top">\ud83d\udcde Call ' + esc(s.line) + '</a>' : '') +
+      (s.hours ? '<p class="hint">' + esc(s.hours) + '</p>' : '') + (s.note ? '<p class="hint">' + esc(s.note) + '</p>' : '') +
+      '<p class="hint">Have ready: model ' + esc(u.model || '(from the plate)') + ', serial ' + esc(u.serial || '(from the plate)') + ', the error code, and the readings on this screen.</p>' +
+      (s.web ? '<p class="hint"><a href="' + s.web + '" target="_blank" rel="noopener">' + esc(x.b) + ' support website \u2197</a></p>' : '') + '</div>';
+  }
   function partsFor(id){
     var u = S.unit || {}, model = String(u.model || '').toUpperCase().replace(/\s+/g, '');
     return (window.EA_PARTS || []).filter(function(p){
@@ -612,7 +624,7 @@
       '<div class="sec"><h2>3. Fault symptom &amp; diagnostic test sequence</h2>' + (S.code ? '<p>' + esc(S.code.brand + ' code ' + S.code.code + ': ' + S.code.name + (S.code.check ? ' — ' + S.code.check : '')) + '</p>' : '') +
         '<table class="tt"><tr><th>Inspection / test point</th><th>Measured reading / observation</th><th>Expected spec</th><th>Result</th></tr>' + trows + '</table></div>' +
       (S.gap ? '<div class="sec keep"><h2>Guide gap flagged by the technician</h2><p style="background:#fff1ea;border-left:4px solid #c2410c;padding:8px 10px">' + esc(S.gap) + '</p></div>' : '') +
-      '<div class="sec keep"><h2>4. Repair, parts &amp; work done</h2>' + kv([['Finding', f.t], ['Part number(s)', S.parts], ['Work done', S.work], ['Status', S.status]]) + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+      '<div class="sec keep"><h2>4. Repair, parts &amp; work done</h2>' + kv([['Finding', f.t], ['Part number(s)', S.parts], ['Work done', S.work], ['Status', S.status], ['Manufacturer support', (function(){ var x = supportFor(); return x ? x.b + ': ' + (x.s.line || 'see ' + x.s.web) + (x.s.hours ? ' (' + x.s.hours + ')' : '') : ''; })()]]) + (f.fix.length ? '<ul>' + f.fix.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
       (proc.length ? '<div class="sec keep"><h2>5. Repair &amp; verification procedure</h2><ol>' + proc.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>' : '') +
       (figs.length ? '<div class="sec"><h2>' + (proc.length ? '6' : '5') + '. Field diagnostic documentation</h2><div class="photos">' + figs.join('') + '</div></div>' : '') +
       '<div class="sec" style="color:#5d6b7c;font-size:10.5px">ElectricAce · 845.232.2135 · electricace.com · Sent from the Staff Wiki</div></body></html>';
