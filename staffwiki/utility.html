@@ -7,9 +7,9 @@
 <title>Utility Service Request — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261206b">
-<script src="gate.js?v=20261206b" data-gate></script>
-<script src="../site-visit/gps.js?v=20261206b"></script>
+<link rel="stylesheet" href="wiki.css?v=20261206c">
+<script src="gate.js?v=20261206c" data-gate></script>
+<script src="../site-visit/gps.js?v=20261206c"></script>
 <style>
 .usec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 .usec h2{font-size:18px;margin:0 0 4px}
@@ -395,9 +395,16 @@
       var subj = u.name + ' service request: ' + addrLine() + (val('custName') ? ' (' + val('custName') + ')' : '');
       var h = '<h3 style="margin-top:16px">' + esc(file.name) + '</h3>';
       if(D.u === 'nyseg'){
-        h += '<p class="hint">NYSEG takes this online. Open their form and paste each answer in order (tap Copy, then paste).</p>' +
-          '<a class="btn go" href="' + u.url + '" target="_blank" rel="noopener">Open the NYSEG Upgrade / Relocate form ↗</a>' +
-          '<div style="margin-top:12px">' + nysegRows().map(function(x, i){ return '<div class="copyrow"><div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div><button type="button" data-copy="' + i + '">Copy</button></div>'; }).join('') + '</div>' +
+        h += '<p class="hint">NYSEG takes this online. Tap the button below: it copies the answers and opens NYSEG’s form. On each page tap your <b>Fill NYSEG</b> bookmark, check the answers and tap Next. On the last page tick “I’m not a robot” and press Submit yourself.</p>' +
+          '<button class="btn go" type="button" id="nyOpen">Copy answers and open the NYSEG form ↗</button>' +
+          '<button class="btn quiet" type="button" id="nyCopy">Copy answers for Fill NYSEG</button>' +
+          '<details class="usec" id="nySetup"' + (localStorage.getItem('ea-nyseg-bm') ? '' : ' open') + '><summary style="font-weight:700;cursor:pointer">Set up the Fill NYSEG bookmark (once per phone or computer)</summary>' +
+          '<p class="hint"><b>Computer:</b> drag this button to your bookmarks bar: <a class="btn quiet" id="nyBm" href="#" style="display:inline-block;width:auto;margin:6px 0">Fill NYSEG</a></p>' +
+          '<p class="hint"><b>iPhone (Safari):</b> 1) Tap <b>Copy bookmark code</b> below. 2) Bookmark any page (Share → Add Bookmark) and name it <b>Fill NYSEG</b>. 3) Open Bookmarks → Edit → tap Fill NYSEG, clear the address and paste. To use it, on NYSEG’s page open Bookmarks and tap Fill NYSEG.</p>' +
+          '<p class="hint"><b>Android (Chrome):</b> same steps (star a page, edit the bookmark, paste the code as its URL). To use it, type “Fill NYSEG” in the address bar on NYSEG’s page and tap the bookmark.</p>' +
+          '<button class="btn quiet" type="button" id="nyBmCopy">Copy bookmark code</button></details>' +
+          '<details class="usec"><summary style="font-weight:700;cursor:pointer">Or copy the answers one at a time</summary>' +
+          nysegRows().map(function(x, i){ return '<div class="copyrow"><div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div><button type="button" data-copy="' + i + '">Copy</button></div>'; }).join('') + '</details>' +
           '<p class="hint" style="margin-top:10px">Questions: NYSEG 800-572-1111.</p>';
       } else {
         h += '<p class="hint">Send it to <b>' + esc(u.to) + '</b>. Tap <b>Send by email</b> and pick Mail, then paste the address. Questions: ' + esc(u.phone) + (u.alt ? ' or ' + esc(u.alt) : '') + '.</p>' +
@@ -410,6 +417,7 @@
       out.innerHTML = h; out.hidden = false;
       var sh = $('#share'); if(sh) sh.onclick = function(){ navigator.share({files: [file], title: subj, text: 'To: ' + u.to + '\n' + subj}).catch(function(e){ if(e && e.name !== 'AbortError') $('#officeMsg').textContent = 'The share menu didn’t open: use Download, then attach it to an email.'; }); };
       var ct = $('#copyTo'); if(ct) ct.onclick = function(){ copy(u.to, ct); };
+      if(D.u === 'nyseg') wireNyseg(u);
       out.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick = function(){ copy(nysegRows()[+b.getAttribute('data-copy')][1], b); }; });
       $('#toOffice').onclick = toOffice.bind(null, subj);
       try{ out.scrollIntoView({behavior: 'smooth', block: 'start'}); }catch(e){} EA.sendH();
@@ -435,6 +443,41 @@
     P('Email Forms to send forms', d.cEmail); P('Electric Contractor Name', [d.cName, d.cBiz].filter(Boolean).join(', ')); P('Electric Contractor Phone Number', d.cPhone);
     P('Please describe what is being performed', d.desc + (d.comments ? ' ' + d.comments : '')); P('Do you have a building permit?', lab('permit', d.permit));
     return r;
+  }
+  // NYSEG form field references (their page's data-field-reference names), in page order
+  function nysegFill(){
+    var d = Object.assign({}, D, C), same = d.mailSame !== 'no', yn = function(v){ return v === 'yes' ? 'Yes' : v === 'no' ? 'No' : ''; };
+    var f = [['fullName', d.custName], ['emailOwner', d.custEmail], ['phone', d.custPhone], ['alternatePhone', d.custAlt],
+      ['ownerName', d.custName], ['mailingAddress1', same ? d.svcAddr : d.mailAddr], ['mailingCity', same ? d.svcTown : d.mailTown], ['mailingState', same ? 'New York' : ''], ['mailingzipCode', same ? d.svcZip : d.mailZip], ['mailingCountry', 'United States'],
+      ['serviceAddress', d.svcAddr], ['serviceCity', d.svcTown], ['serviceState', 'New York'], ['serviceZipCode', d.svcZip],
+      ['RequestingServices', 'Electric'], ['ContractAccountNumberElec', d.acct], ['ServiceClassElec', d.svcClass === 'res' ? 'Residential' : d.svcClass ? 'Commercial' : ''],
+      ['GeneratorElec', yn(d.generator)], ['SmartMeterInstallElec', yn(d.smart)], ['ElectricMeterNumber', d.meters],
+      ['Amps', [d.ampsFrom, d.ampsTo].filter(Boolean).join(' to ')], ['Phase', d.phase === '3' ? '3' : d.phase ? '1' : ''], ['Voltage', d.volts],
+      ['Underground', d.upOHUG === 'ug' || d.exOHUG === 'ug' ? 'Yes' : ''], ['WireOrTriplex', d.open3 === 'yes' ? '3-Wire' : d.open3 === 'no' ? 'Triplex' : ''], ['Overhead', d.upOHUG === 'oh' || d.exOHUG === 'oh' ? 'Yes' : ''],
+      ['PointOfAttachmentMoving', yn(d.poaMove)], ['IfPointOfAttachMovingWhereTo', [d.poaWhere, d.poaFeet ? d.poaFeet + ' ft' : ''].filter(Boolean).join(', ')],
+      ['PoleOnYourProperty', yn(d.poleOnProp)], ['MeterLocationChanging', yn(d.meterMove)], ['IfMeterLocationChangingWhereTo', d.meterWhere],
+      ['CurrentServiceGoingOverRoof', yn(d.overRoof)], ['CurrentServiceOverRoad', yn(d.overRoad)], ['NearestIntersectionElec', d.intersect],
+      ['IncreaseInLoadElec', yn(d.loadUp)], ['IfLoadIncreaseWhatChanges', d.loadChange], ['SquareFootageElec', d.sqft], ['JumperKit', d.jumper],
+      ['EmailFormsToSendForms', d.cEmail], ['ElectricContractorName', [d.cName, d.cBiz].filter(Boolean).join(', ')], ['ElectricContractorPhoneNumber', d.cPhone],
+      ['electricwhatisbeanperformed', [d.desc, d.comments].filter(Boolean).join(' ')], ['electricbuildingpermit', yn(d.permit)]];
+    return 'EA-NYSEG:' + JSON.stringify({v: 1, f: f.filter(function(x){ return x[1] != null && x[1] !== ''; })});
+  }
+  var bmCode = '';
+  function wireNyseg(u){
+    var msg = $('#officeMsg');
+    var cp = function(b){ copy(nysegFill(), b); };
+    $('#nyCopy').onclick = function(){ cp($('#nyCopy')); };
+    $('#nyOpen').onclick = function(){
+      var data = nysegFill();
+      try{ navigator.clipboard.writeText(data).catch(function(){}); }catch(e){}
+      var w = null; try{ w = window.open(u.url, data); }catch(e){}
+      if(!w) window.open(u.url, '_blank');
+      msg.textContent = 'Answers copied. On NYSEG’s page tap your Fill NYSEG bookmark.';
+    };
+    var setBm = function(){ var a = $('#nyBm'); if(a && bmCode) a.href = bmCode; };
+    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261206c').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
+    $('#nyBm').onclick = function(e){ e.preventDefault(); msg.textContent = 'Drag this button to your bookmarks bar instead of clicking it.'; };
+    $('#nyBmCopy').onclick = function(){ if(!bmCode){ msg.textContent = 'Still loading: try again in a second.'; return; } copy(bmCode, $('#nyBmCopy')); try{ localStorage.setItem('ea-nyseg-bm', '1'); }catch(e){} };
   }
   async function toOffice(subj){
     var msg = $('#officeMsg'), b = $('#toOffice'); b.disabled = true; msg.textContent = 'Sending…';
