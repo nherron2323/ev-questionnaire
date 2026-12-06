@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Utility Service Request — ElectricAce Staff Wiki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wiki.css?v=20261206b">
+<script src="gate.js?v=20261206b" data-gate></script>
+<script src="../site-visit/gps.js?v=20261206b"></script>
+<style>
+.usec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.usec h2{font-size:18px;margin:0 0 4px}
+.usec > .hint{margin:0 0 12px}
+.q{margin:0 0 16px}
+.q[hidden],.usec[hidden],#out[hidden]{display:none}
+.ob{display:flex;flex-wrap:wrap;gap:8px}
+.ob button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font:600 14px/1.2 Inter,system-ui,sans-serif;color:var(--navy2);cursor:pointer;min-height:44px}
+.ob button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.ob.util button{flex:1;min-width:140px;font-size:16px;padding:14px}
+.q .f small{font-weight:400;color:var(--muted)}
+.qg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.qg .q.full{grid-column:1/-1}
+@media (max-width:620px){.qg{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;flex:0 0 auto}
+.prefill{background:#eef6ff;border-left:4px solid var(--navy2);padding:10px 12px;border-radius:8px;font-size:14px;margin:0 0 14px}
+.miss{color:#c2410c;font-size:13px;margin:6px 0 0}
+#out .btn{display:block;width:100%;text-align:center;text-decoration:none;margin-top:10px}
+.copyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.copyrow b{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.copyrow span{font-size:15px;word-break:break-word}
+.copyrow button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;min-width:70px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Utility service request</h1><p>Answer the questions once and get the utility's request filled out: Central Hudson's Electrical Data Form, the NYSEG upgrade / relocate request, or National Grid's Request for Electric Service.</p></div></header>
+
+<main><div class="wrap"><div class="card" id="card">
+  <div id="pre"></div>
+  <div class="q"><label class="f">Utility</label>
+    <div class="ob util" data-q="util">
+      <button type="button" data-v="cenhud">Central Hudson</button><button type="button" data-v="nyseg">NYSEG</button><button type="button" data-v="ngrid">National Grid</button>
+    </div>
+  </div>
+  <div id="form"></div>
+  <div class="usec" id="sendSec" hidden>
+    <h2>Make the request</h2>
+    <p class="miss" id="missing"></p>
+    <button class="btn go" type="button" id="make" style="width:100%">Fill out the form</button>
+    <div class="err" id="err" role="alert"></div>
+    <div id="out" hidden></div>
+    <button class="btn quiet" type="button" id="clear" style="width:100%;margin-top:14px">Start a new request (clear the job answers)</button>
+  </div>
+</div></div></main>
+<footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var DKEY = 'ea-util-request', CKEY = 'ea-util-contractor';
+  var PDFLIB = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+  var H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+  var OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
+  var U = {
+    cenhud: {name: 'Central Hudson', to: 'NewBusinessDesk@cenhud.com', phone: '845-452-2700', alt: '800-527-2714', form: 'Electrical Data Form', note: 'A job # isn’t issued unless every field is complete, and the account must be in good standing.'},
+    nyseg: {name: 'NYSEG', to: '', phone: '800-572-1111', form: 'Upgrade or Relocate request (online)', url: 'https://www.nyseg.com/account/moving/upgradeorrelocate', note: 'NYSEG takes this request on its website, not by email. The answers below are in the same order as their form, each with a Copy button.'},
+    ngrid: {name: 'National Grid', to: 'CustomerElectricConnectionsUNY@NationalGrid.com', phone: '800-260-0054', form: 'Request for Electric and Gas Service', note: 'Incomplete disconnect / reconnect requests are returned, and no work starts before a work order number is issued.'}
+  };
+  // request types. u = which utilities offer it
+  var REQ = [['upgrade','Upgrade service'],['relocate','Relocate service / meter'],['new','New service'],['repair','Repair (no upgrade)'],['retire','Retire meter / service'],['conversion','Conversion','ngrid'],['demo','Demolition cut / rebuild','ngrid'],['other','Other']];
+  var YN = [['yes','Yes'],['no','No']];
+  /* Question list. t: text | opts (one) | multi | yn | date | area | check | tel | email | num
+     u: utilities it applies to (space separated, default all). r: request types it applies to (default all). c: contractor info (remembered). */
+  var Q = [
+    {sec: 'What’s being requested'},
+    {id: 'req', t: 'multi', l: 'Request type', o: REQ, full: 1, need: 1},
+    {id: 'desc', t: 'area', l: 'Description of the job', ph: 'e.g. Upgrade 100 A to 200 A, new meter socket and riser, same point of attachment', full: 1, need: 1},
+    {id: 'dateDesired', t: 'date', l: 'Date desired', need: 'cenhud'},
+    {id: 'svcClass', t: 'opts', l: 'Service class', o: [['res','Residential'],['com','Commercial'],['ind','Industrial','cenhud'],['mixed','Mixed use','ngrid']], need: 1},
+    {id: 'structType', t: 'opts', l: 'Structure type', u: 'ngrid', o: [['single','Single structure'],['multi','Multiple unit structure'],['temp','Temporary service'],['second','Second service'],['other','Other']]},
+    {id: 'meterPlace', t: 'opts', l: 'Meter placement', u: 'ngrid', o: [['structure','On the structure'],['pedestal','Pedestal'],['pole','Meter pole / board']]},
+
+    {sec: 'Customer'},
+    {id: 'custName', t: 'text', l: 'Customer name', need: 1, v: 'customer'},
+    {id: 'custPhone', t: 'tel', l: 'Phone', need: 1, v: 'phone'},
+    {id: 'custCell', t: 'tel', l: 'Cell', u: 'cenhud'},
+    {id: 'custAlt', t: 'tel', l: 'Alternate phone', u: 'nyseg'},
+    {id: 'custEmail', t: 'email', l: 'Email', need: 1, v: 'email'},
+    {id: 'svcAddr', t: 'text', l: 'Service address (street)', need: 1, gps: 1, v: 'address'},
+    {id: 'svcTown', t: 'text', l: 'Town', need: 1},
+    {id: 'svcZip', t: 'text', l: 'Zip', need: 1},
+    {id: 'lot', t: 'text', l: 'Lot # (new construction)', u: 'ngrid', r: 'new'},
+    {id: 'mailSame', t: 'yn', l: 'Is the mailing address the same as the service address?', full: 1},
+    {id: 'mailAddr', t: 'text', l: 'Mailing address', show: function(d){ return d.mailSame === 'no'; }},
+    {id: 'mailTown', t: 'text', l: 'Mailing town', show: function(d){ return d.mailSame === 'no'; }},
+    {id: 'mailZip', t: 'text', l: 'Mailing zip', show: function(d){ return d.mailSame === 'no'; }},
+    {id: 'acct', t: 'text', l: 'Utility account #', need: 'cenhud'},
+    {id: 'custNo', t: 'text', l: 'Customer number / last 4 of SSN or EIN', u: 'ngrid', h: 'National Grid asks for this. It isn’t saved on this phone.', secret: 1},
+    {id: 'bizName', t: 'text', l: 'Business name (if commercial)', show: function(d){ return d.svcClass && d.svcClass !== 'res'; }},
+    {id: 'bizType', t: 'text', l: 'Type of business', u: 'ngrid', show: function(d){ return d.svcClass && d.svcClass !== 'res'; }},
+
+    {sec: 'Existing service', r: 'upgrade relocate repair retire conversion demo other'},
+    {id: 'meters', t: 'text', l: 'Existing meter #(s)', need: 'cenhud nyseg', v: 'meterNo', full: 1},
+    {id: 'ampsFrom', t: 'num', l: 'Existing service amps', r: 'upgrade relocate repair other'},
+    {id: 'exOHUG', t: 'opts', l: 'Existing service', o: [['oh','Overhead'],['ug','Underground']], r: 'upgrade relocate repair other'},
+    {id: 'phase', t: 'opts', l: 'Phase', o: [['1','Single phase'],['3','Three phase']], r: 'upgrade relocate repair other'},
+    {id: 'volts', t: 'opts', l: 'Voltage', o: [['120/240','120/240'],['120/208','120/208'],['277/480','277/480']], r: 'upgrade relocate repair other'},
+    {id: 'open3', t: 'yn', l: 'Is the service open 3-wire (not triplex)?', r: 'upgrade relocate repair'},
+    {id: 'curMeters', t: 'num', l: 'Number of current meters', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'meterInOut', t: 'opts', l: 'Meter is', u: 'ngrid', o: [['out','Outside'],['in','Inside']], r: 'upgrade relocate'},
+    {id: 'kwBefore', t: 'num', l: 'Load before (kW)', u: 'ngrid', r: 'upgrade'},
+
+    {sec: 'Upgrade', r: 'upgrade'},
+    {id: 'ampsTo', t: 'num', l: 'Upgrade to (amps)', need: 1},
+    {id: 'upOHUG', t: 'opts', l: 'Upgraded service', o: [['oh','Overhead'],['ug','Underground']], need: 1},
+    {id: 'addMeters', t: 'num', l: 'Additional meters', u: 'cenhud ngrid'},
+    {id: 'totMeters', t: 'num', l: 'Total meters after the work', u: 'cenhud ngrid'},
+    {id: 'kwAfter', t: 'num', l: 'Load after (kW)', u: 'ngrid'},
+    {id: 'loadUp', t: 'yn', l: 'Is the load increasing?', u: 'nyseg'},
+    {id: 'loadChange', t: 'text', l: 'What load is being added?', ph: 'e.g. heat pump, EV charger, induction range', show: function(d){ return d.loadUp === 'yes' || d.u === 'ngrid'; }, u: 'nyseg ngrid', full: 1},
+    {id: 'sqft', t: 'num', l: 'Square footage', u: 'nyseg'},
+
+    {sec: 'Relocation', r: 'relocate'},
+    {id: 'poaMove', t: 'yn', l: 'Is the point of attachment moving?'},
+    {id: 'poaFeet', t: 'num', l: 'Moving how many feet?', show: function(d){ return d.poaMove === 'yes'; }},
+    {id: 'poaWhere', t: 'text', l: 'Where is it moving to?', show: function(d){ return d.poaMove === 'yes'; }, u: 'nyseg ngrid'},
+    {id: 'meterMove', t: 'yn', l: 'Is the meter location changing?', u: 'nyseg ngrid'},
+    {id: 'meterWhere', t: 'text', l: 'Where is the meter moving to (and how far)?', show: function(d){ return d.meterMove === 'yes'; }, u: 'nyseg ngrid'},
+
+    {sec: 'New service', r: 'new conversion demo'},
+    {id: 'newAmps', t: 'num', l: 'Amps', need: 1},
+    {id: 'newMeters', t: 'num', l: 'Total meters', need: 1},
+    {id: 'newPhase', t: 'opts', l: 'Service type', o: [['1','Single phase'],['3','Three phase']], need: 1},
+    {id: 'tempPerm', t: 'opts', l: 'Temporary or permanent', o: [['temporary','Temporary'],['permanent','Permanent']], u: 'cenhud'},
+    {id: 'newOHUG', t: 'opts', l: 'Overhead or underground', o: [['oh','Overhead'],['ug','Underground']], need: 1},
+    {id: 'fedFrom', t: 'opts', l: 'Underground fed from', o: [['pole','Pole'],['handhole','Hand hole'],['pad','Pad']], u: 'ngrid', show: function(d){ return d.newOHUG === 'ug'; }},
+    {id: 'newVolts', t: 'opts', l: 'Voltage required', o: [['120/240','120/240'],['120/208','120/208'],['277/480','277/480'],['primary','Primary']], need: 1},
+    {id: 'conduit', t: 'opts', l: 'Conduit size', o: [['2','2″'],['4','4″'],['5','5″']], u: 'cenhud', show: function(d){ return d.newOHUG === 'ug'; }},
+    {id: 'secSize', t: 'text', l: 'Service entrance conductor size', u: 'cenhud', ph: 'e.g. 4/0 AL'},
+    {id: 'secSets', t: 'num', l: '# of sets of conductors', u: 'cenhud'},
+    {id: 'kwConn', t: 'num', l: 'Total connected kW', u: 'cenhud ngrid', h: 'Over 100 kW needs a load letter with the application (Central Hudson).'},
+    {id: 'kwDemand', t: 'num', l: 'Demand kW', u: 'cenhud'},
+    {id: 'ct', t: 'yn', l: 'CT metering required? (yes for true 400 A or more)', u: 'cenhud'},
+    {id: 'ctLoc', t: 'opts', l: 'CT location', o: [['transformer','Transformer'],['cabinet','CT cabinet'],['switchgear','Switchgear'],['building','Building / pole']], u: 'cenhud', show: function(d){ return d.ct === 'yes'; }},
+    {id: 'meterType', t: 'opts', l: 'Metering type', o: [['secondary','Secondary'],['primary','Primary']], u: 'ngrid'},
+    {id: 'distPole', t: 'num', l: 'Distance from the pole line / transformer pad to the point of attachment (ft)', u: 'ngrid', full: 1},
+    {id: 'sameSide', t: 'yn', l: 'Is the feeding pole / pad on the same side of the street?', u: 'ngrid'},
+    {id: 'foundation', t: 'yn', l: 'Is the foundation installed?', u: 'cenhud ngrid'},
+    {id: 'foundDate', t: 'date', l: 'Expected foundation date', show: function(d){ return d.foundation === 'no'; }, u: 'cenhud'},
+    {id: 'structDate', t: 'date', l: 'Date structure completed', u: 'cenhud'},
+    {id: 'roadDist', t: 'num', l: 'Distance to structure from the road (ft)', u: 'cenhud'},
+    {id: 'driveway', t: 'yn', l: 'Is the driveway cut in?', u: 'ngrid'},
+    {id: 'gas', t: 'yn', l: 'Do they want natural gas service (if available)?', u: 'cenhud ngrid', h: 'If yes, a separate gas service request is needed.'},
+
+    {sec: 'Repair', r: 'repair'},
+    {id: 'repairWhat', t: 'multi', l: 'What’s being repaired', o: [['main','Main breaker'],['cable','Entrance cable'],['disc','Main disconnect'],['riser','Riser'],['panel','Change panel box'],['other','Other']], full: 1},
+    {id: 'repairOther', t: 'text', l: 'Other repair', show: function(d){ return inc(d.repairWhat, 'other'); }},
+
+    {sec: 'Retire', r: 'retire demo'},
+    {id: 'retireWhat', t: 'opts', l: 'Retire', o: [['meter','Meter'],['service','Service'],['both','Both']]},
+    {id: 'retireDate', t: 'date', l: 'Date requested'},
+    {id: 'retireMeters', t: 'text', l: 'Meter numbers to be removed', u: 'ngrid'},
+
+    {sec: 'Disconnect / reconnect', r: 'upgrade relocate repair other'},
+    {id: 'drWho', t: 'opts', l: 'Who does the disconnect / reconnect?', o: [['utility','Utility appointment'],['us','We do it (tap-on list / Connects member)']], full: 1, v: 'drFromVisit'},
+    {id: 'tapOnLic', t: 'text', l: 'Tap-on list contractor / license #', u: 'cenhud', show: function(d){ return d.drWho === 'us'; }, c: 1},
+    {id: 'barrel', t: 'yn', l: 'Barrel lock present?', u: 'cenhud'},
+    {id: 'ngOption', t: 'opts', l: 'National Grid option', u: 'ngrid', o: [['ng','National Grid appointment for the disconnect / reconnect'],['in','Connects member, inside an authorized municipality'],['out','Connects member, outside an authorized municipality'],['non','Not a Connects member, doing our own disconnect / reconnect']], full: 1},
+    {id: 'ngDR', t: 'opts', l: 'Disconnect / reconnect request', u: 'ngrid', show: function(d){ return d.ngOption === 'out' || d.ngOption === 'non'; }, o: [['12','We disconnect, National Grid reconnects (12 business days’ notice)'],['5','We disconnect, reconnect and reset the meter (5 business days’ notice)']], full: 1},
+    {id: 'ngDRdate', t: 'date', l: 'Scheduled completion date', u: 'ngrid', show: function(d){ return d.ngOption === 'out' || d.ngOption === 'non'; }},
+    {id: 'ngConds', t: 'checks', l: 'Confirm all five conditions', u: 'ngrid', show: function(d){ return d.ngOption === 'out' || d.ngOption === 'non'; }, full: 1, o: [['oh200','Overhead residential service, 200 A or less'],['samePoa','Same point of attachment'],['outMeter','Outside, accessible meter box'],['ladder','Point of attachment reachable by ladder and can take a 500 lb pull'],['clear','Service drop meets NEC and ESB 750 clearances']]},
+    {id: 'jumper', t: 'text', l: 'Jumper kit', u: 'nyseg', ph: 'If you have one'},
+    {id: 'cenhudNote', t: 'note', u: 'cenhud', l: 'Central Hudson contractor disconnect / reconnects must be single phase 120/240 V, overhead, one meter only.'},
+
+    {sec: 'Site'},
+    {id: 'siteMeet', t: 'yn', l: 'Is a site meeting needed?', u: 'cenhud ngrid'},
+    {id: 'poleNo', t: 'text', l: 'Nearest pole #', u: 'cenhud'},
+    {id: 'splice', t: 'text', l: 'Nearest splice box #', u: 'cenhud', r: 'new conversion demo'},
+    {id: 'pad', t: 'text', l: 'Nearest pad #', u: 'cenhud', r: 'new conversion demo'},
+    {id: 'poleOnProp', t: 'yn', l: 'Is the pole on the customer’s property?', u: 'nyseg'},
+    {id: 'overRoof', t: 'yn', l: 'Does the current service go over a roof?', u: 'nyseg ngrid', r: 'upgrade relocate repair other'},
+    {id: 'overRoad', t: 'yn', l: 'Does the current service cross a road?', u: 'nyseg', r: 'upgrade relocate repair other'},
+    {id: 'ngClear', t: 'checks', l: 'Site checks (tick each that is true)', u: 'ngrid', r: 'upgrade relocate', full: 1, o: [['c4','4 ft clear in front of and beside the meter'],['face','Meter face 3½–5½ ft above grade'],['gas','3 ft from gas regulator vents'],['win','Point of attachment 3 ft from windows, doors, fire escapes and porches'],['lad','Point of attachment reachable by ladder'],['drop','Service drop 13½–25 ft above grade (17½ ft over truck traffic)'],['tri','Service is triplex'],['splice2','Not spliced more than twice'],['cross','Doesn’t cross other properties or a pool'],['sideP','Pole is on the same side of the street as the house']]},
+    {id: 'poleHouse', t: 'num', l: 'Approximate pole-to-house length (ft)', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'intersect', t: 'text', l: 'Nearest intersecting road', need: 'cenhud nyseg'},
+    {id: 'directions', t: 'text', l: 'Directions to the property', u: 'cenhud', full: 1},
+    {id: 'permit', t: 'yn', l: 'Is there a building permit?', u: 'nyseg', need: 'nyseg'},
+    {id: 'generator', t: 'yn', l: 'Is a generator being installed?', u: 'nyseg'},
+    {id: 'smart', t: 'yn', l: 'Smart meter install?', u: 'nyseg', h: 'Opting out has fees: NYSEG 800-572-1111.'},
+    {id: 'comments', t: 'area', l: 'Additional comments', full: 1},
+
+    {sec: 'Contractor (saved on this phone)', c: 1},
+    {id: 'cBiz', t: 'text', l: 'Business name', c: 1, need: 1, def: 'ElectricAce'},
+    {id: 'cName', t: 'text', l: 'Electrician', c: 1, need: 1},
+    {id: 'cLic', t: 'text', l: 'License #', c: 1, need: 'cenhud'},
+    {id: 'cAddr', t: 'text', l: 'Business address', c: 1, need: 'cenhud ngrid'},
+    {id: 'cTown', t: 'text', l: 'Town', c: 1, def: 'Rhinebeck'},
+    {id: 'cZip', t: 'text', l: 'Zip', c: 1},
+    {id: 'cPhone', t: 'tel', l: 'Phone', c: 1, need: 1, def: '845.232.2135'},
+    {id: 'cCell', t: 'tel', l: 'Cell', c: 1},
+    {id: 'cFax', t: 'tel', l: 'Fax', c: 1, u: 'cenhud'},
+    {id: 'cEmail', t: 'email', l: 'Email (where the utility sends replies)', c: 1, need: 1},
+    {id: 'cText', t: 'yn', l: 'OK for the utility to text?', c: 1, u: 'ngrid'}
+  ];
+  function inc(a, v){ return Array.isArray(a) && a.indexOf(v) > -1; }
+  function load(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null') || {}; }catch(e){ return {}; } }
+  var D = load(DKEY), C = load(CKEY);
+  Q.forEach(function(q){ if(q.c && q.def && C[q.id] == null) C[q.id] = q.def; });
+  function save(){
+    var keep = {}; Object.keys(D).forEach(function(k){ var q = byId[k]; if(!(q && (q.secret || q.c))) keep[k] = D[k]; });
+    try{ localStorage.setItem(DKEY, JSON.stringify(keep)); localStorage.setItem(CKEY, JSON.stringify(C)); }catch(e){}
+  }
+  var byId = {}; Q.forEach(function(q){ if(q.id) byId[q.id] = q; });
+  function val(id){ var q = byId[id]; return q && q.c ? C[id] : D[id]; }
+  function setVal(id, v){ var q = byId[id]; if(q && q.c) C[id] = v; else D[id] = v; save(); }
+
+  // pull what the site-visit worksheet already knows
+  var V = load('ea-visit'), pre = [];
+  (function(){
+    var map = {'Central Hudson': 'cenhud', 'NYSEG': 'nyseg', 'National Grid': 'ngrid'};
+    if(!D.u && map[V.utility]){ D.u = map[V.utility]; pre.push('utility'); }
+    [['custName','customer'],['custPhone','phone'],['custEmail','email'],['svcAddr','address'],['meters','meterNo']].forEach(function(p){ if(!D[p[0]] && V[p[1]]){ D[p[0]] = V[p[1]]; pre.push(byId[p[0]].l.toLowerCase()); } });
+    if(!D.req && Array.isArray(V.utilReq)){ if(inc(V.utilReq, 'tap')){ D.req = ['new']; pre.push('Tap-On (new service)'); } if(inc(V.utilReq, 'dr')){ D.drWho = D.drWho || 'utility'; pre.push('disconnect / reconnect'); } }
+    if(V.address && !D.svcTown){ var m = String(V.address).match(/,\s*([^,]+?),?\s*(?:NY|New York)\s*(\d{5})?/i); if(m){ D.svcTown = m[1]; if(m[2]) D.svcZip = m[2]; D.svcAddr = String(V.address).split(',')[0]; } }
+    if(pre.length) $('#pre').innerHTML = '<p class="prefill">Filled in from the site-visit worksheet' + (V.customer ? ' for <b>' + esc(V.customer) + '</b>' : '') + ': ' + esc(pre.join(', ')) + '. Check them below.</p>';
+    save();
+  })();
+
+  function applies(q){
+    var u = D.u;
+    if(q.u && (!u || q.u.split(' ').indexOf(u) < 0)) return false;
+    if(q.r && !(D.req || []).some(function(r){ return q.r.split(' ').indexOf(r) > -1; })) return false;
+    if(q.show && !q.show(Object.assign({}, D, C))) return false;
+    return true;
+  }
+  function optsFor(q){ return q.o.filter(function(o){ return !o[2] || o[2].split(' ').indexOf(D.u) > -1; }); }
+  function needed(q){ return q.need === 1 || (typeof q.need === 'string' && q.need.split(' ').indexOf(D.u) > -1); }
+
+  function render(){
+    var box = $('#form'), html = '', open = false, secOk = true;
+    document.querySelectorAll('[data-q="util"] button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === D.u)); });
+    if(!D.u){ box.innerHTML = '<p class="hint">Pick the utility to start.</p>'; $('#sendSec').hidden = true; EA.sendH(); return; }
+    var u = U[D.u];
+    html += '<p class="hint" style="margin:4px 0 0">' + esc(u.name) + ' · ' + esc(u.form) + '. ' + esc(u.note) + '</p>';
+    Q.forEach(function(q){
+      if(q.sec){
+        if(open) html += '</div></div>';
+        secOk = applies(q); open = secOk;
+        if(secOk) html += '<div class="usec"><h2>' + esc(q.sec) + '</h2><div class="qg">';
+        return;
+      }
+      if(!secOk || !applies(q)) return;
+      var v = val(q.id), cls = 'q' + (q.full || q.t === 'area' || q.t === 'multi' || q.t === 'checks' ? ' full' : '');
+      var lab = '<label class="f" for="q_' + q.id + '">' + esc(q.l) + (needed(q) ? '' : ' <small>(if known)</small>') + '</label>';
+      var hint = q.h ? '<p class="hint" style="margin:4px 0 0">' + esc(q.h) + '</p>' : '';
+      if(q.t === 'note'){ html += '<div class="q full"><p class="hint" style="margin:0">' + esc(q.l) + '</p></div>'; return; }
+      if(q.t === 'opts' || q.t === 'yn' || q.t === 'multi'){
+        var os = q.t === 'yn' ? YN : optsFor(q);
+        html += '<div class="' + cls + '"><label class="f">' + esc(q.l) + '</label><div class="ob" data-id="' + q.id + '" data-multi="' + (q.t === 'multi' ? 1 : 0) + '">' +
+          os.map(function(o){ var on = q.t === 'multi' ? inc(v, o[0]) : v === o[0]; return '<button type="button" data-v="' + esc(o[0]) + '" aria-pressed="' + on + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>' + hint + '</div>';
+      } else if(q.t === 'checks'){
+        html += '<div class="' + cls + '"><label class="f">' + esc(q.l) + '</label>' + q.o.map(function(o){ return '<label class="chk"><input type="checkbox" data-chk="' + q.id + '" value="' + o[0] + '"' + (inc(v, o[0]) ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>'; }).join('') + hint + '</div>';
+      } else if(q.t === 'area'){
+        html += '<div class="' + cls + '">' + lab + '<textarea id="q_' + q.id + '" data-in="' + q.id + '" rows="3" placeholder="' + esc(q.ph || '') + '">' + esc(v || '') + '</textarea>' + hint + '</div>';
+      } else {
+        var type = {date: 'date', tel: 'tel', email: 'email', num: 'text'}[q.t] || 'text';
+        html += '<div class="' + cls + '">' + lab + '<input id="q_' + q.id + '" data-in="' + q.id + '" type="' + type + '"' + (q.t === 'num' ? ' inputmode="decimal"' : '') + ' value="' + esc(v || '') + '" placeholder="' + esc(q.ph || '') + '">' + hint + '</div>';
+      }
+    });
+    if(open) html += '</div></div>';
+    box.innerHTML = html;
+    box.querySelectorAll('[data-in]').forEach(function(el){ el.addEventListener('input', function(){ setVal(el.getAttribute('data-in'), el.value); checkMissing(); }); });
+    box.querySelectorAll('.ob[data-id]').forEach(function(g){
+      g.querySelectorAll('button').forEach(function(b){ b.onclick = function(){
+        var id = g.getAttribute('data-id'), v = b.getAttribute('data-v');
+        if(g.getAttribute('data-multi') === '1'){ var a = (val(id) || []).slice(); var i = a.indexOf(v); if(i > -1) a.splice(i, 1); else a.push(v); setVal(id, a); }
+        else setVal(id, val(id) === v ? '' : v);
+        render();
+      }; });
+    });
+    box.querySelectorAll('[data-chk]').forEach(function(c){ c.onchange = function(){ var id = c.getAttribute('data-chk'); setVal(id, Array.prototype.map.call(box.querySelectorAll('[data-chk="' + id + '"]:checked'), function(x){ return x.value; })); }; });
+    var a = $('#q_svcAddr'); if(a && window.EAGps) EAGps.attach(a, {onFound: function(){ setVal('svcAddr', a.value); var m = a.value.match(/^([^,]+),\s*([^,]+),\s*(?:NY|New York)\s*(\d{5})?/i); if(m){ setVal('svcAddr', m[1]); setVal('svcTown', m[2]); if(m[3]) setVal('svcZip', m[3]); render(); } }});
+    $('#sendSec').hidden = false;
+    $('#make').textContent = D.u === 'nyseg' ? 'Get the NYSEG answers ready to paste' : 'Fill out the ' + u.name + ' form';
+    checkMissing(); EA.sendH();
+  }
+  function missing(){
+    var out = [], secOk = true;
+    Q.forEach(function(q){
+      if(q.sec){ secOk = applies(q); return; }
+      if(!secOk || !applies(q) || !needed(q)) return;
+      var v = val(q.id); if(v == null || v === '' || (Array.isArray(v) && !v.length)) out.push(q.l);
+    });
+    return out;
+  }
+  function checkMissing(){ var m = missing(); $('#missing').textContent = m.length ? 'Still needed: ' + m.join(', ') + '.' : ''; }
+  document.querySelectorAll('[data-q="util"] button').forEach(function(b){ b.onclick = function(){ D.u = b.getAttribute('data-v'); save(); $('#out').hidden = true; render(); }; });
+
+  // ---------- answers as readable text, in each utility's own order ----------
+  function lab(id, v){ var q = byId[id]; if(v == null || v === '') return ''; if(q && (q.t === 'yn')) return v === 'yes' ? 'Yes' : 'No'; if(q && q.o){ var arr = Array.isArray(v) ? v : [v]; return arr.map(function(x){ var o = q.o.filter(function(o){ return o[0] === x; })[0]; return o ? o[1] : x; }).join(', '); } return String(v); }
+  function rows(){
+    var out = [], secOk = true, sec = '';
+    Q.forEach(function(q){
+      if(q.sec){ secOk = applies(q); sec = q.sec; return; }
+      if(!secOk || !applies(q) || q.t === 'note') return;
+      var v = lab(q.id, val(q.id)); if(v) out.push({sec: sec, id: q.id, l: q.l, v: v});
+    });
+    return out;
+  }
+  function addrLine(){ return [val('svcAddr'), val('svcTown'), 'NY ' + (val('svcZip') || '')].filter(Boolean).join(', '); }
+
+  // ---------- Central Hudson: fill their own PDF form ----------
+  function loadScript(src, test){ return new Promise(function(res, rej){ if(test()) return res(); var s = document.createElement('script'); s.src = src; s.onload = function(){ res(); }; s.onerror = function(){ rej(new Error('couldn’t load ' + src.split('/').pop())); }; document.head.appendChild(s); }); }
+  async function cenhudPdf(){
+    await loadScript(PDFLIB, function(){ return !!window.PDFLib; });
+    var bytes = await (await fetch('forms/central-hudson-electrical-data-form.pdf')).arrayBuffer();
+    var doc = await PDFLib.PDFDocument.load(bytes), form = doc.getForm(), d = Object.assign({}, D, C), req = d.req || [];
+    var T = function(n, v){ try{ if(v == null || v === '') return; var f = form.getTextField(n), t = String(v); f.setText(t);
+      var w = f.acroField.getWidgets()[0], r = w.getRectangle(), multi = r.height > 20, size = 10;
+      if(!multi){ while(size > 5 && t.length * size * .5 > r.width - 4) size -= .5; } else { while(size > 6 && t.length * size * .5 > (r.width - 4) * Math.floor(r.height / (size * 1.25))) size -= .5; f.enableMultiline(); }
+      f.setFontSize(size); }catch(e){} };
+    var X = function(n, on){ try{ if(on) form.getCheckBox(n).check(); }catch(e){} };
+    var R = function(n, v){ try{ if(v) form.getRadioGroup(n).select(v); }catch(e){} };
+    var same = d.mailSame !== 'no';
+    T('customer-name', d.custName); T('service-address', d.svcAddr); T('service-address-town', d.svcTown); T('service-address-zip', d.svcZip);
+    T('mailing-address', same ? d.svcAddr : d.mailAddr); T('mailing-address-town', same ? d.svcTown : d.mailTown); T('mailing-address-zip', same ? d.svcZip : d.mailZip);
+    T('customer-phone', d.custPhone); T('customer-cell-phone', d.custCell); T('customer-email', d.custEmail);
+    T('contractor-business-name', d.cBiz); T('electrician-name', d.cName); T('contractor-license-number', d.cLic); T('contractor-address', d.cAddr); T('contractor-town', d.cTown); T('contractor-zip', d.cZip);
+    T('contractor-phone', d.cPhone); T('contractor-cell-phone', d.cCell); T('contractor-fax', d.cFax); T('contractor-email', d.cEmail);
+    R('site-meeting', d.siteMeet); T('description-of-job', d.desc); T('date-desired', usDate(d.dateDesired));
+    X('Residential', d.svcClass === 'res'); X('Commercial', d.svcClass === 'com'); X('Industrial', d.svcClass === 'ind');
+    T('account-number', d.acct); T('existing-meters', d.meters);
+    if(inc(req, 'relocate')){ X('relocate', true); T('relocate-feet', d.poaFeet); }
+    R('service-open-3-wire', d.open3);
+    if(inc(req, 'retire')){ X('retire', true); X('retire-meter', d.retireWhat === 'meter'); X('retire-service', d.retireWhat === 'service'); X('retire-both', d.retireWhat === 'both'); T('retirement-date-requested', usDate(d.retireDate)); }
+    if(inc(req, 'repair')){ var rw = d.repairWhat || []; X('repair', true); X('repair-main-breaker', inc(rw, 'main')); X('repair-entrance-cable', inc(rw, 'cable')); X('repair-main-disconnect', inc(rw, 'disc')); X('repair-riser', inc(rw, 'riser')); X('repair-cng-panel-box', inc(rw, 'panel')); X('repair-other', inc(rw, 'other')); T('repair-other-description', d.repairOther); }
+    if(d.drWho){ R('contractor-tap-on', d.drWho === 'us' ? 'yes' : 'no'); if(d.drWho === 'us') T('contractor-tap-on-license-number', d.tapOnLic || d.cLic); }
+    if(d.barrel === 'yes') X('barrel-lock-present', true);
+    if(inc(req, 'upgrade')){ X('upgrade', true); T('upgrade-amps-from', d.ampsFrom); T('upgrade-amps-to', d.ampsTo); T('additional-meters', d.addMeters); T('total-meters', d.totMeters); R('upgraded-service-under-over', {oh: 'overhead', ug: 'underground'}[d.upOHUG]); }
+    R('existing-service-under-over', {oh: 'overhead', ug: 'underground'}[d.exOHUG]);
+    if(inc(req, 'new')){
+      X('new-service', true); T('new-service-amps', d.newAmps); T('new-service-total-meters', d.newMeters); X('new-service-type-single-phase', d.newPhase === '1'); X('new-service-type-three-phase', d.newPhase === '3');
+      R('new-service-temporary-permanent', d.tempPerm); R('new-service-under-over', {oh: 'overhead', ug: 'underground'}[d.newOHUG]); R('voltage-required', d.newVolts); R('conduit-size', d.conduit);
+      T('service-entrance-conductor-size', d.secSize); T('sets-of-conductors', d.secSets); T('total-connected-kw', d.kwConn); T('demand-kw', d.kwDemand);
+      R('ct-metering-required', d.ct); if(d.ct === 'yes'){ X('location-of-cts-transformer', d.ctLoc === 'transformer'); X('location-of-cts-cabinet', d.ctLoc === 'cabinet'); X('location-of-cts-switchgear', d.ctLoc === 'switchgear'); X('location-of-cts-building-pole', d.ctLoc === 'building'); }
+      T('nearest-splice-box', d.splice); T('nearest-pad-number', d.pad); R('foundation-installed', d.foundation); T('foundation-expected-date', usDate(d.foundDate)); T('date-structure-completed', usDate(d.structDate)); T('distance-to-road', d.roadDist); R('gas-service-wanted', d.gas);
+    }
+    T('nearest-pole-number', d.poleNo); T('intersecting-road', d.intersect); T('directions-to-property', d.directions);
+    T('additional-comments', [d.comments, inc(req, 'other') ? 'Other request: see description.' : ''].filter(Boolean).join(' '));
+    try{ form.updateFieldAppearances(); }catch(e){}
+    var out = await doc.save();
+    return new Blob([out], {type: 'application/pdf'});
+  }
+  function usDate(v){ if(!v) return ''; var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[2] + '/' + m[3] + '/' + m[1] : v; }
+
+  // ---------- National Grid / NYSEG: a filled request in the form's own order ----------
+  async function summaryPdf(title, sub){
+    var r = rows(), html = '', sec = '';
+    r.forEach(function(x){ if(x.sec !== sec){ if(sec) html += '</table>'; sec = x.sec; html += '<h2>' + esc(sec) + '</h2><table>'; } html += '<tr><td>' + esc(x.l) + '</td><td>' + esc(x.v) + '</td></tr>'; });
+    if(sec) html += '</table>';
+    var docHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:Helvetica,Arial,sans-serif;color:#1b2430;font-size:12px}.h{background:#0f1f33;color:#fff;padding:14px 18px;border-bottom:5px solid #eeb500}.h p{margin:0;color:#eeb500;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}.h b{display:block;font-size:19px;margin-top:3px}.h span{color:#c9d5e3;font-size:11.5px}.b{padding:6px 18px}h2{font-size:13.5px;color:#17304f;border-bottom:1px solid #dde3ea;padding-bottom:4px;margin:12px 0 6px;page-break-after:avoid;break-after:avoid}table{border-collapse:collapse;width:100%}td{padding:5px 6px;border-bottom:1px solid #eef2f6;vertical-align:top}td:first-child{color:#5d6b7c;width:45%}</style>' +
+      '<script src="' + H2P + '"><\/script></head><body><div class="h"><p>ElectricAce · utility service request</p><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div><div class="b">' + html +
+      '<p style="color:#5d6b7c;font-size:10.5px;margin-top:14px">Prepared ' + new Date().toLocaleDateString('en-US') + ' by ' + esc(C.cName || 'ElectricAce') + ' · ElectricAce · 845.232.2135</p></div></body></html>';
+    var fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+    fr.style.cssText = 'position:fixed;left:-12000px;top:0;width:816px;height:1056px;border:0'; fr.srcdoc = docHtml; document.body.appendChild(fr);
+    try{
+      await new Promise(function(res, rej){ fr.onload = res; setTimeout(function(){ rej(new Error('timed out')); }, 30000); });
+      var w = fr.contentWindow; for(var i = 0; i < 150 && !w.html2pdf; i++) await new Promise(function(r){ setTimeout(r, 100); });
+      if(!w.html2pdf) throw new Error('the PDF tool could not load (no signal?)');
+      var opts = w.JSON.parse(JSON.stringify({margin: [20, 0, 24, 0], image: {type: 'jpeg', quality: .9}, html2canvas: {scale: 1.6, backgroundColor: '#ffffff', windowWidth: 816}, jsPDF: {unit: 'pt', format: 'letter'}, pagebreak: {mode: ['css', 'legacy'], avoid: ['tr', 'h2']}}));
+      return await w.html2pdf().set(opts).from(fr.contentDocument.body).outputPdf('blob');
+    } finally { fr.remove(); }
+  }
+
+  var file = null, fileUrl = '';
+  $('#make').onclick = async function(){
+    var err = $('#err'), out = $('#out'), u = U[D.u], m = missing(); err.textContent = '';
+    if(m.length){ err.textContent = 'Fill in: ' + m.join(', ') + '.'; return; }
+    var btn = $('#make'), lbl = btn.textContent; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Working…';
+    try{
+      var who = (val('custName') || 'customer').replace(/[^A-Za-z0-9 ]+/g, '').trim().replace(/\s+/g, '-');
+      if(D.u === 'cenhud'){ file = new File([await cenhudPdf()], 'Central-Hudson-Electrical-Data-Form-' + who + '.pdf', {type: 'application/pdf'}); }
+      else if(D.u === 'ngrid'){ file = new File([await summaryPdf('National Grid: Request for Electric Service', addrLine())], 'National-Grid-Service-Request-' + who + '.pdf', {type: 'application/pdf'}); }
+      else { file = new File([await summaryPdf('NYSEG: Upgrade or Relocate request', addrLine())], 'NYSEG-Upgrade-Relocate-' + who + '.pdf', {type: 'application/pdf'}); }
+      if(fileUrl) URL.revokeObjectURL(fileUrl); fileUrl = URL.createObjectURL(file);
+      var canShare = false; try{ canShare = !!(navigator.canShare && navigator.canShare({files: [file]})); }catch(e){}
+      var subj = u.name + ' service request: ' + addrLine() + (val('custName') ? ' (' + val('custName') + ')' : '');
+      var h = '<h3 style="margin-top:16px">' + esc(file.name) + '</h3>';
+      if(D.u === 'nyseg'){
+        h += '<p class="hint">NYSEG takes this online. Open their form and paste each answer in order (tap Copy, then paste).</p>' +
+          '<a class="btn go" href="' + u.url + '" target="_blank" rel="noopener">Open the NYSEG Upgrade / Relocate form ↗</a>' +
+          '<div style="margin-top:12px">' + nysegRows().map(function(x, i){ return '<div class="copyrow"><div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div><button type="button" data-copy="' + i + '">Copy</button></div>'; }).join('') + '</div>' +
+          '<p class="hint" style="margin-top:10px">Questions: NYSEG 800-572-1111.</p>';
+      } else {
+        h += '<p class="hint">Send it to <b>' + esc(u.to) + '</b>. Tap <b>Send by email</b> and pick Mail, then paste the address. Questions: ' + esc(u.phone) + (u.alt ? ' or ' + esc(u.alt) : '') + '.</p>' +
+          (canShare ? '<button class="btn go" type="button" id="share">📤 Send by email (or save to Files)</button>' : '') +
+          '<button class="btn quiet" type="button" id="copyTo">Copy ' + esc(u.to) + '</button>' +
+          '<a class="btn quiet" href="mailto:' + u.to + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Please find the attached ' + u.form + ' for ' + addrLine() + '.\n\n' + (C.cName || '') + '\nElectricAce\n' + (C.cPhone || '845.232.2135')) + '" target="_top">Write the email without the attachment</a>';
+      }
+      h += '<a class="btn quiet" href="' + fileUrl + '" target="_blank" rel="noopener">Open the PDF</a><a class="btn quiet" href="' + fileUrl + '" download="' + esc(file.name) + '">Download the PDF</a>' +
+        '<button class="btn quiet" type="button" id="toOffice">Send a copy to the office</button><p class="hint" id="officeMsg"></p>';
+      out.innerHTML = h; out.hidden = false;
+      var sh = $('#share'); if(sh) sh.onclick = function(){ navigator.share({files: [file], title: subj, text: 'To: ' + u.to + '\n' + subj}).catch(function(e){ if(e && e.name !== 'AbortError') $('#officeMsg').textContent = 'The share menu didn’t open: use Download, then attach it to an email.'; }); };
+      var ct = $('#copyTo'); if(ct) ct.onclick = function(){ copy(u.to, ct); };
+      out.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick = function(){ copy(nysegRows()[+b.getAttribute('data-copy')][1], b); }; });
+      $('#toOffice').onclick = toOffice.bind(null, subj);
+      try{ out.scrollIntoView({behavior: 'smooth', block: 'start'}); }catch(e){} EA.sendH();
+    }catch(e){ err.textContent = 'Couldn’t make the form: ' + e.message + '. Check the signal and try again.'; }
+    btn.disabled = false; btn.textContent = lbl;
+  };
+  function copy(t, b){ var done = function(){ var o = b.textContent; b.textContent = '✓ Copied'; setTimeout(function(){ b.textContent = o; }, 1500); }; try{ navigator.clipboard.writeText(t).then(done, function(){ prompt('Copy:', t); }); }catch(e){ prompt('Copy:', t); } }
+  // NYSEG's online form, field by field in their order
+  function nysegRows(){
+    var d = Object.assign({}, D, C), r = [], P = function(l, v){ if(v != null && v !== '') r.push([l, String(v)]); };
+    var same = d.mailSame !== 'no';
+    P('Full Name', d.custName); P('Email', d.custEmail); P('Phone Number', d.custPhone); P('Alternate Phone Number', d.custAlt);
+    P('Owner Name', d.custName); P('Owner mailing Address', same ? d.svcAddr : d.mailAddr); P('City', same ? d.svcTown : d.mailTown); P('Zip Code', same ? d.svcZip : d.mailZip);
+    P('Service Address', d.svcAddr); P('Service City', d.svcTown); P('Service Zip Code', d.svcZip);
+    P('Select Requesting Service', 'Electric');
+    P('Contract Account Number', d.acct); P('Service Class', lab('svcClass', d.svcClass)); P('Generator', lab('generator', d.generator)); P('Smart Meter Install?', lab('smart', d.smart));
+    P('Electric Meter number', d.meters); P('Amps', [d.ampsFrom, d.ampsTo].filter(Boolean).join(' to ')); P('Phase', d.phase === '3' ? '3' : d.phase ? '1' : ''); P('Voltage', d.volts);
+    P('Underground', d.upOHUG === 'ug' || d.exOHUG === 'ug' ? 'Yes' : ''); P('3-Wire or Triplex', d.open3 === 'yes' ? '3-Wire' : d.open3 === 'no' ? 'Triplex' : ''); P('Overhead', d.upOHUG === 'oh' || d.exOHUG === 'oh' ? 'Yes' : '');
+    P('Point of Attachment Moving?', lab('poaMove', d.poaMove)); P('Where will the point of attachment be moving to?', [d.poaWhere, d.poaFeet ? d.poaFeet + ' ft' : ''].filter(Boolean).join(', '));
+    P('Pole on Your Property?', lab('poleOnProp', d.poleOnProp)); P('Is Meter Location Changing?', lab('meterMove', d.meterMove)); P('Where is the meter location changing to?', d.meterWhere);
+    P('Current Service Going Over Roof?', lab('overRoof', d.overRoof)); P('Current Service Over Road?', lab('overRoad', d.overRoad)); P('Nearest Intersection', d.intersect);
+    P('Increase in Load?', lab('loadUp', d.loadUp)); P('What changes to the load will be made?', d.loadChange); P('Square Footage', d.sqft); P('Jumper Kit', d.jumper);
+    P('Email Forms to send forms', d.cEmail); P('Electric Contractor Name', [d.cName, d.cBiz].filter(Boolean).join(', ')); P('Electric Contractor Phone Number', d.cPhone);
+    P('Please describe what is being performed', d.desc + (d.comments ? ' ' + d.comments : '')); P('Do you have a building permit?', lab('permit', d.permit));
+    return r;
+  }
+  async function toOffice(subj){
+    var msg = $('#officeMsg'), b = $('#toOffice'); b.disabled = true; msg.textContent = 'Sending…';
+    try{
+      var fd = new FormData();
+      fd.append('access_key', OFFICE_KEY); fd.append('subject', 'Copy: ' + subj); fd.append('from_name', 'ElectricAce Staff Wiki');
+      fd.append('message', rows().map(function(x){ return x.l + ': ' + x.v; }).join('\n')); fd.append('attachment', file, file.name);
+      var r = await fetch('https://api.web3forms.com/submit', {method: 'POST', body: fd}), j = await r.json().catch(function(){ return {}; });
+      msg.textContent = j.success ? 'Sent to the office.' : 'The office copy didn’t send (' + (j.message || r.status) + ').';
+    }catch(e){ msg.textContent = 'The office copy didn’t send: no signal?'; }
+    b.disabled = false; EA.sendH();
+  }
+  $('#clear').onclick = function(){
+    var b = $('#clear');
+    if(!b.dataset.armed){ b.dataset.armed = '1'; b.textContent = 'Tap again to clear the job answers (contractor info stays)'; setTimeout(function(){ delete b.dataset.armed; b.textContent = 'Start a new request (clear the job answers)'; }, 4000); return; }
+    var u = D.u; D = {u: u}; save(); $('#out').hidden = true; $('#pre').innerHTML = ''; delete b.dataset.armed; b.textContent = 'Start a new request (clear the job answers)'; render(); window.scrollTo(0, 0);
+  };
+  render();
+})();
+</script>
+</body>
+</html>
