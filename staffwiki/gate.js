@@ -105,6 +105,9 @@
     fillContacts();
     if(EMBED){
       try{ new ResizeObserver(sendH).observe(document.body); }catch(e){ setInterval(sendH, 800); }
+      // coming back from sleep: re-send the height so the embed isn't left too short or blank
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(sendH, 50); });
+      window.addEventListener('pageshow', function(){ setTimeout(sendH, 50); });
       setTimeout(sendH, 300); toTop();
       document.querySelectorAll('details').forEach(function(d){ d.addEventListener('toggle', sendH); });
     }

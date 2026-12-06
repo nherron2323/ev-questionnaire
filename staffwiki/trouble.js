@@ -38,9 +38,47 @@
   var S = null;   // the test in progress
 
   function node(flow, id){ var f = FLOWS[flow]; return (f && f.steps[id]) || COMMON[id]; }
+  // ---------- photo store: photos live in IndexedDB (lots of room); localStorage keeps only small references ----------
+  // (localStorage holds about 5 MB; a test with photos used to overflow it, so the saved test lost its photos and
+  //  could come back broken after the phone slept and the browser reloaded the page)
+  var PDB = (function(){
+    var ok = !!window.indexedDB, dbp = null;
+    function db(){ return dbp || (dbp = new Promise(function(res, rej){ var r = indexedDB.open('ea-photos', 1); r.onupgradeneeded = function(){ r.result.createObjectStore('p'); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ ok = false; rej(r.error); }; })); }
+    function tx(mode, fn){ return db().then(function(d){ return new Promise(function(res){ var t = d.transaction('p', mode), st = t.objectStore('p'), out = fn(st); t.oncomplete = function(){ res(out && out.result); }; t.onerror = t.onabort = function(){ res(null); }; }); }).catch(function(){ return null; }); }
+    return {
+      ok: function(){ return ok; },
+      put: function(k, v){ return tx('readwrite', function(st){ st.put({v: v, t: Date.now()}, k); }); },
+      get: function(k){ return tx('readonly', function(st){ return st.get(k); }).then(function(r){ return r ? r.v : null; }); },
+      prune: function(days){ var cut = Date.now() - days * 864e5; return tx('readwrite', function(st){ var c = st.openCursor(); c.onsuccess = function(){ var cur = c.result; if(!cur) return; if(!cur.value || cur.value.t < cut) cur.delete(); cur.continue(); }; }); }
+    };
+  })();
+  var REF = new Map();
+  function pack(obj){
+    if(!PDB.ok()) return JSON.stringify(obj);
+    return JSON.stringify(obj, function(k, v){
+      if(typeof v === 'string' && v.length > 1500 && v.indexOf('data:image') === 0){
+        var id = REF.get(v);
+        if(!id){ id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); REF.set(v, id); PDB.put(id, v); }
+        return 'idb:' + id;
+      }
+      return v;
+    });
+  }
+  function unpack(o){   // swap 'idb:' references back to the photos
+    var jobs = [];
+    (function walk(x){
+      if(Array.isArray(x)){ for(var i = 0; i < x.length; i++){ if(typeof x[i] === 'string' && x[i].indexOf('idb:') === 0){ (function(arr, j, id){ jobs.push(PDB.get(id).then(function(v){ arr[j] = v; if(v) REF.set(v, id); })); })(x, i, x[i].slice(4)); } else walk(x[i]); } }
+      else if(x && typeof x === 'object'){ Object.keys(x).forEach(function(k){ var v = x[k]; if(typeof v === 'string' && v.indexOf('idb:') === 0) jobs.push(PDB.get(v.slice(4)).then(function(d){ x[k] = d; if(d) REF.set(d, v.slice(4)); })); else walk(v); }); }
+    })(o);
+    return Promise.all(jobs).then(function(){
+      (function clean(x){ if(Array.isArray(x)){ for(var i = x.length - 1; i >= 0; i--){ if(x[i] === null && typeof x[i] !== 'number') x.splice(i, 1); else clean(x[i]); } } else if(x && typeof x === 'object') Object.keys(x).forEach(function(k){ clean(x[k]); }); })(o);
+      return o;
+    });
+  }
   function save(){
     if(!S) { try{ localStorage.removeItem(SKEY); }catch(e){} return; }
-    try{ localStorage.setItem(SKEY, JSON.stringify(S)); }
+    S.savedAt = Date.now();
+    try{ localStorage.setItem(SKEY, pack(S)); }
     catch(e){ try{ var lite = JSON.parse(JSON.stringify(S)); lite.log.forEach(function(l){ l.photos = []; }); lite.pending = []; lite.endPhotos = []; lite.intake = {plate:[], equip:[], issue:[]}; lite.intakeDone = false; localStorage.setItem(SKEY, JSON.stringify(lite)); }catch(e2){} }
   }
   function load(){ try{ return JSON.parse(localStorage.getItem(SKEY) || 'null'); }catch(e){ return null; } }
@@ -151,6 +189,7 @@
   var PKEY = 'ea-unit-' + location.pathname.split('/').pop();
   var P = (function(){ try{ return JSON.parse(localStorage.getItem(PKEY) || 'null'); }catch(e){ return null; } })() || {};
   P.intake = P.intake || {plate:[], equip:[], issue:[]}; P.unit = P.unit || null;
+  var PREADY = unpack(P).then(function(){ var box = document.querySelector('.tg-unitsec'); if(box && box.parentNode && window.__eaUnitRefresh) window.__eaUnitRefresh(); });
   if(P.unit && P.unit.reidentify && P.unit.ocrText && OCRX){   // plate handed over from another page: read its text with this page's brands
     var ri = identify(P.unit.ocrText), pu = P.unit; delete pu.reidentify;
     pu.brand = ri.brand || pu.brand || ''; pu.series = ri.series || '';
@@ -158,7 +197,7 @@
     pu.other = null; pu.status = (pu.brand ? 'Plate brought over: ' + pu.brand + '. ' : 'Plate brought over. Pick the brand below. ') + 'Check the model and serial, or tap Read again.';
   }
   function saveP(){
-    try{ localStorage.setItem(PKEY, JSON.stringify(P)); }
+    try{ localStorage.setItem(PKEY, pack(P)); }
     catch(e){ try{ localStorage.setItem(PKEY, JSON.stringify({intake:{plate:[], equip:[], issue:[]}, unit:P.unit})); }catch(e2){} }
   }
   function clearP(){ P.intake = {plate:[], equip:[], issue:[]}; P.unit = null; saveP(); unitChanged(); }
@@ -703,15 +742,30 @@
     }
     if(INTAKE){
       var card0 = $('main .card'); card0.insertBefore(unitSection(), host.nextSibling);
+      window.__eaUnitRefresh = function(){ var o = $('.tg-unitsec'); if(o) o.replaceWith(unitSection()); EA.sendH(); };
       var sh2 = card0.querySelector('.symptoms h2'); if(sh2) sh2.textContent = '3. What are you seeing?';
     }
+    try{ PDB.prune(21); }catch(e){}
     var saved = load();
     if(saved && saved.flow && FLOWS[saved.flow] && (saved.log.length || saved.job.customer)){
       var bar = document.createElement('div'); bar.className = 'callout warn tg-resume';
       bar.innerHTML = '<b>Test in progress:</b> ' + esc(FLOWS[saved.flow].title) + (saved.job.address ? ' at ' + esc(saved.job.address) : '') + ' (' + saved.log.length + ' steps logged). ' +
         '<button type="button" class="btn go" data-r>Resume</button> <button type="button" class="btn quiet" data-d>Discard</button>';
       var card = $('main .card'); card.insertBefore(bar, host.nextSibling); refEls.push(bar);
-      $('[data-r]', bar).onclick = function(){ S = saved; bar.remove(); if(S.finding && S.cur && node(S.flow, S.cur) && node(S.flow, S.cur).end) endScreen(node(S.flow, S.cur)); else if(S.cur) go(S.cur); else if(INTAKE && S.job.address && S.intake) intakeScreen(); else jobScreen(); showGuide(true); };
+      var resume = function(){
+        bar.remove();
+        unpack(saved).then(function(h){
+          S = h;
+          if(S.finding && S.cur && node(S.flow, S.cur) && node(S.flow, S.cur).end) endScreen(node(S.flow, S.cur));
+          else if(S.cur) go(S.cur);
+          else if(INTAKE && S.job.address && S.intake) intakeScreen();
+          else jobScreen();
+          showGuide(true);
+        });
+      };
+      $('[data-r]', bar).onclick = resume;
+      // the phone slept and the browser reloaded the page: put the tech straight back where they were
+      if(saved.savedAt && Date.now() - saved.savedAt < 12 * 3600e3) resume();
       $('[data-d]', bar).onclick = function(){ try{ localStorage.removeItem(SKEY); }catch(e){} bar.remove(); EA.sendH(); };
     }
   });

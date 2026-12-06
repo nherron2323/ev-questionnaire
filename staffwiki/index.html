@@ -7,8 +7,8 @@
 <title>Staff Wiki — ElectricAce</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261204d">
-<script src="gate.js?v=20261204d"></script>
+<link rel="stylesheet" href="wiki.css?v=20261205a">
+<script src="gate.js?v=20261205a"></script>
 <style>
 #lock{max-width:420px;margin:0 auto}
 #lock h2{margin:0 0 4px;font-size:21px}
@@ -40,6 +40,7 @@
   <section id="menu" hidden>
     <div class="top"><h2>What are you working on?</h2><button class="btn quiet" id="signout" type="button">Sign out</button></div>
 
+    <div id="pickup"></div>
     <h3 class="grp">Before the job</h3>
     <div class="tiles">
       <a class="tile" href="../site-visit/" target="_blank" rel="noopener">
@@ -100,7 +101,18 @@
 <script>
 (function(){
   var lock = document.getElementById('lock'), menu = document.getElementById('menu'), err = document.getElementById('err'), pw = document.getElementById('pw');
-  function show(signed){ lock.hidden = signed; menu.hidden = !signed; if(!signed) setTimeout(function(){ pw.focus(); }, 50); EA.sendH(); }
+  // a test still in progress (e.g. the phone slept and the page reloaded): offer to pick it up
+  function pickup(){
+    var box = document.getElementById('pickup'), out = [], names = {'hvac-troubleshooting.html':'HVAC troubleshooting', 'generator-troubleshooting.html':'Generator troubleshooting', 'electrical-troubleshooting.html':'Electrical troubleshooting'};
+    Object.keys(names).forEach(function(f){
+      try{ var st = JSON.parse(localStorage.getItem('ea-trouble-' + f) || 'null');
+        if(st && st.flow && (st.log && st.log.length || st.job && st.job.customer) && (!st.savedAt || Date.now() - st.savedAt < 3 * 864e5))
+          out.push('<a class="btn go" style="display:block;margin-top:8px;text-decoration:none" href="' + f + '">Pick up your ' + names[f] + (st.job && st.job.address ? ' at ' + String(st.job.address).replace(/[<>&"]/g, '') : '') + ' (' + (st.log ? st.log.length : 0) + ' steps) \u2192</a>');
+      }catch(e){}
+    });
+    box.innerHTML = out.length ? '<div class="callout warn" style="margin:0 0 16px"><b>Test in progress</b>' + out.join('') + '</div>' : '';
+  }
+  function show(signed){ if(signed) pickup(); lock.hidden = signed; menu.hidden = !signed; if(!signed) setTimeout(function(){ pw.focus(); }, 50); EA.sendH(); }
   show(EA.ok());
   lock.addEventListener('submit', async function(e){
     e.preventDefault(); err.textContent = '';
