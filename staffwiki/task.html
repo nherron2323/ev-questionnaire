@@ -7,9 +7,9 @@
 <title>Task Detail — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261207c">
-<script src="gate.js?v=20261207c" data-gate></script>
-<script src="../site-visit/gps.js?v=20261207c"></script>
+<link rel="stylesheet" href="wiki.css?v=20261207d">
+<script src="gate.js?v=20261207d" data-gate></script>
+<script src="../site-visit/gps.js?v=20261207d"></script>
 <style>
 #lock[hidden],#form[hidden],#done[hidden],#share[hidden]{display:none}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
@@ -34,16 +34,24 @@ fieldset{border:0;padding:0;margin:0}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .lockcard{max-width:420px}
+.omenu{display:grid;gap:12px}
+.omenu button{display:flex;gap:14px;align-items:center;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:16px;font:inherit;cursor:pointer;color:var(--ink,#1b2430)}
+.omenu button:hover{border-color:var(--amber,#eeb500)}
+.omenu .oi{font-size:26px;line-height:1}
+.omenu b{display:block;font-size:16px}
+.omenu small{color:var(--muted);font-size:13px}
+.oback{background:none;border:0;padding:0;margin:0 0 12px;color:var(--navy2,#17304f);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+#ekFrame{display:block;width:100%;height:1400px;border:0;border-radius:12px;background:#f6f5f1}
 </style>
 </head>
 <body>
 <div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
-<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Task detail</h1><p>Write up a task with photos for a staffer on short notice. It makes a PDF you can save to Files or send straight to them.</p></div></header>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Office tools</h1><p>Task detail write-ups for staffers, and the Eklund generator price sheet. Office password required.</p></div></header>
 
 <main><div class="wrap"><div class="card">
   <form id="lock" class="lockcard" novalidate>
     <h2 style="margin:0 0 6px">Office password</h2>
-    <p class="hint" style="margin:0 0 12px">Task Detail is for Nick, Mary and Carter.</p>
+    <p class="hint" style="margin:0 0 12px">For Nick, Mary and Carter: Task detail and Eklund pricing.</p>
     <label class="f" for="tpw">Password</label>
     <input id="tpw" type="password" autocomplete="current-password">
     <label style="display:flex;gap:8px;align-items:center;margin:12px 0;font-size:14px"><input id="tkeep" type="checkbox" style="width:18px;height:18px"> Keep me signed in on this phone</label>
@@ -51,7 +59,28 @@ fieldset{border:0;padding:0;margin:0}
     <div class="err" id="lerr" role="alert"></div>
   </form>
 
+  <div id="omenu" hidden>
+    <h2 style="margin:0 0 4px">Office tools</h2>
+    <p class="hint" style="margin:0 0 14px">Pick what you need.</p>
+    <div class="omenu">
+      <button type="button" id="goTask"><span class="oi">📝</span><span><b>Task detail</b><small>Write up a task with photos for a staffer and make a PDF.</small></span></button>
+      <button type="button" id="goEk"><span class="oi">⚡</span><span><b>Eklund generator pricing</b><small>EFM resale and direct-sale Generac pricing, with the sizer.</small></span></button>
+    </div>
+  </div>
+
+  <div id="ek" hidden>
+    <button type="button" class="oback" data-back>← Office tools</button>
+    <form id="ekpw" class="lockcard" hidden novalidate>
+      <p class="hint" style="margin:0 0 10px">Enter the office password once more to open the pricing on this phone.</p>
+      <label class="f" for="ekp">Password</label><input id="ekp" type="password" autocomplete="current-password">
+      <button class="btn go" type="submit" style="width:100%;margin-top:12px">Open pricing</button>
+    </form>
+    <p class="err" id="ekerr" role="alert"></p>
+    <iframe id="ekFrame" title="Eklund generator pricing" hidden></iframe>
+  </div>
+
   <form id="form" novalidate hidden>
+    <button type="button" class="oback" data-back>← Office tools</button>
     <div class="grid">
       <div><label class="f" for="by">Created by</label><select id="by"><option value="">Choose…</option><option>Nick</option><option>Mary</option><option>Carter</option></select></div>
       <div><label class="f" for="to">Assign to</label><input id="to" type="text"></div>
@@ -122,13 +151,56 @@ fieldset{border:0;padding:0;margin:0}
   var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   async function sha(t){ var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TSALT + t)); return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2, '0'); }).join(''); }
   function unlocked(){ try{ return (localStorage.getItem(TKEY) || sessionStorage.getItem(TKEY)) === THASH; }catch(e){ return false; } }
-  function show(){ var u = unlocked(); $('lock').hidden = u; $('form').hidden = !u; EA.sendH(); }
+  var VIEW = '', EKSALT = 'electricace-eklund-v1:', EKKEY = 'ea-eklund-k';
+  function show(){
+    var u = unlocked();
+    $('lock').hidden = u;
+    $('omenu').hidden = !u || VIEW !== '';
+    $('form').hidden = !u || VIEW !== 'task'; if(VIEW !== 'task') $('done').hidden = true;
+    $('ek').hidden = !u || VIEW !== 'ek';
+    EA.sendH();
+  }
+  function go(v){ VIEW = v; try{ sessionStorage.setItem('ea-office-view', v); }catch(e){} show(); if(v === 'ek') openEk(); EA.toTop(); window.scrollTo(0, 0); }
+  document.querySelectorAll('[data-back]').forEach(function(b){ b.onclick = function(){ go(''); }; });
+  async function ekKeyFrom(pw){ var raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(EKSALT + pw)); return btoa(String.fromCharCode.apply(null, new Uint8Array(raw))); }
+  function ekStored(){ try{ return localStorage.getItem(EKKEY) || sessionStorage.getItem(EKKEY); }catch(e){ return null; } }
+  function ekStore(k, keep){ try{ (keep ? localStorage : sessionStorage).setItem(EKKEY, k); }catch(e){} }
+  async function openEk(){
+    var k = ekStored(), f = $('ekFrame'); $('ekerr').textContent = '';
+    if(!k){ $('ekpw').hidden = false; f.hidden = true; EA.sendH(); return; }
+    $('ekpw').hidden = true;
+    if(f.dataset.on) { f.hidden = false; EA.sendH(); return; }
+    try{
+      var enc = await (await fetch('eklund.enc?v=20261207d', {cache: 'no-cache'})).json();
+      var b = function(t){ return Uint8Array.from(atob(t), function(c){ return c.charCodeAt(0); }); };
+      var key = await crypto.subtle.importKey('raw', b(k), 'AES-GCM', false, ['decrypt']);
+      var html = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b(enc.iv)}, key, b(enc.ct)));
+      html = html.replace('__SIZER_URL__', new URL('../generator/?eklund=1', location.href).href);
+      f.srcdoc = html; f.dataset.on = '1'; f.hidden = false; EA.sendH();
+    }catch(e){
+      try{ localStorage.removeItem(EKKEY); sessionStorage.removeItem(EKKEY); }catch(x){}
+      $('ekpw').hidden = false; $('ekerr').textContent = 'Couldn’t open the pricing. Enter the password again (and check the signal).'; EA.sendH();
+    }
+  }
+  window.addEventListener('message', function(e){
+    var f = $('ekFrame'); if(!f || e.source !== f.contentWindow || !e.data) return;
+    if(e.data.type === 'ek-height' && e.data.h > 300){ f.style.height = Math.min(e.data.h + 4, 20000) + 'px'; EA.sendH(); }
+  });
+  $('ekpw').onsubmit = async function(e){
+    e.preventDefault(); var pw = $('ekp').value;
+    if(await sha(pw) !== THASH){ $('ekerr').textContent = 'That password isn’t right.'; return; }
+    ekStore(await ekKeyFrom(pw), !!localStorage.getItem(TKEY)); $('ekp').value = ''; openEk();
+  };
+  $('goTask').onclick = function(){ go('task'); };
+  $('goEk').onclick = function(){ go('ek'); };
+  try{ VIEW = sessionStorage.getItem('ea-office-view') || ''; }catch(e){}
   $('lock').onsubmit = async function(e){
     e.preventDefault(); $('lerr').textContent = '';
     var h = await sha($('tpw').value);
     if(h !== THASH){ $('lerr').textContent = 'That password isn’t right.'; return; }
     try{ ($('tkeep').checked ? localStorage : sessionStorage).setItem(TKEY, h); }catch(x){}
-    $('tpw').value = ''; show();
+    ekStore(await ekKeyFrom($('tpw').value), $('tkeep').checked);
+    $('tpw').value = ''; VIEW = ''; show();
   };
 
   EA.staffPicker($('to'));
@@ -266,7 +338,7 @@ fieldset{border:0;padding:0;margin:0}
     document.querySelectorAll('input[name=pri]').forEach(function(r){ r.checked = r.value === 'Today'; });
     shots = []; drawShots(); saveDraft(); $('done').hidden = true; $('form').hidden = false; EA.sendH(); window.scrollTo(0, 0);
   };
-  show();
+  show(); if(VIEW === 'ek' && unlocked()) openEk();
 })();
 </script>
 </body>

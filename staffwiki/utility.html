@@ -7,9 +7,9 @@
 <title>Utility Service Request — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261207c">
-<script src="gate.js?v=20261207c" data-gate></script>
-<script src="../site-visit/gps.js?v=20261207c"></script>
+<link rel="stylesheet" href="wiki.css?v=20261207d">
+<script src="gate.js?v=20261207d" data-gate></script>
+<script src="../site-visit/gps.js?v=20261207d"></script>
 <style>
 .usec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 .usec h2{font-size:18px;margin:0 0 4px}
@@ -583,7 +583,7 @@
       msg.textContent = 'Answers copied. On NYSEG’s page tap your Fill NYSEG bookmark.';
     };
     var setBm = function(){ var a = $('#nyBm'); if(a && bmCode) a.href = bmCode; };
-    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261207c').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
+    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261207d').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
     $('#nyBm').onclick = function(e){ e.preventDefault(); msg.textContent = 'Drag this button to your bookmarks bar instead of clicking it.'; };
     $('#nyBmCopy').onclick = function(){ if(!bmCode){ msg.textContent = 'Still loading: try again in a second.'; return; } copy(bmCode, $('#nyBmCopy')); try{ localStorage.setItem('ea-nyseg-bm', '1'); }catch(e){} };
   }

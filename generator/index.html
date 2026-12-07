@@ -182,6 +182,16 @@
   html.embedded header{border-radius:14px 14px 0 0;padding:24px 20px 64px}
   html.embedded main{padding-bottom:16px}
 </style>
+<script>
+/* Eklund pricing sheet mode (?eklund=1, opened inside the staff-only price sheet): no booking form, full breakdown, and a button that sends the size back to the price sheet. */
+var EK_MODE = /[?&]eklund=1/.test(location.search);
+if(EK_MODE){
+  try{ window.confirm = function(){ return true; }; }catch(e){}
+  document.write('<style>#schedule{display:none!important}.breakdown.locked table{filter:none!important;user-select:auto!important;pointer-events:auto!important}.breakdown.locked .lock-overlay{display:none!important}'+
+    '.use-size{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px;padding:16px;border-radius:12px;background:#e6f0e8;border:1px solid #b9d3c0}.use-size b{flex-basis:100%;font-size:15px}'+
+    '.use-size button{font:inherit;font-weight:600;font-size:16px;padding:12px 18px;border-radius:10px;border:0;background:#2f6b3f;color:#fff;cursor:pointer}.use-size span{font-size:13.5px;color:#41524a;flex-basis:100%}</style>');
+}
+</script>
 </head>
 <body>
 <div class="logobar">
@@ -1008,6 +1018,13 @@ if(EA_EMBED){
     lastRec = pick ? pick[0]+' kW' : '60+ kW';
     lastExisting = existingTxt;
     refreshSummary();
+    if(EK_MODE){
+      let box = document.getElementById('ekUse');
+      if(!box){ box = document.createElement('div'); box.id = 'ekUse'; box.className = 'use-size'; const hero = document.querySelector('#resultsStep .result-hero'); hero.parentNode.insertBefore(box, hero.nextSibling); }
+      const kwPick = pick ? pick[0] : 60, ats = document.getElementById('sAts').textContent;
+      box.innerHTML = '<b>Use this on the price sheet?</b><button type="button">Use ' + (pick ? kwPick : '60+') + ' kW' + (ats && ats !== 'TBD on site' ? ' + ' + ats.replace(/</g,'&lt;') : '') + '</button><span>Fills in the size and transfer switch on the Eklund price sheet.</span>';
+      box.querySelector('button').onclick = () => eaToParent({type:'eklund-size', kw: kwPick, plus: !pick, ats: ats});
+    }
   }
   const SUBMIT_EMAIL = 'websizing@electricace.com';
   const WEB3FORMS_KEY = '1c84c9a4-7d4a-4b53-951d-da0dab6c6be7';
