@@ -7,9 +7,9 @@
 <title>Utility Service Request — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261207a">
-<script src="gate.js?v=20261207a" data-gate></script>
-<script src="../site-visit/gps.js?v=20261207a"></script>
+<link rel="stylesheet" href="wiki.css?v=20261207b">
+<script src="gate.js?v=20261207b" data-gate></script>
+<script src="../site-visit/gps.js?v=20261207b"></script>
 <style>
 .usec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 .usec h2{font-size:18px;margin:0 0 4px}
@@ -72,7 +72,7 @@
   var U = {
     cenhud: {name: 'Central Hudson', to: 'NewBusinessDesk@cenhud.com', phone: '845-452-2700', alt: '800-527-2714', form: 'Electrical Data Form', note: 'A job # isn’t issued unless every field is complete, and the account must be in good standing.'},
     nyseg: {name: 'NYSEG', to: '', phone: '800-572-1111', form: 'Upgrade or Relocate request (online)', url: 'https://www.nyseg.com/account/moving/upgradeorrelocate', note: 'NYSEG takes this request on its website, not by email. The answers below are in the same order as their form, each with a Copy button.'},
-    ngrid: {name: 'National Grid', to: 'CustomerElectricConnectionsUNY@NationalGrid.com', cc: 'hello@electricace.com', phone: '800-260-0054', form: 'Request for Electric and Gas Service', note: 'Incomplete disconnect / reconnect requests are returned, and no work starts before a work order number is issued.'}
+    ngrid: {name: 'National Grid', to: 'CustomerElectricConnectionsUNY@NationalGrid.com', cc: 'hello@electricace.com', phone: '800-260-0054', form: 'Request for Electric and Gas Service form', note: 'Fills in National Grid\u2019s own form. Incomplete disconnect / reconnect requests are returned, and no work starts before a work order number is issued.'}
   };
   // request types. u = which utilities offer it
   var REQ = [['upgrade','Upgrade service'],['relocate','Relocate service / meter'],['new','New service'],['repair','Repair (no upgrade)'],['retire','Retire meter / service'],['conversion','Conversion','ngrid'],['demo','Demolition cut / rebuild','ngrid'],['other','Other']];
@@ -98,6 +98,7 @@
     {id: 'svcTown', t: 'text', l: 'Town', need: 1},
     {id: 'svcZip', t: 'text', l: 'Zip', need: 1},
     {id: 'lot', t: 'text', l: 'Lot # (new construction)', u: 'ngrid', r: 'new'},
+    {id: 'ng911', t: 'text', l: 'If first home on the street, nearest 911 address', u: 'ngrid', r: 'new', full: 1},
     {id: 'mailSame', t: 'yn', l: 'Is the mailing address the same as the service address?', full: 1},
     {id: 'mailAddr', t: 'text', l: 'Mailing address', show: function(d){ return d.mailSame === 'no'; }},
     {id: 'mailTown', t: 'text', l: 'Mailing town', show: function(d){ return d.mailSame === 'no'; }},
@@ -115,6 +116,7 @@
     {id: 'volts', t: 'opts', l: 'Voltage', o: [['120/240','120/240'],['120/208','120/208'],['277/480','277/480']], r: 'upgrade relocate repair other'},
     {id: 'open3', t: 'yn', l: 'Is the service open 3-wire (not triplex)?', r: 'upgrade relocate repair'},
     {id: 'curMeters', t: 'num', l: 'Number of current meters', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngRemove', t: 'num', l: 'How many meters are being removed?', u: 'ngrid', r: 'upgrade relocate'},
     {id: 'meterInOut', t: 'opts', l: 'Meter is', u: 'ngrid', o: [['out','Outside'],['in','Inside']], r: 'upgrade relocate'},
     {id: 'kwBefore', t: 'num', l: 'Load before (kW)', u: 'ngrid', r: 'upgrade'},
 
@@ -134,6 +136,7 @@
     {id: 'poaWhere', t: 'text', l: 'Where is it moving to?', show: function(d){ return d.poaMove === 'yes'; }, u: 'nyseg ngrid'},
     {id: 'meterMove', t: 'yn', l: 'Is the meter location changing?', u: 'nyseg ngrid'},
     {id: 'meterWhere', t: 'text', l: 'Where is the meter moving to (and how far)?', show: function(d){ return d.meterMove === 'yes'; }, u: 'nyseg ngrid'},
+    {id: 'meterFeet', t: 'num', l: 'About how many feet is the meter moving?', show: function(d){ return d.meterMove === 'yes'; }, u: 'ngrid'},
 
     {sec: 'New service', r: 'new conversion demo'},
     {id: 'newAmps', t: 'num', l: 'Amps', need: 1},
@@ -154,7 +157,9 @@
     {id: 'distPole', t: 'num', l: 'Distance from the pole line / transformer pad to the point of attachment (ft)', u: 'ngrid', full: 1},
     {id: 'sameSide', t: 'yn', l: 'Is the feeding pole / pad on the same side of the street?', u: 'ngrid'},
     {id: 'foundation', t: 'yn', l: 'Is the foundation installed?', u: 'cenhud ngrid'},
-    {id: 'foundDate', t: 'date', l: 'Expected foundation date', show: function(d){ return d.foundation === 'no'; }, u: 'cenhud'},
+    {id: 'foundDate', t: 'date', l: 'Expected foundation date', show: function(d){ return d.foundation === 'no'; }, u: 'cenhud ngrid'},
+    {id: 'ngFramed', t: 'opts', l: 'Structure will be', o: [['framed','Framed'],['delivered','Delivered']], u: 'ngrid'},
+    {id: 'ngFramedDate', t: 'date', l: 'Framed / delivered by', u: 'ngrid', show: function(d){ return !!d.ngFramed; }},
     {id: 'structDate', t: 'date', l: 'Date structure completed', u: 'cenhud'},
     {id: 'roadDist', t: 'num', l: 'Distance to structure from the road (ft)', u: 'cenhud'},
     {id: 'driveway', t: 'yn', l: 'Is the driveway cut in?', u: 'ngrid'},
@@ -168,6 +173,7 @@
     {id: 'retireWhat', t: 'opts', l: 'Retire', o: [['meter','Meter'],['service','Service'],['both','Both']]},
     {id: 'retireDate', t: 'date', l: 'Date requested'},
     {id: 'retireMeters', t: 'text', l: 'Meter numbers to be removed', u: 'ngrid'},
+    {id: 'ngDemoType', t: 'opts', l: 'Demolition', u: 'ngrid', r: 'demo', o: [['cut','Cut only, no rebuild'],['rebuild','Cut and rebuild']]},
 
     {sec: 'Disconnect / reconnect', r: 'upgrade relocate repair other'},
     {id: 'drWho', t: 'opts', l: 'Who does the disconnect / reconnect?', o: [['utility','Utility appointment'],['us','We do it (tap-on list / Connects member)']], full: 1, v: 'drFromVisit'},
@@ -181,14 +187,26 @@
     {id: 'cenhudNote', t: 'note', u: 'cenhud', l: 'Central Hudson contractor disconnect / reconnects must be single phase 120/240 V, overhead, one meter only.'},
 
     {sec: 'Site'},
+    {id: 'ngBeen', t: 'yn', l: 'Have you been to the site?', u: 'ngrid', r: 'upgrade relocate'},
     {id: 'siteMeet', t: 'yn', l: 'Is a site meeting needed?', u: 'cenhud ngrid'},
+    {id: 'ngDesigner', t: 'yn', l: 'Need to meet a National Grid designer on site?', u: 'ngrid', r: 'upgrade relocate'},
     {id: 'poleNo', t: 'text', l: 'Nearest pole #', u: 'cenhud'},
     {id: 'splice', t: 'text', l: 'Nearest splice box #', u: 'cenhud', r: 'new conversion demo'},
     {id: 'pad', t: 'text', l: 'Nearest pad #', u: 'cenhud', r: 'new conversion demo'},
     {id: 'poleOnProp', t: 'yn', l: 'Is the pole on the customer’s property?', u: 'nyseg'},
     {id: 'overRoof', t: 'yn', l: 'Does the current service go over a roof?', u: 'nyseg ngrid', r: 'upgrade relocate repair other'},
     {id: 'overRoad', t: 'yn', l: 'Does the current service cross a road?', u: 'nyseg', r: 'upgrade relocate repair other'},
-    {id: 'ngClear', t: 'checks', l: 'Site checks (tick each that is true)', u: 'ngrid', r: 'upgrade relocate', full: 1, o: [['c4','4 ft clear in front of and beside the meter'],['face','Meter face 3½–5½ ft above grade'],['gas','3 ft from gas regulator vents'],['win','Point of attachment 3 ft from windows, doors, fire escapes and porches'],['lad','Point of attachment reachable by ladder'],['drop','Service drop 13½–25 ft above grade (17½ ft over truck traffic)'],['tri','Service is triplex'],['splice2','Not spliced more than twice'],['cross','Doesn’t cross other properties or a pool'],['sideP','Pole is on the same side of the street as the house']]},
+    {id: 'ngC4', t: 'yn', l: 'Does the meter socket have 4 ft clearance in front and to the side?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngFace', t: 'yn', l: 'Is the meter face 3½–5½ ft above finished grade?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngGasV', t: 'yn', l: 'Is it 3 ft from any gas regulator vents?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngWin', t: 'yn', l: 'Is the point of attachment 3 ft from windows, doors, fire escapes and porches?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngLadder', t: 'yn', l: 'Can the point of attachment be reached by ladder?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngDrop', t: 'yn', l: 'Is the service drop 13½–25 ft above finished grade?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngTruck', t: 'yn', l: 'Is there 17½ ft clearance over streets and parking with truck traffic?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngSplice', t: 'yn', l: 'Has the service wire been spliced more than 2 times?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngCrossProp', t: 'yn', l: 'Does the drop cross any other property?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngPool', t: 'yn', l: 'Does the drop cross a swimming pool?', u: 'ngrid', r: 'upgrade relocate'},
+    {id: 'ngSameSide', t: 'yn', l: 'Is the feeding pole on the same side of the street as the house?', u: 'ngrid', r: 'upgrade relocate'},
     {id: 'poleHouse', t: 'num', l: 'Approximate pole-to-house length (ft)', u: 'ngrid', r: 'upgrade relocate'},
     {id: 'intersect', t: 'text', l: 'Nearest intersecting road', need: 'cenhud nyseg'},
     {id: 'directions', t: 'text', l: 'Directions to the property', u: 'cenhud', full: 1},
@@ -362,6 +380,80 @@
     var out = await doc.save();
     return new Blob([out], {type: 'application/pdf'});
   }
+  async function ngridPdf(){
+    await loadScript(PDFLIB, function(){ return !!window.PDFLib; });
+    var bytes = await (await fetch('forms/national-grid-uny-service-request-form.pdf')).arrayBuffer();
+    var doc = await PDFLib.PDFDocument.load(bytes), form = doc.getForm(), d = Object.assign({}, D, C), req = d.req || [];
+    var T = function(n, v){ try{ if(v == null || v === '') return; var f = form.getTextField(n), t = String(v); f.setText(t);
+      var r = f.acroField.getWidgets()[0].getRectangle(), size = 10; while(size > 5 && t.length * size * .5 > r.width - 4) size -= .5; f.setFontSize(size); }catch(e){} };
+    var X = function(n, on){ try{ if(on){ var cb = form.getCheckBox(n); cb.check(); cb.updateAppearances(); } }catch(e){} };
+    var YN = function(base, v){ if(v === 'yes') X('Yes ' + base, true); else if(v === 'no') X('No ' + base, true); };
+    var V = function(v){ var m = String(v || '').split('/'); return [m[0] || '', m[1] || '']; };
+    var same = d.mailSame !== 'no', up = inc(req, 'upgrade') || inc(req, 'relocate'), nw = inc(req, 'new') || inc(req, 'conversion');
+    // page 1: customer, contractor, project
+    T('Name', d.custName); T('Address', same ? d.svcAddr : d.mailAddr); T('City', same ? d.svcTown : d.mailTown); T('State', 'NY'); T('Zip Code', same ? d.svcZip : d.mailZip);
+    T('Phone', d.custPhone); T('Customer NumberLast 4 of SSNEIN Number', d.custNo); T('Email', d.custEmail); T('Current National Grid Account Number', d.acct);
+    T('Name of Business If Applicable', d.bizName); T('Type of Business', d.bizType);
+    T('Name_2', d.cName); T('Company', d.cBiz); T('Phone_2', d.cPhone); if(d.cText === 'yes') T('Text Messaging', d.cCell || d.cPhone);
+    T('Mailing Address', d.cAddr); T('City_2', d.cTown); T('State_2', 'NY'); T('Zip Code_2', d.cZip); T('Email_2', d.cEmail);
+    T('Address_2', d.svcAddr); T('Lot', d.lot); T('If first home on street what is the nearest 911 address', d.ng911); T('CityTown', d.svcTown); T('State_3', 'NY'); T('Zip Code_3', d.svcZip);
+    X('Service Classification - Residential', d.svcClass === 'res'); X('Service Classification - Commercial', d.svcClass === 'com'); X('Mixed Use', d.svcClass === 'mixed');
+    X('New construction', inc(req, 'new')); X('Conversion', inc(req, 'conversion')); X('upgrade', inc(req, 'upgrade')); X('Relocation', inc(req, 'relocate'));
+    if(inc(req, 'demo')){ X(d.ngDemoType === 'rebuild' ? 'Demo Cut and Rebuild' : 'Demo Cut only', true); }
+    var oth = req.filter(function(r){ return ['repair', 'retire', 'other'].indexOf(r) > -1; });
+    if(oth.length){ X('Type of request Other', true); T('Other', oth.map(function(r){ return {repair: 'Repair', retire: 'Retire meter/service', other: 'See description'}[r]; }).join(', ')); }
+    X('Single Structure', d.structType === 'single'); X('Multiple Unit Structure', d.structType === 'multi'); X('Temporary Service', d.structType === 'temp'); X('Second Service', d.structType === 'second');
+    if(d.structType === 'other'){ X('Structure Type Other', true); }
+    X('On the Structure', d.meterPlace === 'structure'); X('Pedestal', d.meterPlace === 'pedestal');
+    // page 2: new construction
+    if(nw){
+      T('Amperage', d.newAmps); X('Overhead 2', d.newOHUG === 'oh'); X('Underground 2', d.newOHUG === 'ug');
+      if(d.newOHUG === 'ug'){ X('Pole', d.fedFrom === 'pole'); X('Hand Hole', d.fedFrom === 'handhole'); X('Pad', d.fedFrom === 'pad'); }
+      X('Single Phase', d.newPhase === '1'); X('Three', d.newPhase === '3'); if(d.newVolts && d.newVolts !== 'primary'){ T('Voltage', V(d.newVolts)[0]); T('undefined', V(d.newVolts)[1]); }
+      T('KW', d.kwConn); X('Primary 2', d.meterType === 'primary'); X('Secondary 2', d.meterType === 'secondary');
+      X('On structure', d.meterPlace === 'structure'); X('Meter Pole/Board', d.meterPlace === 'pole');
+      T('Number of Electric Meters', d.newMeters); T('Distance from pole linetransformer pad to point of attachment', d.distPole ? d.distPole + ' ft' : '');
+      T('Is the polepad that the service is fed from on the same side of the street as the structure', d.sameSide === 'yes' ? 'Yes' : d.sameSide === 'no' ? 'No' : '');
+      if(d.foundation === 'yes') T('Foundation to be completed by', 'Done'); else T('Foundation to be completed by', usDate(d.foundDate));
+      X('Framed', d.ngFramed === 'framed'); X('Delivered by', d.ngFramed === 'delivered'); T('Framed or Delivered by', usDate(d.ngFramedDate));
+      X('Yes, Driveway is cut in', d.driveway === 'yes'); X('No, Driveway is not cut in', d.driveway === 'no');
+      X('Yes, addition to existing', d.structType === 'second'); X('No, not addition to existing', !!d.structType && d.structType !== 'second');
+    }
+    // page 2-3: upgrade / relocation
+    if(up){
+      X({ng: 'An appointment will be required', 'in': 'Disconnection will be inside', out: 'disconnection is outside', non: 'The contractor is NOT a member of the NG Connects program'}[d.ngOption], !!d.ngOption);
+      var oh = d.upOHUG || d.exOHUG; X('Service Characteristics Overhead', oh === 'oh'); X('Service Characteristics Underground', oh === 'ug');
+      T('Current amperage', d.ampsFrom); T('Total amperage after upgraderelocation', d.ampsTo || d.ampsFrom);
+      X('Phase Single 3', d.phase === '1'); X('Phase Three 3', d.phase === '3'); if(d.volts){ T('Voltage_2', V(d.volts)[0]); T('undefined_2', V(d.volts)[1]); }
+      T('KW before', d.kwBefore); T('KW after', d.kwAfter);
+      T('Current number of meters', d.curMeters); var add = +d.addMeters || 0; X('Yes, adding meters', add > 0); X('No, not, adding meters', d.addMeters !== undefined && d.addMeters !== '' && add === 0); if(add > 0) T('Are you adding meters  Yes amount', add);
+      T('How many meters are you removing', d.ngRemove);
+      T('Total number of meters after upgrade  relocation', d.totMeters); T('Is your meter inside or out', {out: 'Outside', 'in': 'Inside'}[d.meterInOut]);
+      X('Yes, relocating meters', d.meterMove === 'yes'); X('No, not, relocating meters', d.meterMove === 'no');
+      T('Relocation only approximately how many feet from the current meter location are you looking to move the meters', d.meterFeet);
+      X('Attached to Structure', d.meterPlace === 'structure'); X('Attached to Pedestal', d.meterPlace === 'pedestal'); X('Meter pole', d.meterPlace === 'pole');
+      YN('A', d.ngBeen); YN('B', d.siteMeet); YN('C', d.ngDesigner); YN('D', d.ngC4); YN('E', d.ngFace); YN('F', d.ngGasV);
+      YN('G', d.poaMove); if(d.poaMove === 'yes') T('Yes how many feet', d.poaFeet);
+      YN('H', d.ngWin); YN('I', d.ngLadder); YN('J', d.ngDrop); YN('K', d.ngTruck); YN('L', d.overRoof); YN('M', d.ngSplice);
+      YN('N', d.open3 === 'no' ? 'yes' : d.open3 === 'yes' ? 'no' : ''); YN('O', d.ngCrossProp); YN('P', d.ngPool); YN('Q', d.ngSameSide);
+      T('What is the approximate length of the service going from pole to house', d.poleHouse ? d.poleHouse + ' ft' : '');
+      // page 4: disconnect / reconnect
+      if(d.ngOption === 'out' || d.ngOption === 'non'){
+        T('Customer Name', d.custName); T('Contractor Name', [d.cName, d.cBiz].filter(Boolean).join(', ')); T('Contractor Phone Number', d.cPhone); T('License Number', d.cLic);
+        X('Contractor disconnects and National Grid reconnects', d.ngDR === '12'); X('Contractor disconnects, reconnects and resets meter-  5 business day notice required', d.ngDR === '5');
+        if(d.ngDRdate){ X('Scheduled completion date A', true); T('Scheduled completion date', usDate(d.ngDRdate)); }
+      }
+    }
+    if(d.gas === 'yes'){ T('Customer Printed Name', d.custName); T('Service Address', addrLine()); }
+    // page 9: demolition
+    if(inc(req, 'demo')){
+      X('electric', true); X('permanent', true); X('Re-Build on same footprint/foundation', d.ngDemoType === 'rebuild');
+      T('Name_3', d.cName); T('Company_2', d.cBiz); T('Phone_3', d.cPhone); T('Mailing Address_2', d.cAddr); T('City_3', d.cTown); T('State_4', 'NY'); T('Zip Code_4', d.cZip); T('Email_3', d.cEmail);
+      var w = String(d.desc || ''), cut = w.length > 95 ? w.lastIndexOf(' ', 95) : -1; if(cut > 0){ T('Please describe the work being done 1', w.slice(0, cut)); T('Please describe the work being done 2', w.slice(cut + 1)); } else T('Please describe the work being done 1', w);
+    }
+    try{ form.updateFieldAppearances(); }catch(e){}
+    return new Blob([await doc.save()], {type: 'application/pdf'});
+  }
   function usDate(v){ if(!v) return ''; var m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[2] + '/' + m[3] + '/' + m[1] : v; }
 
   // ---------- National Grid / NYSEG: a filled request in the form's own order ----------
@@ -391,7 +483,7 @@
     try{
       var who = (val('custName') || 'customer').replace(/[^A-Za-z0-9 ]+/g, '').trim().replace(/\s+/g, '-');
       if(D.u === 'cenhud'){ file = new File([await cenhudPdf()], 'Central-Hudson-Electrical-Data-Form-' + who + '.pdf', {type: 'application/pdf'}); }
-      else if(D.u === 'ngrid'){ file = new File([await summaryPdf('National Grid: Request for Electric Service', addrLine())], 'National-Grid-Service-Request-' + who + '.pdf', {type: 'application/pdf'}); }
+      else if(D.u === 'ngrid'){ file = new File([await ngridPdf()], 'National-Grid-Request-for-Electric-Service-' + who + '.pdf', {type: 'application/pdf'}); }
       else { file = new File([await summaryPdf('NYSEG: Upgrade or Relocate request', addrLine())], 'NYSEG-Upgrade-Relocate-' + who + '.pdf', {type: 'application/pdf'}); }
       if(fileUrl) URL.revokeObjectURL(fileUrl); fileUrl = URL.createObjectURL(file);
       var canShare = false; try{ canShare = !!(navigator.canShare && navigator.canShare({files: [file]})); }catch(e){}
@@ -414,6 +506,7 @@
         var mailto = 'mailto:' + u.to + '?' + (u.cc ? 'cc=' + encodeURIComponent(u.cc) + '&' : '') + 'subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(mBody);
         if(u.cc){
           h += '<p class="hint">The email goes <b>to ' + esc(u.to) + '</b> with <b>cc ' + esc(u.cc) + '</b>. Phones can’t add a PDF to an email for you, so it’s two taps:</p>' +
+            ((D.ngOption === 'out' || D.ngOption === 'non') ? '<p class="hint" style="background:#fff7e6;border-left:4px solid #eeb500;padding:8px 10px;border-radius:6px">Doing your own disconnect / reconnect: page 4 needs the customer\u2019s and the contractor\u2019s signatures and dates. After saving, open the PDF in Files, tap Markup and sign it before attaching. National Grid won\u2019t let work start until they return the signed copy.</p>' : '') +
             '<p class="hint" style="margin:10px 0 0"><b>1.</b> Save the PDF to your phone.</p>' +
             (canShare ? '<button class="btn quiet" type="button" id="share">📥 Save the PDF to Files</button>' : '<a class="btn quiet" href="' + fileUrl + '" download="' + esc(file.name) + '">📥 Download the PDF</a>') +
             '<p class="hint" style="margin:12px 0 0"><b>2.</b> Open the email (To and Cc are filled in), tap the paperclip or <b>Insert attachment</b>, and pick <b>' + esc(file.name) + '</b>.</p>' +
@@ -490,7 +583,7 @@
       msg.textContent = 'Answers copied. On NYSEG’s page tap your Fill NYSEG bookmark.';
     };
     var setBm = function(){ var a = $('#nyBm'); if(a && bmCode) a.href = bmCode; };
-    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261207a').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
+    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261207b').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
     $('#nyBm').onclick = function(e){ e.preventDefault(); msg.textContent = 'Drag this button to your bookmarks bar instead of clicking it.'; };
     $('#nyBmCopy').onclick = function(){ if(!bmCode){ msg.textContent = 'Still loading: try again in a second.'; return; } copy(bmCode, $('#nyBmCopy')); try{ localStorage.setItem('ea-nyseg-bm', '1'); }catch(e){} };
   }
