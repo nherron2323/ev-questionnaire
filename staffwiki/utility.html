@@ -7,9 +7,9 @@
 <title>Utility Service Request — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261206e">
-<script src="gate.js?v=20261206e" data-gate></script>
-<script src="../site-visit/gps.js?v=20261206e"></script>
+<link rel="stylesheet" href="wiki.css?v=20261207a">
+<script src="gate.js?v=20261207a" data-gate></script>
+<script src="../site-visit/gps.js?v=20261207a"></script>
 <style>
 .usec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 .usec h2{font-size:18px;margin:0 0 4px}
@@ -72,7 +72,7 @@
   var U = {
     cenhud: {name: 'Central Hudson', to: 'NewBusinessDesk@cenhud.com', phone: '845-452-2700', alt: '800-527-2714', form: 'Electrical Data Form', note: 'A job # isn’t issued unless every field is complete, and the account must be in good standing.'},
     nyseg: {name: 'NYSEG', to: '', phone: '800-572-1111', form: 'Upgrade or Relocate request (online)', url: 'https://www.nyseg.com/account/moving/upgradeorrelocate', note: 'NYSEG takes this request on its website, not by email. The answers below are in the same order as their form, each with a Copy button.'},
-    ngrid: {name: 'National Grid', to: 'CustomerElectricConnectionsUNY@NationalGrid.com', phone: '800-260-0054', form: 'Request for Electric and Gas Service', note: 'Incomplete disconnect / reconnect requests are returned, and no work starts before a work order number is issued.'}
+    ngrid: {name: 'National Grid', to: 'CustomerElectricConnectionsUNY@NationalGrid.com', cc: 'hello@electricace.com', phone: '800-260-0054', form: 'Request for Electric and Gas Service', note: 'Incomplete disconnect / reconnect requests are returned, and no work starts before a work order number is issued.'}
   };
   // request types. u = which utilities offer it
   var REQ = [['upgrade','Upgrade service'],['relocate','Relocate service / meter'],['new','New service'],['repair','Repair (no upgrade)'],['retire','Retire meter / service'],['conversion','Conversion','ngrid'],['demo','Demolition cut / rebuild','ngrid'],['other','Other']];
@@ -410,15 +410,27 @@
           nysegRows().map(function(x, i){ return '<div class="copyrow"><div><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div><button type="button" data-copy="' + i + '">Copy</button></div>'; }).join('') + '</details>' +
           '<p class="hint" style="margin-top:10px">Questions: NYSEG 800-572-1111.</p>';
       } else {
-        h += '<p class="hint">Send it to <b>' + esc(u.to) + '</b>. Tap <b>Send by email</b> and pick Mail, then paste the address. Questions: ' + esc(u.phone) + (u.alt ? ' or ' + esc(u.alt) : '') + '.</p>' +
-          (canShare ? '<button class="btn go" type="button" id="share">📤 Send by email (or save to Files)</button>' : '') +
-          '<button class="btn quiet" type="button" id="copyTo">Copy ' + esc(u.to) + '</button>' +
-          '<a class="btn quiet" href="mailto:' + u.to + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent('Please find the attached ' + u.form + ' for ' + addrLine() + '.\n\n' + (C.cName || '') + '\nElectricAce\n' + (C.cPhone || '845.232.2135')) + '" target="_top">Write the email without the attachment</a>';
+        var mBody = 'Hello,\n\nAttached is the ' + u.form + ' for ' + addrLine() + (val('custName') ? ' (' + val('custName') + ')' : '') + '.\n\nThank you,\n' + (C.cName || '') + '\nElectricAce\n' + (C.cPhone || '845.232.2135') + '\n' + (C.cEmail || '');
+        var mailto = 'mailto:' + u.to + '?' + (u.cc ? 'cc=' + encodeURIComponent(u.cc) + '&' : '') + 'subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(mBody);
+        if(u.cc){
+          h += '<p class="hint">The email goes <b>to ' + esc(u.to) + '</b> with <b>cc ' + esc(u.cc) + '</b>. Phones can’t add a PDF to an email for you, so it’s two taps:</p>' +
+            '<p class="hint" style="margin:10px 0 0"><b>1.</b> Save the PDF to your phone.</p>' +
+            (canShare ? '<button class="btn quiet" type="button" id="share">📥 Save the PDF to Files</button>' : '<a class="btn quiet" href="' + fileUrl + '" download="' + esc(file.name) + '">📥 Download the PDF</a>') +
+            '<p class="hint" style="margin:12px 0 0"><b>2.</b> Open the email (To and Cc are filled in), tap the paperclip or <b>Insert attachment</b>, and pick <b>' + esc(file.name) + '</b>.</p>' +
+            '<a class="btn go" href="' + mailto + '" target="_top">✉️ Write the email to ' + esc(u.name) + '</a>' +
+            '<button class="btn quiet" type="button" id="copyTo">Copy ' + esc(u.to) + '</button>' +
+            '<p class="hint">Questions: ' + esc(u.phone) + '.</p>';
+        } else {
+          h += '<p class="hint">Send it to <b>' + esc(u.to) + '</b>. Tap <b>Send by email</b> and pick Mail, then paste the address. Questions: ' + esc(u.phone) + (u.alt ? ' or ' + esc(u.alt) : '') + '.</p>' +
+            (canShare ? '<button class="btn go" type="button" id="share">📤 Send by email (or save to Files)</button>' : '') +
+            '<button class="btn quiet" type="button" id="copyTo">Copy ' + esc(u.to) + '</button>' +
+            '<a class="btn quiet" href="' + mailto + '" target="_top">Write the email without the attachment</a>';
+        }
       }
       h += '<a class="btn quiet" href="' + fileUrl + '" target="_blank" rel="noopener">Open the PDF</a><a class="btn quiet" href="' + fileUrl + '" download="' + esc(file.name) + '">Download the PDF</a>' +
         '<button class="btn quiet" type="button" id="toOffice">Send a copy to the office</button><p class="hint" id="officeMsg"></p>';
       out.innerHTML = h; out.hidden = false;
-      var sh = $('#share'); if(sh) sh.onclick = function(){ navigator.share({files: [file], title: subj, text: 'To: ' + u.to + '\n' + subj}).catch(function(e){ if(e && e.name !== 'AbortError') $('#officeMsg').textContent = 'The share menu didn’t open: use Download, then attach it to an email.'; }); };
+      var sh = $('#share'); if(sh) sh.onclick = function(){ navigator.share({files: [file], title: subj, text: 'To: ' + u.to + (u.cc ? '\nCc: ' + u.cc : '') + '\n' + subj}).catch(function(e){ if(e && e.name !== 'AbortError') $('#officeMsg').textContent = 'The share menu didn’t open: use Download, then attach it to an email.'; }); };
       var ct = $('#copyTo'); if(ct) ct.onclick = function(){ copy(u.to, ct); };
       if(D.u === 'nyseg') wireNyseg(u);
       out.querySelectorAll('[data-copy]').forEach(function(b){ b.onclick = function(){ copy(nysegRows()[+b.getAttribute('data-copy')][1], b); }; });
@@ -478,7 +490,7 @@
       msg.textContent = 'Answers copied. On NYSEG’s page tap your Fill NYSEG bookmark.';
     };
     var setBm = function(){ var a = $('#nyBm'); if(a && bmCode) a.href = bmCode; };
-    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261206e').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
+    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261207a').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
     $('#nyBm').onclick = function(e){ e.preventDefault(); msg.textContent = 'Drag this button to your bookmarks bar instead of clicking it.'; };
     $('#nyBmCopy').onclick = function(){ if(!bmCode){ msg.textContent = 'Still loading: try again in a second.'; return; } copy(bmCode, $('#nyBmCopy')); try{ localStorage.setItem('ea-nyseg-bm', '1'); }catch(e){} };
   }
