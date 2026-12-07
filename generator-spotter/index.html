@@ -512,7 +512,7 @@
     return { num:'', side:'', street:road, city, state:st, zip, quality:'street' };
   }
 
-  async function resolvePin(p){
+  async function resolveOSM(p){
     const want = p.side === 'odd' ? 1 : 0;
     const nom = await nominatim(p.lat, p.lon);          // throws if offline → stays queued
     const a = nom.address || {};
@@ -545,6 +545,68 @@
         ? { num:String(n + 1), street:road, city, state:st, zip, quality:'estimate' }
         : { num:'', street:road, city, state:st, zip, quality:'street' };
     }
+    return out;
+  }
+
+  // ---- New York State official address points (state geocoder; returns the nearest official address to a point) ----
+  const NYS_REV = 'https://gisservices.its.ny.gov/arcgis/rest/services/Locators/Street_and_Address_Composite/GeocodeServer/reverseGeocode';
+  const inNY = p => p.lat > 40.4 && p.lat < 45.1 && p.lon > -79.8 && p.lon < -71.8;
+  async function nysRev(lat, lon){
+    const u = NYS_REV + '?' + new URLSearchParams({ location:JSON.stringify({ x:lon, y:lat, spatialReference:{ wkid:4326 } }), distance:'80', outSR:'4326', f:'json' });
+    const r = await fetchT(u, 10000);
+    if (!r.ok) throw new Error('state lookup ' + r.status);
+    const j = await r.json();
+    if (j.error || !j.address || !j.address.Street || !j.location) return null;   // nothing within range
+    const m = String(j.address.Street).match(/^(\S+)\s+(.+)$/);
+    if (!m || !/^\d/.test(m[1])) return null;
+    return { num:m[1], street:m[2], city:j.address.City || '', state:j.address.State || 'NY', zip:j.address.ZIP || '',
+      official:/SAM/i.test(j.address.Loc_name || ''), lat:j.location.y, lon:j.location.x };
+  }
+  function moveRel(p, h, along, cross){
+    const r = Math.PI / 180, hx = Math.sin(h * r), hy = Math.cos(h * r);
+    const dx = along * hx + cross * hy, dy = along * hy - cross * hx;
+    return { lat:p.lat + dy / 110540, lon:p.lon + dx / (111320 * Math.cos(p.lat * r)) };
+  }
+  async function resolveNYS(p){
+    const lr = !!p.dir, h = p.heading;
+    const pts = [{ lat:p.lat, lon:p.lon }];
+    if (lr && h != null) {   // probe the tapped side of the road, a little behind and ahead of the tap
+      const s = p.dir === 'right' ? 1 : -1;
+      for (const c of [18, 38]) for (const a of [-15, 0, 15]) pts.push(moveRel(p, h, a, s * c));
+    } else {                 // probe a ring around the tap
+      for (let b = 0; b < 360; b += 45) pts.push(moveRel(p, b, 30, 0));
+    }
+    const res = await Promise.all(pts.map(q => nysRev(q.lat, q.lon).catch(() => undefined)));
+    if (res.every(r => r === undefined)) throw new Error('state lookup unreachable');
+    const uniq = {};
+    res.filter(Boolean).forEach(r => { uniq[r.num + ' ' + r.street] = r; });
+    let c = Object.values(uniq).map(r => ({ ...r, d:dist(p, r) })).filter(r => r.d <= 120);
+    if (lr && h != null) {
+      const want = p.dir === 'right' ? 1 : -1;
+      c = c.map(r => ({ ...r, ...relPos(p, r, h) })).filter(r => r.cross * want > 2)
+           .map(r => ({ ...r, score:Math.abs(r.along + 8) + Math.abs(r.cross) * 0.4 }));
+    } else if (!lr) {
+      const want = p.side === 'odd' ? 1 : 0;
+      c = c.filter(r => parity(r.num) === want).map(r => ({ ...r, score:r.d }));
+    } else {
+      c = c.map(r => ({ ...r, score:r.d }));
+    }
+    // Prefer the road being driven: the street of the official address nearest the tap.
+    const road = (Object.values(uniq).map(r => ({ ...r, d:dist(p, r) })).sort((a, b) => a.d - b.d)[0] || {}).street;
+    c.forEach(r => { if (road && r.street !== road) r.score += 40; });
+    c.sort((a, b) => a.score - b.score);
+    const b = c[0];
+    if (!b) return null;
+    const out = { num:b.num, street:b.street, city:b.city, state:b.state, zip:b.zip,
+      quality: b.official && !(lr && h == null) ? 'matched' : 'estimate' };
+    if (lr) out.side = parity(b.num) === 1 ? 'odd' : parity(b.num) === 0 ? 'even' : '';
+    return out;
+  }
+
+  async function resolvePin(p){
+    let out = null;
+    if (inNY(p)) { try { out = await resolveNYS(p); } catch(e){} }
+    if (!out) out = await resolveOSM(p);   // outside NY, or the state service is down: OpenStreetMap
     Object.assign(p, out, { status:'done' });
     save(); refreshMarker(p); renderAll();
     if (toastFor === p.id || !$('toast').classList.contains('show')) {
