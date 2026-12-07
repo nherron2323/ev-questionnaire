@@ -1,11 +1,14 @@
 /* Residential electrical path.
-   Meter, utility and service-entrance questions only appear for a service upgrade or panel replacement. */
+   Meter, utility and service-entrance questions only appear for a service upgrade or panel replacement.
+   A new build ("New service – new build") gets its own step: temp power, the new service entrance,
+   underground / overhead details, grounding, load calc and a preliminary panel schedule. */
 (function(){
 const S = v => v.scope || [];
 const has = k => v => inc(S(v), k);
 const any = (...k) => v => k.some(x => inc(S(v), x));
-const SVC = any('service', 'panel');                       // service upgrade or panel replacement
-const UPG = has('service');                                // bigger service
+const NEW = has('newsvc');                                 // new house: brand-new service entrance
+const SVC = v => !NEW(v) && any('service', 'panel')(v);    // service upgrade or panel replacement
+const UPG = v => !NEW(v) && has('service')(v);             // bigger service
 const PANELWORK = any('sub','circuits','lighting','devices','outdoor','reno','rewire','trouble','surge','code','spa');
 const ADDING = any('sub','circuits','lighting','outdoor','reno','rewire','spa','surge');
 const AMPS = [15,20,30,40,50,60];
@@ -13,7 +16,7 @@ const WIRE = {15:'14',20:'12',30:'10',40:'8',50:'6',60:'4'};
 const SE = {100:'2 AWG Al (or 4 AWG Cu)',125:'1/0 Al (or 2 AWG Cu)',150:'2/0 Al (or 1 AWG Cu)',200:'4/0 Al (or 2/0 Cu)',320:'per design: 320 A meter, 2 × 200 A',400:'per design: 2 × 200 A'};
 const FEED = {60:'4/3 Cu NM-B or 2-2-2-4 Al SER',100:'1-1-1-3 Al SER',125:'2/0-2/0-2/0-1/0 Al SER'};
 const BAD = {fpe:'Federal Pacific (FPE)', zinsco:'Zinsco / Sylvania', push:'Pushmatic / Bulldog', chall:'Challenger'};
-const SCOPE_T = {service:'Service upgrade', panel:'Panel replacement', sub:'Subpanel', circuits:'Circuits', lighting:'Lighting', devices:'Devices', outdoor:'Outdoor power', smart:'Smart home', reno:'Renovation', rewire:'Rewire', trouble:'Repair', surge:'Surge', code:'Code items', spa:'Hot tub / pool', other:'Other'};
+const SCOPE_T = {newsvc:'New service (new build)', service:'Service upgrade', panel:'Panel replacement', sub:'Subpanel', circuits:'Circuits', lighting:'Lighting', devices:'Devices', outdoor:'Outdoor power', smart:'Smart home', reno:'Renovation', rewire:'Rewire', trouble:'Repair', surge:'Surge', code:'Code items', spa:'Hot tub / pool', other:'Other'};
 const svcOpts = [['60','60 A'],['100','100 A'],['125','125 A'],['150','150 A'],['200','200 A'],['400','320/400 A'],['unk','Unknown']];
 
 /* NEC 220.82 optional method, simplified. Preliminary only. */
@@ -34,11 +37,50 @@ function loadCalc(v){
   return {gen, general, hvac, total, amps, sug};
 }
 
+/* Preliminary panel schedule for a new build, from the load-calc answers. [label, amps, poles, qty, note] */
+const APPL_CKT = {range:[50,2],cook:[40,2],oven:[30,2],dryer:[30,2],wh:[30,2],hpwh:[30,2],dw:[20,1],disp:[20,1],micro:[20,1],well:[20,2],sump:[20,1],ev:[60,2],ev2:[60,2],spa:[50,2],pool:[30,2],shop:[50,2]};
+function panelSched(v){
+  const c = [];
+  const add = (label, a, p, q, note, k) => { if(q > 0) c.push({label, a, p, q, note: note || '', k: k || ''}); };
+  add('Lighting / general', 15, 1, num(v.nsBr15), '', 'af');
+  add('Receptacles', 20, 1, num(v.nsBr20), '', 'af');
+  add('Kitchen small-appliance', 20, 1, v.nsSabc === undefined || v.nsSabc === '' ? 2 : num(v.nsSabc), '', 'af');
+  add('Laundry', 20, 1, v.nsLaundry === 'no' ? 0 : 1, '', 'af');
+  add('Bathrooms', 20, 1, num(v.nsBaths), '', 'g');
+  add('Garage / exterior receptacles', 20, 1, num(v.nsGfci), '', 'g');
+  (v.lcAppl || []).forEach(k => { const x = APPL_CKT[k]; if(x) add(APPL[k][0], x[0], x[1], 1, x[1] === 2 ? '240 V' : ''); });
+  const tons = num(v.lcHpTons), ac = num(v.lcAc);
+  if(v.lcHeat === 'hp' && tons){ add(`Heat pump outdoor unit (${tons} ton)`, tons > 3.5 ? 40 : 30, 2, 1, 'Size to the nameplate MOCP'); add('Air handler', num(v.lcStrip) >= 10 ? 60 : num(v.lcStrip) ? 40 : 15, num(v.lcStrip) ? 2 : 1, 1, num(v.lcStrip) ? num(v.lcStrip) + ' kW strips' : ''); }
+  if(v.lcHeat !== 'hp' && ac){ add(`AC condenser (${ac} ton)`, ac > 3.5 ? 40 : 30, 2, 1, 'Size to the nameplate MOCP'); }
+  if(v.lcHeat === 'base' && num(v.lcHeatKw)) add('Baseboard heat', 20, 2, Math.ceil(num(v.lcHeatKw) / 3.8), '≈3.8 kW per circuit');
+  if(v.lcHeat === 'furn' && num(v.lcHeatKw)) add('Electric furnace / boiler', num(v.lcHeatKw) > 15 ? 100 : 60, 2, 1, 'Size to the nameplate');
+  if(v.lcHeat === 'fossil') add('Furnace / boiler', 15, 1, 1);
+  add('Spare / future', 20, 1, num(v.nsSpare));
+  const spaces = c.reduce((t, x) => t + x.p * x.q, 0), ckts = c.reduce((t, x) => t + x.q, 0);
+  return {c, spaces, ckts};
+}
+const LC = [['lcDo'],['lcSqft'],['lcHeat'],['lcHpTons'],['lcStrip'],['lcHeatKw'],['lcBb4'],['lcAc'],['lcAppl'],['lcOther'],['lcBox']];
+
+function lcFields(P){ return [
+  {id:'lcDo', type:'radio', label:'Run a quick load calc?', show:P, opts:[['yes','Yes'],['no','Not needed'],['ev','Done in the EV path']]},
+  {id:'lcSqft', label:'Living area', hint:'sq ft', type:'number', half:true, show:v => P(v) && v.lcDo === 'yes'},
+  {id:'lcHeat', type:'radio', label:'Heating', show:v => P(v) && v.lcDo === 'yes', opts:[['fossil','Gas / oil / propane'],['hp','Heat pump'],['base','Electric baseboard'],['furn','Electric furnace / boiler']]},
+  {id:'lcHpTons', label:'Heat pump', hint:'tons', type:'number', half:true, show:v => P(v) && v.lcDo === 'yes' && v.lcHeat === 'hp'},
+  {id:'lcStrip', label:'Backup heat strips', hint:'kW', type:'number', half:true, show:v => P(v) && v.lcDo === 'yes' && v.lcHeat === 'hp'},
+  {id:'lcHeatKw', label:'Electric heat total', hint:'kW', type:'number', half:true, show:v => P(v) && v.lcDo === 'yes' && (v.lcHeat === 'base' || v.lcHeat === 'furn')},
+  {id:'lcBb4', type:'radio', label:'4 or more separately controlled heaters?', sm:true, show:v => P(v) && v.lcDo === 'yes' && v.lcHeat === 'base', opts:[['yes','Yes'],['no','No']]},
+  {id:'lcAc', label:'Central AC', hint:'tons, 0 if none', type:'number', half:true, show:v => P(v) && v.lcDo === 'yes' && v.lcHeat !== 'hp'},
+  {id:'lcAppl', type:'check', label:'Electric appliances & big loads', show:v => P(v) && v.lcDo === 'yes', opts:Object.entries(APPL).map(([k, a]) => [k, a[0], (a[1] / 1000) + ' kW'])},
+  {id:'lcOther', label:'Other fixed loads', hint:'kW total', type:'number', half:true, show:v => P(v) && v.lcDo === 'yes'},
+  {id:'lcBox', type:'calc', show:v => P(v) && v.lcDo === 'yes', html:v => { const c = loadCalc(v); if(!c) return ''; return `<b>Estimated demand: ${Math.round(c.total).toLocaleString()} VA ≈ ${Math.round(c.amps)} A at 240 V</b> → ${c.sug} A service covers it.<br>General loads ${Math.round(c.gen).toLocaleString()} VA → ${Math.round(c.general).toLocaleString()} VA after demand factors · HVAC ${Math.round(c.hvac).toLocaleString()} VA. NEC 220.82 optional method, simplified; confirm before submitting.`; }}
+]; }
+
 const steps = [
   {title:'Job', h:'Job info', lead:'Who and where. This is shared with every other project you start on this visit.', fields: jobFields(['meterNo','utility'])},
 
   {title:'Scope', h:'What is the customer looking to get done?', lead:'Pick everything that applies. Each pick adds only the questions that work needs.', fields:[
     {id:'scope', type:'check', label:'Scope of work', short:'Scope', opts:[
+      ['newsvc','New service – new build','New house: temp power, service entrance, meter, panel'],
       ['service','Service upgrade','Bigger service: new meter, panel, riser'],
       ['panel','Panel replacement','Same service size, new panel'],
       ['sub','Subpanel','Garage, addition, basement'],
@@ -54,7 +96,8 @@ const steps = [
       ['code','Code corrections','Home inspection or insurance items'],
       ['spa','Hot tub / pool'],
       ['other','Something else']]},
-    {type:'note', warn:true, show:v => inc(S(v), 'service') && inc(S(v), 'panel'), text:'Both service upgrade and panel replacement picked. A service upgrade already includes the new panel; the worksheet treats it as an upgrade.'},
+    {type:'note', warn:true, show:v => NEW(v) && any('service', 'panel')(v), text:'New build picked with a service upgrade or panel replacement. A new house has no existing service, so the worksheet uses the New service step and ignores those two.'},
+    {type:'note', warn:true, show:v => !NEW(v) && inc(S(v), 'service') && inc(S(v), 'panel'), text:'Both service upgrade and panel replacement picked. A service upgrade already includes the new panel; the worksheet treats it as an upgrade.'},
     {id:'scopeOther', label:'Describe the other work', show:has('other'), type:'textarea'},
     {id:'why', type:'radio', label:'What\'s driving the project?', opts:[['want','Customer wants it'],['sale','Buying / selling the home'],['ins','Insurance requirement'],['issue','Problem or safety concern'],['gc','Part of a GC\'s job']]},
     {id:'gcName', label:'General contractor', hint:'name & phone', show:v => v.why === 'gc' || has('reno')(v)},
@@ -64,7 +107,78 @@ const steps = [
     {id:'budget', type:'radio', label:'Budget conversation', opts:[['none','Not discussed'],['range','Gave a range'],['good','Good / better / best options wanted']]}
   ]},
 
-  {title:'Panel', h:'Existing panel & wiring', show:v => PANELWORK(v) && !SVC(v), lead:'Enough to price breakers and know if there\'s room. Service size and meter details only come up for a service or panel job.', fields:[
+  {title:'New service', h:'New service entrance – new build', show:NEW, lead:'Everything for a brand-new house service: the utility application, temporary power, the permanent service, the lateral or drop, grounding, and sizing.', fields:[
+    {type:'h', text:'Project & utility'},
+    {id:'nsStage', type:'radio', label:'Construction stage', opts:[['lot','Vacant lot'],['found','Foundation going in'],['framed','Framed / dried in'],['rough','Ready for rough-in']]},
+    {id:'nsPlans', type:'radio', label:'Plans', sm:true, opts:[['yes','Have full plans'],['some','Partial / sketch'],['no','None yet']]},
+    {id:'utility', type:'radio', label:'Utility provider', visit:'utility', opts:['Central Hudson','NYSEG','National Grid','Orange & Rockland',['other','Other']]},
+    {id:'utilOther', label:'Utility name', half:true, show:v => v.utility === 'other'},
+    {id:'nsApp', type:'radio', label:'Utility new-service application', opts:[['todo','Not started'],['sub','Submitted'],['design','Design / layout received'],['sched','Connection scheduled']]},
+    {id:'nsAppNo', label:'Application / work request #', half:true, show:v => v.nsApp && v.nsApp !== 'todo'},
+    {id:'poleNo', label:'Nearest pole / transformer #', hint:'optional', half:true},
+    {id:'nsUtilDist', label:'Pole or transformer to meter', hint:'ft', type:'number', half:true},
+    {id:'acctName', label:'Name on the new utility account', hint:'owner or builder', half:true},
+
+    {type:'h', text:'Temporary service'},
+    {id:'nsTemp', type:'radio', label:'Construction power', opts:[['pole','Temp pole','Overhead from the utility pole'],['ped','Temp pedestal','Underground / pad-mount area'],['perm','Temp on permanent','Set the permanent meter early, GFCI outlets at the service'],['gen','Builder runs a generator'],['have','Already in place']]},
+    {id:'nsTempAmps', type:'radio', label:'Temp service size', sm:true, show:v => v.nsTemp === 'pole' || v.nsTemp === 'ped', opts:[['60','60 A'],['100','100 A'],['200','200 A']], def:'100'},
+    {id:'nsTempWho', type:'radio', label:'Temp pole / pedestal from', sm:true, show:v => v.nsTemp === 'pole' || v.nsTemp === 'ped', opts:[['ea','ElectricAce builds it'],['rent','Rental unit'],['gc','Builder supplies it']]},
+    {id:'nsTempRcpt', type:'check', label:'Construction outlets', show:v => ['pole','ped','perm'].includes(v.nsTemp), opts:[['20','20 A GFCI duplexes'],['30','30 A 240 V (L6-30)'],['50','50 A 240 V (14-50)']]},
+    {id:'nsTempDist', label:'Temp location to utility pole', hint:'ft', type:'number', half:true, show:v => v.nsTemp === 'pole'},
+    {id:'nsTempNeed', label:'Temp needed by', type:'date', half:true, show:v => ['pole','ped','perm'].includes(v.nsTemp)},
+
+    {type:'h', text:'Permanent service'},
+    {id:'nsSize', type:'radio', label:'Service size', sm:true, opts:[['100','100 A'],['150','150 A'],['200','200 A'],['320','320 A'],['400','400 A']], def:'200'},
+    {id:'nsType', type:'radio', label:'Utility feed', opts:[['ugpole','Underground from a pole','Riser down the pole, trench to the meter'],['ugpad','Underground from a pad-mount transformer'],['oh','Overhead drop']]},
+    {id:'nsMeter', type:'radio', label:'Meter & main', opts:[['socket','Meter socket + interior main-breaker panel'],['mm','Exterior meter-main + interior panel','Meets the outdoor emergency disconnect rule'],['combo','All-in-one meter / panel combo outside'],['ped','Meter pedestal at the road or lot line','Feeder to a panel in the house']]},
+    {id:'nsMeterLoc', label:'Meter location', ph:'e.g., garage side wall, 5 ft from the front corner'},
+    {id:'nsPanelLoc', type:'select', label:'Panel location', half:true, show:v => v.nsMeter !== 'combo', opts:['Unfinished basement','Finished basement','Garage','Utility room / closet','Mechanical room']},
+    {id:'nsSpaces', type:'radio', label:'Panel size', sm:true, opts:[['30','30 space'],['40','40 space'],['42','42 space'],['60','60 space']], def:'40'},
+    {id:'nsPanelBrand', type:'select', label:'Panel brand', half:true, opts:['Square D Homeline','Square D QO','Eaton BR','Eaton CH','Siemens','Leviton','Span smart panel','Customer / builder choice']},
+    {id:'nsSeRoute', type:'radio', label:'Meter to panel', show:v => v.nsMeter !== 'combo', opts:[['back','Back-to-back through the wall'],['ser','SER cable inside'],['cond','Conductors in conduit'],['ug','Underground feeder (pedestal)']]},
+    {id:'nsSeLen', label:'Meter to panel run', hint:'ft', type:'number', half:true, show:v => v.nsMeter !== 'combo'},
+    {id:'nsDisc', type:'radio', label:'Outdoor emergency disconnect', hint:'NEC 230.85 where adopted; check with the AHJ', show:v => v.nsMeter === 'socket', opts:[['yes','Add one'],['no','Not required here'],['unk','Ask inspector']]},
+    {id:'nsGen', type:'radio', label:'Generator ready', opts:[['no','No'],['inlet','Inlet + interlock'],['standby','Standby generator','Start the Generator path too'],['prewire','Pre-wire only (conduit / pad location)']]},
+    {id:'nsEv', type:'radio', label:'EV ready', sm:true, opts:[['no','No'],['circuit','Install the circuit'],['conduit','Conduit / spare space only']]},
+
+    {type:'h', text:'Underground lateral', show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad' || v.nsSeRoute === 'ug'},
+    {id:'nsTrench', label:'Trench length', hint:'ft', type:'number', half:true, show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad'},
+    {id:'nsConduit', type:'radio', label:'Conduit', sm:true, show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad', opts:[['2','2" PVC'],['3','3" PVC'],['4','4" PVC'],['util','Per utility spec']], def:'util'},
+    {id:'nsDig', type:'radio', label:'Who digs and backfills', show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad', opts:[['ea','ElectricAce'],['gc','Builder / excavator'],['util','Utility']]},
+    {id:'nsLatWho', type:'radio', label:'Lateral conductors installed by', show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad', opts:[['util','Utility'],['ea','ElectricAce (customer-owned lateral)']]},
+    {id:'nsTrenchCond', type:'check', label:'Trench conditions', show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad', opts:[['rock','Ledge / rock'],['drive','Crosses a driveway'],['wet','Wet area / stream'],['util','Other utilities in the path'],['shared','Shared with phone / cable / gas']]},
+    {id:'nsFeedLen', label:'Pedestal to house feeder', hint:'ft', type:'number', half:true, show:v => v.nsMeter === 'ped' || v.nsSeRoute === 'ug'},
+
+    {type:'h', text:'Overhead service', show:v => v.nsType === 'oh'},
+    {id:'nsOhMount', type:'radio', label:'Service attachment', show:v => v.nsType === 'oh', opts:[['mast','Through-the-roof mast'],['wall','Wall-mounted service head'],['pole','Service pole on the property']]},
+    {id:'nsDropLen', label:'Drop length', hint:'ft, pole to house', type:'number', half:true, show:v => v.nsType === 'oh'},
+    {id:'nsDropClr', type:'check', label:'Clearance concerns', show:v => v.nsType === 'oh', opts:[['drive','Crosses the driveway'],['trees','Trees'],['road','Crosses the road'],['roof','Over a roof / deck']]},
+
+    {type:'h', text:'Grounding & bonding'},
+    {id:'nsUfer', type:'radio', label:'Concrete-encased electrode (Ufer)', opts:[['yes','Stubbed up from the footing'],['plan','Footing not poured: we\'ll coordinate'],['no','Not installed / missed'],['unk','Ask the builder']]},
+    {id:'nsRods', type:'radio', label:'Ground rods', sm:true, opts:[['2','Two'],['1','One (with Ufer)'],['0','None (Ufer only)']], def:'2'},
+    {id:'nsWater', type:'radio', label:'Water service', opts:[['well','Well, plastic line'],['muniplastic','Municipal, plastic'],['munimetal','Municipal, metal pipe']]},
+    {id:'nsGas', type:'radio', label:'Gas piping', opts:[['none','No gas'],['black','Black iron'],['csst','CSST (yellow / black flex)']]},
+
+    {type:'h', text:'Load calculation'},
+    ...lcFields(NEW),
+
+    {type:'h', text:'Panel schedule (preliminary)'},
+    {type:'note', text:'Rough counts are fine. Appliances and HVAC come from the load calc above.'},
+    {id:'nsBr15', label:'15 A lighting / general circuits', type:'number', half:true},
+    {id:'nsBr20', label:'20 A receptacle circuits', hint:'bedrooms, living areas', type:'number', half:true},
+    {id:'nsSabc', label:'Kitchen small-appliance circuits', hint:'2 minimum', type:'number', half:true, def:'2'},
+    {id:'nsBaths', label:'Bathroom circuits', type:'number', half:true},
+    {id:'nsGfci', label:'Garage / exterior circuits', type:'number', half:true},
+    {id:'nsSpare', label:'Spare / future circuits', type:'number', half:true},
+    {id:'nsLaundry', type:'radio', label:'Laundry circuit', sm:true, opts:[['yes','Yes'],['no','No laundry']], def:'yes'},
+    {id:'nsSched', type:'calc', html:v => { const ps = panelSched(v); if(!ps.c.length) return ''; const sp = +v.nsSpaces || 40;
+      return `<b>${ps.ckts} circuits, ${ps.spaces} of ${sp} spaces</b>${ps.spaces > sp ? ' <b style="color:#9a2a1a">(over: go to a bigger panel)</b>' : ps.spaces > sp * 0.85 ? ' (tight; leave room to grow)' : ''}<br>` + ps.c.map(x => `${x.q} × ${x.a} A ${x.p}-pole · ${x.label}${x.note ? ' (' + x.note + ')' : ''}`).join('<br>'); }},
+
+    {id:'nsPhotos', type:'photos', label:'Site photos', btn:'Add site photos', sub:'Pole / transformer, meter wall, trench path, foundation stub-ups, plans'}
+  ]},
+
+  {title:'Panel', h:'Existing panel & wiring', show:v => PANELWORK(v) && !SVC(v) && !NEW(v), lead:'Enough to price breakers and know if there\'s room. Service size and meter details only come up for a service or panel job.', fields:[
     {id:'panelLoc', type:'select', label:'Panel location', half:true, opts:['Unfinished basement','Finished basement','Garage','Utility room / closet','Exterior wall','Outbuilding']},
     {id:'panelBrand', type:'select', label:'Panel brand', half:true, opts:[['sqd-hom','Square D Homeline'],['sqd-qo','Square D QO'],['eaton-br','Eaton BR'],['eaton-ch','Eaton CH'],['siemens','Siemens'],['ge','GE'],['leviton','Leviton'],['murray','Murray'],['fpe','Federal Pacific (FPE)'],['zinsco','Zinsco / Sylvania'],['push','Pushmatic / Bulldog'],['chall','Challenger'],['other','Other']]},
     {id:'spaces', type:'radio', label:'Open breaker spaces', sm:true, show:ADDING, opts:[['0','None'],['1-2','1–2'],['3-6','3–6'],['7+','7+']]},
@@ -125,17 +239,7 @@ const steps = [
     {id:'gasBond', type:'radio', label:'Gas piping', opts:[['none','No gas'],['bonded','Bonded'],['notb','Not bonded'],['csst','CSST (yellow / black flex)']]},
 
     {type:'h', text:'Load calculation', },
-    {id:'lcDo', type:'radio', label:'Run a quick load calc?', show:UPG, opts:[['yes','Yes'],['no','Not needed'],['ev','Done in the EV path']]},
-    {id:'lcSqft', label:'Living area', hint:'sq ft', type:'number', half:true, show:v => UPG(v) && v.lcDo === 'yes'},
-    {id:'lcHeat', type:'radio', label:'Heating', show:v => UPG(v) && v.lcDo === 'yes', opts:[['fossil','Gas / oil / propane'],['hp','Heat pump'],['base','Electric baseboard'],['furn','Electric furnace / boiler']]},
-    {id:'lcHpTons', label:'Heat pump', hint:'tons', type:'number', half:true, show:v => UPG(v) && v.lcDo === 'yes' && v.lcHeat === 'hp'},
-    {id:'lcStrip', label:'Backup heat strips', hint:'kW', type:'number', half:true, show:v => UPG(v) && v.lcDo === 'yes' && v.lcHeat === 'hp'},
-    {id:'lcHeatKw', label:'Electric heat total', hint:'kW', type:'number', half:true, show:v => UPG(v) && v.lcDo === 'yes' && (v.lcHeat === 'base' || v.lcHeat === 'furn')},
-    {id:'lcBb4', type:'radio', label:'4 or more separately controlled heaters?', sm:true, show:v => UPG(v) && v.lcDo === 'yes' && v.lcHeat === 'base', opts:[['yes','Yes'],['no','No']]},
-    {id:'lcAc', label:'Central AC', hint:'tons, 0 if none', type:'number', half:true, show:v => UPG(v) && v.lcDo === 'yes' && v.lcHeat !== 'hp'},
-    {id:'lcAppl', type:'check', label:'Electric appliances & big loads', show:v => UPG(v) && v.lcDo === 'yes', opts:Object.entries(APPL).map(([k, a]) => [k, a[0], (a[1] / 1000) + ' kW'])},
-    {id:'lcOther', label:'Other fixed loads', hint:'kW total', type:'number', half:true, show:v => UPG(v) && v.lcDo === 'yes'},
-    {id:'lcBox', type:'calc', show:v => UPG(v) && v.lcDo === 'yes', html:v => { const c = loadCalc(v); if(!c) return ''; return `<b>Estimated demand: ${Math.round(c.total).toLocaleString()} VA ≈ ${Math.round(c.amps)} A at 240 V</b> → ${c.sug} A service covers it.<br>General loads ${Math.round(c.gen).toLocaleString()} VA → ${Math.round(c.general).toLocaleString()} VA after demand factors · HVAC ${Math.round(c.hvac).toLocaleString()} VA. NEC 220.82 optional method, simplified; confirm before submitting.`; }},
+    ...lcFields(UPG),
 
     {type:'h', text:'Outage & scheduling'},
     {id:'outage', type:'radio', label:'Outage window the customer can live with', opts:[['day','Full day OK'],['half','Half day max'],['eve','Needs power by evening']]},
@@ -317,7 +421,8 @@ const steps = [
 function review(v, ctx){
   const notes = [], mats = [], brand = v.panelBrand, svc = SVC(v), upg = UPG(v);
   const util = v.utility === 'other' ? (v.utilOther || 'the utility') : (v.utility || 'the utility');
-  const bkrSpec = svc && v.panelPref ? 'Match new panel: ' + v.panelPref : (brand && !BAD[brand] ? 'Match panel' : 'Match panel brand');
+  const isNew = NEW(v);
+  const bkrSpec = isNew ? (v.nsPanelBrand ? 'Match new panel: ' + v.nsPanelBrand : 'Match new panel') : svc && v.panelPref ? 'Match new panel: ' + v.panelPref : (brand && !BAD[brand] ? 'Match panel' : 'Match panel brand');
   const it = (cat, key, name, spec, qty, unit) => { if(qty > 0){ let g = mats.find(x => x.cat === cat); if(!g) mats.push(g = {cat, items:[]}); const e = g.items.find(x => x.key === key); if(e) e.qty += qty; else g.items.push({key, name, spec, qty, unit}); } };
 
   // existing-condition flags
@@ -358,7 +463,7 @@ function review(v, ctx){
     if(v.svcDisc === 'yes') it('Service', 'svc-disc', 'Exterior emergency disconnect', `${a} A, service rated`, 1);
     if(v.svcGen === 'inlet') it('Service', 'svc-inlet', 'Generator inlet box + interlock kit', '30 or 50 A, match panel', 1, 'kit');
     if(v.svcGen === 'standby') notes.push(['info', 'Standby generator wanted. Start the Generator installation path for this visit too.']);
-    if(v.utilWO !== 'na' && v.utilWO !== 'done') notes.push(['warn', `Request the ${util} work order for disconnect / reconnect${v.meterNo ? ' (meter #' + v.meterNo + ')' : ''}.`]);
+    if(v.utilWO !== 'na' && v.utilWO !== 'done') notes.push(['warn', `Request the ${util.replace(/^the /, '')} work order for disconnect / reconnect${v.meterNo ? ' (meter #' + v.meterNo + ')' : ''}.`]);
     if(!v.meterNo && !ctx.photos('meterPhotos')) notes.push(['info', 'No meter # yet. Get it or a clear meter photo for the utility paperwork.']);
     if(v.acctName) notes.push(['info', 'Utility account is in the name of ' + v.acctName + '; they may need to authorize the work order.']);
     if(inc(v.dropIssues, 'trees')) notes.push(['info', `Trees in the service drop. Ask ${util} about trimming before the cutover.`]);
@@ -374,6 +479,110 @@ function review(v, ctx){
       if(c){ notes.push([c.sug > a ? 'warn' : 'info', `Load calc ≈ ${Math.round(c.amps)} A demand → ${c.sug} A service covers it${c.sug > a ? `; ${a} A is too small` : ''}. Preliminary.`]); }
     }
     notes.push(['info', 'Permit and inspection required for a service or panel change.']);
+  }
+
+  // new service — new build
+  if(isNew){
+    const a = +v.nsSize || 200, big = a >= 320, sp = v.nsSpaces || '40', C = 'New service', T = 'Temporary power', U = 'Lateral / drop', G = 'Grounding';
+    const ug = v.nsType === 'ugpole' || v.nsType === 'ugpad', trench = num(v.nsTrench);
+    // utility
+    if(!v.nsApp || v.nsApp === 'todo') notes.push(['warn', `Submit the ${util} new-service application now (Staff Wiki → Utility request). Their design and lead time set the schedule.`]);
+    else notes.push(['info', `${util} application ${({sub:'submitted', design:'design received', sched:'connection scheduled'})[v.nsApp] || ''}${v.nsAppNo ? ' (#' + v.nsAppNo + ')' : ''}. Build to their layout and meter spec.`]);
+    if(v.acctName) notes.push(['info', 'Utility account will be in the name of ' + v.acctName + '.']);
+    notes.push(['info', `Permit and inspection required: temporary service, rough-in and final. ${util} won't energize until the inspection certificate is in.`]);
+    // temporary power
+    const tA = +v.nsTempAmps || 100;
+    if(v.nsTemp === 'pole' || v.nsTemp === 'ped'){
+      if(v.nsTempWho === 'ea' || !v.nsTempWho){
+        it(T, 'ns-tpole', v.nsTemp === 'pole' ? 'Temporary service pole' : 'Temporary power pedestal', v.nsTemp === 'pole' ? 'Treated pole, set and braced, per utility spec' : 'Pre-built temp pedestal, per utility spec', 1);
+        it(T, 'ns-tmeter', `${tA} A meter socket + main breaker panel`, 'Weatherproof, for the temp', 1);
+        it(T, 'ns-trod', 'Ground rod 5/8" × 8\' + clamp', 'Temp service', 2);
+        if(v.nsTemp === 'pole') it(T, 'ns-tmast', 'Service head, riser and SE cable for the temp', '', 1, 'set');
+      } else if(v.nsTempWho === 'rent') it(T, 'ns-trent', `Rental temp ${v.nsTemp === 'pole' ? 'pole' : 'pedestal'}, ${tA} A`, 'Rental for the build', 1);
+      else notes.push(['info', 'Builder is supplying the temp pole / pedestal. We wire and inspect only if asked.']);
+      if(v.nsTemp === 'pole' && num(v.nsTempDist) > 100) notes.push(['warn', `Temp pole is ${v.nsTempDist} ft from the utility pole. Check ${util}'s maximum drop length.`]);
+    }
+    if(v.nsTemp === 'perm') it(T, 'ns-tperm', 'Temporary construction outlet box at the service', 'Weatherproof, GFCI; removed at final', 1);
+    if(['pole','ped','perm'].includes(v.nsTemp)){
+      it(T, 'ns-t20', '20 A GFCI duplex + in-use cover', 'Construction outlets', inc(v.nsTempRcpt, '20') || !(v.nsTempRcpt || []).length ? 2 : 0);
+      it(T, 'ns-t30', '30 A 240 V receptacle (L6-30) + breaker', '', inc(v.nsTempRcpt, '30') ? 1 : 0);
+      it(T, 'ns-t50', '50 A 240 V receptacle (14-50) + breaker', '', inc(v.nsTempRcpt, '50') ? 1 : 0);
+      notes.push(['info', `Temp service needs its own inspection before ${util} sets the meter${v.nsTempNeed ? '. Builder wants power by ' + v.nsTempNeed : ''}.`]);
+    }
+    // permanent service equipment
+    if(v.nsMeter === 'mm'){
+      it(C, 'ns-mm', big ? '320 A meter-main, 2 × 200 A breakers (exterior)' : `${a} A meter-main (exterior)`, `Per ${util} spec`, 1);
+      it(C, 'ns-panel', `${big ? '200 A' : a + ' A'} main-lug load center`, `${sp} space · ${v.nsPanelBrand || 'brand TBD'}${big ? ' (×2 for 320/400 A)' : ''}`, big ? 2 : 1);
+    } else if(v.nsMeter === 'combo'){
+      it(C, 'ns-combo', `${big ? '320 A' : a + ' A'} meter / main combo load center (exterior)`, `${sp} space · ${v.nsPanelBrand || 'brand TBD'} · per ${util} spec`, 1);
+    } else if(v.nsMeter === 'ped'){
+      it(C, 'ns-ped', `${big ? '320 A' : a + ' A'} meter pedestal with main breaker`, `Per ${util} spec`, 1);
+      it(C, 'ns-panel', `${big ? '200 A' : a + ' A'} main-breaker load center`, `${sp} space · ${v.nsPanelBrand || 'brand TBD'}${big ? ' (×2 for 320/400 A)' : ''}`, big ? 2 : 1);
+      it(G, 'ns-rod2', 'Ground rod 5/8" × 8\' + clamp', 'At the pedestal', 2);
+    } else {
+      it(C, 'ns-meter', `${big ? '320 A (Class 320)' : a + ' A'} meter socket`, `Per ${util} spec`, 1);
+      it(C, 'ns-panel', `${big ? '200 A' : a + ' A'} main-breaker load center`, `${sp} space · ${v.nsPanelBrand || 'brand TBD'}${big ? ' (×2 for 320/400 A)' : ''}`, big ? 2 : 1);
+      if(v.nsDisc === 'yes') it(C, 'ns-disc', 'Outdoor emergency disconnect', `${a} A, service rated`, 1);
+      if(v.nsDisc === 'unk' || !v.nsDisc) notes.push(['info', 'Meter socket with an inside main: confirm with the inspector whether an outdoor emergency disconnect (NEC 230.85) is required, or switch to a meter-main.']);
+    }
+    if(v.nsMeter !== 'combo'){
+      const run = v.nsMeter === 'ped' || v.nsSeRoute === 'ug' ? num(v.nsFeedLen) || num(v.nsSeLen) : num(v.nsSeLen);
+      const spec = (SE[a] || SE[200]) + (v.nsSeRoute === 'cond' ? ' · THHN/XHHW in conduit' : v.nsSeRoute === 'ug' || v.nsMeter === 'ped' ? ' · URD / XHHW in conduit, 4-wire feeder' : v.nsSeRoute === 'back' ? ' · short nipple, back-to-back' : ' · SER');
+      it(C, 'ns-se', v.nsMeter === 'ped' ? 'Feeder, pedestal to house panel' : 'Service entrance conductors', spec, v.nsSeRoute === 'back' ? 6 : Math.max(10, run + 6), 'ft');
+      if(v.nsSeRoute === 'cond' || v.nsSeRoute === 'ug' || v.nsMeter === 'ped') it(C, 'ns-seconduit', 'Conduit + fittings for the service entrance', big ? '3"' : '2"–2-1/2"', Math.max(10, run + 5), 'ft');
+    }
+    it(C, 'ns-spd', 'Type 1 or 2 surge protective device', 'Required on new services where NEC 2020+ applies (230.67)', inc(S(v), 'surge') ? 0 : 1);
+    if(v.nsGen === 'inlet') it(C, 'ns-inlet', 'Generator inlet box + interlock kit', '30 or 50 A, match panel', 1, 'kit');
+    if(v.nsGen === 'standby') notes.push(['info', 'Standby generator wanted. Start the Generator installation path for this visit too, and plan the pad and gas line with the builder.']);
+    if(v.nsGen === 'prewire') it(C, 'ns-genpre', 'Conduit stub for a future generator / transfer switch', '', 1, 'set');
+    if(v.nsEv === 'circuit') notes.push(['info', 'EV circuit wanted. Run the EV path to size it, or add a 60 A 2-pole in the panel schedule.']);
+    if(v.nsEv === 'conduit') it(C, 'ns-evc', 'Conduit stub to the garage for a future EV charger', '1" EMT / PVC', 1, 'set');
+    // lateral / drop
+    if(ug){
+      const csz = v.nsConduit && v.nsConduit !== 'util' ? v.nsConduit + '"' : 'per utility spec';
+      it(U, 'ns-pvc', 'PVC Sch 40 conduit (lateral)', csz + (inc(v.nsTrenchCond, 'drive') ? ' · Sch 80 under the driveway' : ''), trench, 'ft');
+      it(U, 'ns-sweep', 'Large-radius PVC sweeps', csz, v.nsType === 'ugpole' ? 2 : 2);
+      it(U, 'ns-riser', 'PVC Sch 80 riser + expansion fitting at the meter', csz, 1, 'set');
+      if(v.nsType === 'ugpole') it(U, 'ns-poleriser', 'Riser at the pole: Sch 80 / U-guard + standoff brackets', `Per ${util} spec`, 1, 'set');
+      it(U, 'ns-tape', 'Detectable warning tape', '12" above the conduit', trench, 'ft');
+      it(U, 'ns-mule', 'Pull line / mule tape', '', trench ? trench + 25 : 0, 'ft');
+      if(v.nsLatWho === 'ea') it(U, 'ns-urd', 'Lateral conductors, URD aluminum', (big ? '350 kcmil' : a >= 200 ? '4/0-4/0-2/0' : '2/0-2/0-1/0') + ' Al triplex · confirm with ' + util, trench ? trench + 15 : 0, 'ft');
+      else notes.push(['info', `${util} installs the lateral conductors; we provide the trench (${v.nsDig === 'gc' ? 'builder digs' : v.nsDig === 'util' ? 'utility digs' : 'we dig'}), conduit, sweeps and risers to their spec.`]);
+      if(v.nsDig === 'ea' || !v.nsDig) it(U, 'ns-dig', 'Trenching + backfill', 'Machine rental or sub', trench, 'ft');
+      notes.push(['warn', 'Call 811 (Dig Safely New York) at least 2 full working days before digging.']);
+      if(inc(v.nsTrenchCond, 'rock')) notes.push(['warn', 'Ledge / rock in the trench path. Price rock removal or a different route.']);
+      if(inc(v.nsTrenchCond, 'wet')) notes.push(['info', 'Wet area on the route. Glue every joint and plan for dewatering.']);
+      if(inc(v.nsTrenchCond, 'shared')) notes.push(['info', 'Shared trench with phone / cable / gas: keep the utility\'s required separation.']);
+      if(trench > 150) notes.push(['info', `Long lateral (${trench} ft). Ask ${util} about voltage drop and a pull box.`]);
+    }
+    if(v.nsType === 'oh'){
+      if(v.nsOhMount === 'mast' || !v.nsOhMount) it(U, 'ns-mast', 'Mast kit + weatherhead', '2"–2-1/2" rigid, roof flashing, brace', 1, 'kit');
+      if(v.nsOhMount === 'wall') it(U, 'ns-head', 'Service head + wall brackets / insulator', '', 1, 'set');
+      if(v.nsOhMount === 'pole'){ it(U, 'ns-svcpole', 'Service pole on the property', 'Set and guyed per utility spec', 1); notes.push(['info', 'Service pole on the property: the feeder to the house is ours (underground or overhead).']); }
+      if((v.nsDropClr || []).length) notes.push(['info', 'Drop clearance concerns (' + v.nsDropClr.map(x => ({drive:'driveway', trees:'trees', road:'road', roof:'roof / deck'})[x]).join(', ') + '). Check the mast height against NEC 230.24 and the utility\'s clearance rules.']);
+    }
+    // grounding
+    const rods = v.nsRods === undefined ? 2 : +v.nsRods;
+    it(G, 'ns-rod', 'Ground rod 5/8" × 8\'', '6 ft apart', rods);
+    it(G, 'ns-acorn', 'Acorn ground clamp', '', rods + (v.nsWater === 'munimetal' ? 1 : 0));
+    it(G, 'ns-gec', 'Bare Cu grounding electrode conductor', '#6 to rods; Ufer #4 Cu; water pipe per NEC 250.66', (rods ? 20 : 0) + (v.nsUfer !== 'no' ? 10 : 0) + (v.nsWater === 'munimetal' ? 15 : 0), 'ft');
+    if(v.nsUfer !== 'no') it(G, 'ns-ufer', 'Concrete-encased electrode clamp (Ufer)', 'Rebar or #4 Cu stub', 1);
+    if(v.nsUfer === 'plan') notes.push(['warn', 'Footing not poured yet. Get the Ufer (#4 Cu or rebar stub-up, 20 ft in the footing) in before the pour; it\'s required where present (NEC 250.50).']);
+    if(v.nsUfer === 'unk') notes.push(['warn', 'Ask the builder whether a concrete-encased electrode was installed in the footing. It\'s required where present (NEC 250.50).']);
+    if(v.nsUfer === 'no') notes.push(['info', 'No concrete-encased electrode. Note it for the inspector; two rods 6 ft apart.']);
+    if(v.nsWater === 'munimetal') it(G, 'ns-wbond', 'Water pipe ground clamp + jumper', 'Within 5 ft of entry, jump the meter', 1);
+    if(v.nsGas === 'csst') it(G, 'ns-csst', 'CSST bonding clamp', 'Per manufacturer, #6 Cu', 1);
+    if(v.nsGas === 'black') it(G, 'ns-gas', 'Gas pipe bonding clamp', '', 1);
+    it(G, 'ns-ibb', 'Intersystem bonding bridge', '', 1);
+    // load calc + panel schedule
+    if(v.lcDo === 'yes'){ const c = loadCalc(v); if(c) notes.push([c.sug > a ? 'warn' : 'info', `Load calc ≈ ${Math.round(c.amps)} A demand → ${c.sug} A service covers it${c.sug > a ? `; ${a} A is too small` : ''}. Preliminary; confirm before the utility application.`]); }
+    const ps = panelSched(v), spN = +sp;
+    if(ps.c.length){
+      ps.c.forEach(x => it('Panel schedule', `ns-b-${x.a}-${x.p}-${x.k || 's'}`, `${x.a} A ${x.p}-pole breaker${x.k === 'af' ? ' (AFCI / dual-function)' : x.k === 'g' ? ' (GFCI)' : ''}`, bkrSpec + (x.k === 'af' ? ' · NEC 210.12' : ''), x.q));
+      notes.push([ps.spaces > spN ? 'warn' : 'info', `Preliminary panel schedule: ${ps.ckts} circuits using ${ps.spaces} of ${spN} spaces${ps.spaces > spN ? '. Go to a bigger panel or add a subpanel' : ps.spaces > spN * 0.85 ? '. Tight; leave room to grow' : ''}.`]);
+    }
+    if(v.nsStage === 'lot' || v.nsStage === 'found') notes.push(['info', 'Early stage: line up the temp service, Ufer and any sleeves through the foundation with the builder now.']);
+    if(v.nsPlans === 'no') notes.push(['info', 'No plans yet. Treat the panel schedule and load calc as placeholders and re-check once plans are in.']);
   }
 
   // subpanel
