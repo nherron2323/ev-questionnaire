@@ -7,9 +7,9 @@
 <title>Utility Service Request — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261207b">
-<script src="gate.js?v=20261207b" data-gate></script>
-<script src="../site-visit/gps.js?v=20261207b"></script>
+<link rel="stylesheet" href="wiki.css?v=20261207c">
+<script src="gate.js?v=20261207c" data-gate></script>
+<script src="../site-visit/gps.js?v=20261207c"></script>
 <style>
 .usec{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
 .usec h2{font-size:18px;margin:0 0 4px}
@@ -70,7 +70,7 @@
   var H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
   var OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
   var U = {
-    cenhud: {name: 'Central Hudson', to: 'NewBusinessDesk@cenhud.com', phone: '845-452-2700', alt: '800-527-2714', form: 'Electrical Data Form', note: 'A job # isn’t issued unless every field is complete, and the account must be in good standing.'},
+    cenhud: {name: 'Central Hudson', to: 'NewBusinessDesk@cenhud.com', cc: 'hello@electricace.com', phone: '845-452-2700', alt: '800-527-2714', form: 'Electrical Data Form', note: 'A job # isn’t issued unless every field is complete, and the account must be in good standing.'},
     nyseg: {name: 'NYSEG', to: '', phone: '800-572-1111', form: 'Upgrade or Relocate request (online)', url: 'https://www.nyseg.com/account/moving/upgradeorrelocate', note: 'NYSEG takes this request on its website, not by email. The answers below are in the same order as their form, each with a Copy button.'},
     ngrid: {name: 'National Grid', to: 'CustomerElectricConnectionsUNY@NationalGrid.com', cc: 'hello@electricace.com', phone: '800-260-0054', form: 'Request for Electric and Gas Service form', note: 'Fills in National Grid\u2019s own form. Incomplete disconnect / reconnect requests are returned, and no work starts before a work order number is issued.'}
   };
@@ -583,7 +583,7 @@
       msg.textContent = 'Answers copied. On NYSEG’s page tap your Fill NYSEG bookmark.';
     };
     var setBm = function(){ var a = $('#nyBm'); if(a && bmCode) a.href = bmCode; };
-    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261207b').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
+    if(bmCode) setBm(); else fetch('nyseg-fill.js?v=20261207c').then(function(r){ return r.text(); }).then(function(t){ bmCode = 'javascript:' + encodeURIComponent(t.replace(/\n\s*/g, '')); setBm(); }).catch(function(){});
     $('#nyBm').onclick = function(e){ e.preventDefault(); msg.textContent = 'Drag this button to your bookmarks bar instead of clicking it.'; };
     $('#nyBmCopy').onclick = function(){ if(!bmCode){ msg.textContent = 'Still loading: try again in a second.'; return; } copy(bmCode, $('#nyBmCopy')); try{ localStorage.setItem('ea-nyseg-bm', '1'); }catch(e){} };
   }
