@@ -1,7 +1,7 @@
 /* Shared visit state for every ElectricAce site-visit worksheet.
    One visit = one customer/address, any number of project paths. */
 window.EAVisit = (function(){
-  const VERSION = '2026.12.04.2';   // bump on every change so the office can tell which worksheet a report came from
+  const VERSION = '2026.12.08.1';   // bump on every change so the office can tell which worksheet a report came from
   const K = 'ea-visit', P = 'ea-visit-projects';
   const PATHS = {
     residential: {t:'Residential electrical', href:'residential.html', stores:['ea-res-v1','ea-res-v1-photos']},

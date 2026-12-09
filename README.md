@@ -86,3 +86,7 @@ The evcsPLUS charger locator now lives at **https://go.evcsplus.com** (GitHub re
 ## Notes
 
 - The Web3Forms access key in the forms is meant to be public: it can only send to the inbox registered with it. It can also be restricted to your domains in the Web3Forms dashboard.
+
+
+### Underground service sketch (residential worksheet)
+When the service is underground (existing underground service, a new underground service or OH→UG conversion on the Service step, or an underground feed on the New service step), the worksheet shows the generator worksheet's site sketch (`site-visit/sketch.js`, field type `sketch` in `wiz.js`): house / garage / shed / driveway, utility pole, pad-mount transformer, pedestal, meter, main panel, trenching and obstacles (gas, well, septic). The trench line runs from the pole / transformer / pedestal to the meter, labeled with the trench length. The sketch is described in the answers and drawn in the PDF report.

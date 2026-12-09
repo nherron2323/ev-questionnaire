@@ -42,13 +42,15 @@ window.Wiz = function(P){
         return `<div class="fld${f.half ? '' : ' full'}" data-k="${k}"><label class="f" for="${id}">${lab}</label><div class="stepper"><button type="button" data-step="${f.id}" data-d="-1" aria-label="Fewer">&minus;</button><input type="number" inputmode="numeric" min="0" id="${id}" data-id="${f.id}"><button type="button" data-step="${f.id}" data-d="1" aria-label="More">+</button></div></div>`;
       case 'rows':
         return `<div class="fld full" data-k="${k}"><label class="f">${lab}</label><div class="rows" id="rows_${f.id}"></div><button type="button" class="addbtn" data-add="${f.id}">+ ${f.add || 'Add'}</button></div>`;
+      case 'sketch':
+        return `<div class="fld full" data-k="${k}"><label class="f">${lab}</label><div id="sk_${f.id}"></div></div>`;
       case 'photos':
         return `<div class="fld full" data-k="${k}"><label class="f">${lab}</label><label class="photo-add"><input type="file" accept="image/*" multiple data-photos="${f.id}">📷 ${f.btn || 'Add photos'}<small>${f.sub || 'Take a picture or choose from the camera roll'}</small></label><div class="photos" id="ph_${f.id}"></div></div>`;
       default:
         return `<div class="fld${f.half ? '' : ' full'}" data-k="${k}"><label class="f" for="${id}">${lab}</label><input type="${f.type || 'text'}" id="${id}" data-id="${f.id}"${f.type === 'number' ? ' inputmode="decimal" min="0"' : ''} placeholder="${esc(f.ph || '')}"${f.ac ? ` autocomplete="${f.ac}"` : ''}></div>`;
     }
   }
-  const inGrid = f => !['h','note','radio','check','rows','photos','calc'].includes(f.type);
+  const inGrid = f => !['h','note','radio','check','rows','photos','calc','sketch'].includes(f.type);
   const form = $('#form');
   let html = '';
   let fk = 0;
@@ -68,6 +70,15 @@ window.Wiz = function(P){
   });
   form.insertAdjacentHTML('beforeend', html);
   const secs = [...form.querySelectorAll('section.step')];
+
+  // ---------- site sketches ----------
+  const sketches = {};
+  const skLabel = f => f.lineLabel ? String(f.lineLabel(v) || '') : '';
+  const skPlaced = f => { const m = v[f.id]; return !!(m && Object.keys(m).some(k => k[0] !== '_')); };
+  if(window.EASketch) allFields.filter(f => f.type === 'sketch').forEach(f => {
+    const el = document.getElementById('sk_' + f.id); if(!el) return;
+    sketches[f.id] = EASketch.mount(el, {get: () => v[f.id] || (v[f.id] = {}), set: m => { v[f.id] = m; save(); }, label: () => skLabel(f)});
+  });
 
   // ---------- rows ----------
   function renderRows(id){
@@ -123,6 +134,7 @@ window.Wiz = function(P){
   function update(){
     form.querySelectorAll('.fld[data-k]').forEach(el => { const f = reg[+el.dataset.k]; el.hidden = !vis(f); if(f.type === 'calc' && !el.hidden){ const h = f.html(v); el.innerHTML = h || ''; el.hidden = !h; } });
     form.querySelectorAll('.grid').forEach(g => { g.hidden = ![...g.children].some(c => !c.hidden); });
+    Object.values(sketches).forEach(k => k.redraw());
     tabs();
     if(steps[st.cur].review) review();
     save();
@@ -158,6 +170,7 @@ window.Wiz = function(P){
       (s.fields || []).forEach(f => {
         if(!vis(f) || !f.id || ['h','note','calc'].includes(f.type)) return;
         const val = v[f.id], lab = (f.short || f.label || '').replace(/<[^>]+>/g, '');
+        if(f.type === 'sketch'){ if(skPlaced(f)) rows.push([lab, EASketch.describe(v[f.id]) || 'Sketch drawn']); return; }
         if(f.type === 'photos'){ const n = (photos[f.id] || []).length; if(n) rows.push([lab, n + ' photo' + (n > 1 ? 's' : '')]); return; }
         if(f.type === 'rows'){ (val || []).forEach((r, i) => { const t = f.cols.map(c => r[c.id] ? `${c.short || c.label}: ${labelOf(c, r[c.id])}${c.unit ? ' ' + c.unit : ''}` : '').filter(Boolean).join(' · '); if(t) rows.push([`${f.rowLabel || 'Item'} ${i + 1}`, t]); }); return; }
         if(val == null || val === '' || (Array.isArray(val) && !val.length)) return;
@@ -247,6 +260,7 @@ window.Wiz = function(P){
       if(!rows.length) return;
       o += `<section class="keep"><h2>${esc(g.title === 'Job' ? 'Property' : g.title)}</h2><table class="kv">${rows.map(([k, x]) => `<tr><th>${esc(k)}</th><td>${esc(x)}</td></tr>`).join('')}</table></section>`;
     });
+    if(window.EASketch) steps.forEach(s => { if(s.review || !vis(s)) return; (s.fields || []).forEach(f => { if(f.type === 'sketch' && vis(f) && skPlaced(f)) o += `<section class="keep"><h2>${esc((f.short || f.label || 'Site sketch').replace(/<[^>]+>/g, ''))}</h2>${EASketch.svg(v[f.id], esc(skLabel(f)))}<p style="font-size:11px;color:#5d6b7c">${esc(EASketch.CROW)}</p></section>`; }); });
     const mg = groups.map(g => ({cat: g.cat, items: g.items.filter(i => +i.qty > 0)})).filter(g => g.items.length);
     if(mg.length) o += `<section class="keep"><h2>Materials takeoff</h2><table class="mat"><thead><tr><th class="q">Qty</th><th>Unit</th><th>Item</th><th>Size / spec</th></tr></thead><tbody>` + mg.map(g => `<tr class="cat"><td colspan="4">${esc(g.cat)}</td></tr>` + g.items.map(i => `<tr><td class="q">${fmtQ(+i.qty)}</td><td>${esc(i.unit || 'ea')}</td><td>${esc(i.name)}</td><td class="sp">${esc(i.spec || '')}</td></tr>`).join('')).join('') + `</tbody></table></section>`;
     const fig = p => `<figure><img src="${p.d}" alt=""><figcaption>${esc(p.c || '')}</figcaption></figure>`;

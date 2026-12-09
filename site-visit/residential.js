@@ -147,6 +147,7 @@ const steps = [
     {id:'nsDig', type:'radio', label:'Who digs and backfills', show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad', opts:[['ea','ElectricAce'],['gc','Builder / excavator'],['util','Utility']]},
     {id:'nsLatWho', type:'radio', label:'Lateral conductors installed by', show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad', opts:[['util','Utility'],['ea','ElectricAce (customer-owned lateral)']]},
     {id:'nsTrenchCond', type:'check', label:'Trench conditions', show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad', opts:[['rock','Ledge / rock'],['drive','Crosses a driveway'],['wet','Wet area / stream'],['util','Other utilities in the path'],['shared','Shared with phone / cable / gas']]},
+    {id:'nsSketch', type:'sketch', label:'Site sketch: underground service', short:'Underground service sketch', show:v => v.nsType === 'ugpole' || v.nsType === 'ugpad', lineLabel:v => num(v.nsTrench) ? num(v.nsTrench) + ' ft' : 'trench'},
     {id:'nsFeedLen', label:'Pedestal to house feeder', hint:'ft', type:'number', half:true, show:v => v.nsMeter === 'ped' || v.nsSeRoute === 'ug'},
 
     {type:'h', text:'Overhead service', show:v => v.nsType === 'oh'},
@@ -225,6 +226,8 @@ const steps = [
     {id:'panelMoveTo', label:'Relocate to', hint:'and how far', show:v => v.panelPlace === 'move'},
     {id:'svcMeter', type:'radio', label:'Meter socket', sm:true, opts:[['new','Replace'],['reuse','Reuse'],['combo','Meter-main combo']], def:'new'},
     {id:'svcMast', type:'radio', label:'Mast / riser', show:v => UPG(v) ? v.newDrop === 'oh' : v.svcType === 'oh', opts:[['new','New mast & weatherhead'],['ok','Existing is fine'],['raise','Raise for clearance']]},
+    {id:'svcTrench', label:'Trench / lateral length', hint:'ft, pole or transformer to the meter', type:'number', half:true, show:v => UPG(v) && (v.newDrop === 'ug' || v.newDrop === 'ohug')},
+    {id:'svcSketch', type:'sketch', label:'Site sketch: underground service', short:'Underground service sketch', show:v => UPG(v) ? (v.newDrop === 'ug' || v.newDrop === 'ohug') : v.svcType === 'ug', lineLabel:v => num(v.svcTrench) ? num(v.svcTrench) + ' ft' : 'trench'},
     {id:'seLen', label:'Service entrance cable run', hint:'ft, meter to panel', type:'number', half:true, show:v => UPG(v) || v.seCond !== 'ok' || v.panelPlace === 'move'},
     {id:'circMove', label:'Circuits to move into the new panel', type:'number', half:true},
     {id:'circExtend', label:'Circuits too short to reach', hint:'need splices / extending', type:'number', half:true},
