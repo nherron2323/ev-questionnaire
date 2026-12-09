@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>EV Site Qualifier — ElectricAce (internal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f1f33; --navy2:#17304f; --amber:#eeb500; --amber-d:#d39f00;
+    --ink:#1b2430; --muted:#5d6b7c; --line:#dde3ea; --bg:#f4f6f9; --card:#fff;
+    --ok:#1f9d6b; --warn:#c2410c; --bad:#b91c1c; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:26px 20px 64px}
+  .wrap{max-width:860px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+  .bolt{width:34px;height:34px;border-radius:9px;background:var(--amber);display:grid;place-items:center;color:#1b1404;font-size:19px}
+  header h1{font-size:25px;margin:10px 0 4px;line-height:1.2}
+  header p{margin:0;color:#c9d5e3;max-width:640px;font-size:14.5px}
+  .tagi{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:rgba(255,255,255,.14);color:#fff;border-radius:99px;padding:3px 10px;margin-bottom:4px}
+  main{margin-top:-44px;padding:0 16px 60px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:0 10px 30px rgba(15,31,51,.10);padding:26px}
+  .progress{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .bar{flex:1;height:8px;background:#e8edf3;border-radius:99px;overflow:hidden}
+  .bar>div{height:100%;background:var(--amber);width:0;transition:width .35s}
+  .stepcount{font-size:13px;color:var(--muted);white-space:nowrap;font-weight:600}
+  .step{display:none}
+  .step.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2{margin:0 0 4px;font-size:21px}
+  .lead{color:var(--muted);margin:0 0 20px;font-size:14.5px}
+  label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  .hint{font-weight:400;color:var(--muted);font-size:12.5px}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,165,36,.2)}
+  fieldset{border:none;padding:0;margin:0 0 18px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .opts.one{grid-template-columns:1fr}
+  .opt{position:relative}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt span{display:block;border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;cursor:pointer;height:100%;transition:.15s;font-size:14px}
+  .opt span b{display:block;font-size:14.5px;margin-bottom:2px}
+  .opt span small{color:var(--muted);font-size:12.5px;line-height:1.35;display:block}
+  .opt input:checked+span{border-color:var(--amber);background:#fff8ea;box-shadow:inset 0 0 0 1px var(--amber)}
+  .opt input:focus-visible+span{box-shadow:0 0 0 3px rgba(245,165,36,.35)}
+  .opt span:hover{border-color:#b9c4d1}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:620px){.grid2{grid-template-columns:1fr}.card{padding:20px}}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+  button{font:inherit;font-weight:700;border:none;border-radius:10px;padding:12px 22px;cursor:pointer}
+  .btn-p{background:var(--amber);color:#1b1404}
+  .btn-p:hover{background:var(--amber-d)}
+  .btn-s{background:#eef2f6;color:var(--ink)}
+  .btn-s:hover{background:#e2e8ef}
+  .restart{display:block;margin:12px auto 0;background:none;color:var(--muted);font-weight:600;font-size:14px;padding:6px 10px;text-decoration:underline}
+  .err{color:var(--warn);font-size:13.5px;margin-top:10px;display:none}
+  /* results */
+  .rhero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:22px;margin-bottom:18px}
+  .rhero .label{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#a9bbd0;font-weight:700}
+  .rhero .big{font-size:40px;font-weight:800;line-height:1.05;color:var(--amber);margin:6px 0 2px}
+  .rhero .sub{color:#c9d5e3;font-size:14px}
+  h3.sec{margin:22px 0 10px;font-size:16px;letter-spacing:.3px}
+  .prog{display:grid;gap:10px}
+  .pcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .pcard.yes{border-left:4px solid var(--ok)}
+  .pcard.maybe{border-left:4px solid var(--amber)}
+  .pcard.no{border-left:4px solid #c3ccd6;background:#fafbfc}
+  .pcard h4{margin:0 0 3px;font-size:15.5px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .pcard .amt{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pcard p{margin:4px 0 0;font-size:13px;color:#43506180;color:#435061;line-height:1.45}
+  .pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;vertical-align:middle}
+  .pill.ok{background:#d9f5e8;color:#145c40}.pill.maybe{background:#fff1d6;color:#8a5a00}.pill.no{background:#eef2f6;color:var(--muted)}
+  .flags{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+  .flags li{background:#fff4ec;border-left:4px solid var(--warn);padding:9px 13px;border-radius:6px;font-size:13.5px}
+  .flags li.info{background:#eef5ff;border-color:#4a7fd1}
+  .flags li.good{background:#e9f8f1;border-color:var(--ok)}
+  .eq{border:1px solid var(--line);border-radius:12px;padding:16px;background:#f8fafc}
+  .eq table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .eq th,.eq td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .eq th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+  .eq .pick{font-weight:700;color:var(--navy)}
+  .steps{margin:8px 0 0;padding-left:20px;font-size:14px}
+  .steps li{margin-bottom:6px}
+  .disc{font-size:12px;color:var(--muted);margin-top:16px}
+  textarea.summary{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:150px;margin-top:8px}
+  .rowbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .send-note{display:none;background:#e9f8f1;border:1px solid #b6e6cf;color:#145c40;border-radius:10px;padding:11px 14px;font-size:13.5px;margin-top:10px}
+  .send-err{display:none;background:#fdecea;border:1px solid #f5c2bd;color:#9a2a1a;border-radius:10px;padding:11px 14px;font-size:13.5px;margin-top:10px}
+  .copied{color:var(--ok);font-weight:600;font-size:13.5px;display:none;margin-left:8px}
+  .hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 30px}
+  html.embedded header{border-radius:14px 14px 0 0}
+  html.embedded footer{display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><span class="bolt">⚡</span>ElectricAce</div>
+  <span class="tagi" style="margin-top:12px">Internal tool</span>
+  <h1>EV Charging Site Qualifier</h1>
+  <p>Answer a few questions about a site and get its likely New York incentives, an equipment recommendation, and the next steps. Estimates only — confirm every program's current terms before you quote.</p>
+</div></header>
+
+<main><div class="wrap"><div class="card">
+  <div class="progress"><div class="bar"><div id="bar"></div></div><div class="stepcount" id="stepcount"></div></div>
+
+  <form id="form" autocomplete="off">
+  <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" name="botcheck" tabindex="-1"></label></div>
+
+  <!-- 1 Site -->
+  <section class="step active" data-step>
+    <h2>Site</h2>
+    <p class="lead">For your records on the assessment. Optional.</p>
+    <div class="grid2">
+      <div><label class="f">Site / business name</label><input type="text" id="site" placeholder="e.g. Rhinebeck Village Inn"></div>
+      <div><label class="f">Town</label><input type="text" id="town" placeholder="e.g. Rhinebeck"></div>
+    </div>
+  </section>
+
+  <!-- 2 Utility -->
+  <section class="step" data-step>
+    <h2>Electric utility</h2>
+    <p class="lead">Decides which Make-Ready program applies.</p>
+    <fieldset><div class="opts" data-auto>
+      <label class="opt"><input type="radio" name="utility" value="Central Hudson"><span><b>Central Hudson</b><small>Most of the Hudson Valley</small></span></label>
+      <label class="opt"><input type="radio" name="utility" value="NYSEG"><span><b>NYSEG</b></span></label>
+      <label class="opt"><input type="radio" name="utility" value="Orange &amp; Rockland"><span><b>Orange &amp; Rockland</b></span></label>
+      <label class="opt"><input type="radio" name="utility" value="Con Edison"><span><b>Con Edison</b></span></label>
+      <label class="opt"><input type="radio" name="utility" value="National Grid"><span><b>National Grid</b><small>L2/DCFC make-ready paused Apr 2026</small></span></label>
+      <label class="opt"><input type="radio" name="utility" value="Unknown"><span><b>Not sure</b></span></label>
+    </div></fieldset>
+  </section>
+
+  <!-- 3 Site type -->
+  <section class="step" data-step>
+    <h2>Site type</h2>
+    <p class="lead">Decides Charge Ready NY eligibility.</p>
+    <fieldset><div class="opts" data-auto>
+      <label class="opt"><input type="radio" name="siteType" value="Workplace"><span><b>Workplace</b><small>Employee parking</small></span></label>
+      <label class="opt"><input type="radio" name="siteType" value="Multifamily"><span><b>Multifamily (5+ units)</b><small>Apartments / condos</small></span></label>
+      <label class="opt"><input type="radio" name="siteType" value="Hotel / motel"><span><b>Hotel / motel</b></span></label>
+      <label class="opt"><input type="radio" name="siteType" value="Retail / commercial"><span><b>Retail / commercial</b><small>Store, restaurant, plaza</small></span></label>
+      <label class="opt"><input type="radio" name="siteType" value="Municipal / government"><span><b>Municipal / government</b></span></label>
+      <label class="opt"><input type="radio" name="siteType" value="Nonprofit"><span><b>Nonprofit</b></span></label>
+      <label class="opt"><input type="radio" name="siteType" value="Fleet depot"><span><b>Fleet depot</b><small>Own vehicles</small></span></label>
+      <label class="opt"><input type="radio" name="siteType" value="Single-family home"><span><b>Single-family home</b><small>Most programs don't apply</small></span></label>
+    </div></fieldset>
+  </section>
+
+  <!-- 4 DAC -->
+  <section class="step" data-step>
+    <h2>Disadvantaged community (DAC)?</h2>
+    <p class="lead">A DAC adds $1,000/port on Charge Ready and can raise Make-Ready to 100%. Check the NY DAC map if unsure.</p>
+    <fieldset><div class="opts one" data-auto>
+      <label class="opt"><input type="radio" name="dac" value="Yes"><span><b>Yes — in a DAC</b></span></label>
+      <label class="opt"><input type="radio" name="dac" value="No"><span><b>No</b></span></label>
+      <label class="opt"><input type="radio" name="dac" value="Unknown"><span><b>Not sure</b><small>We'll flag it to check</small></span></label>
+    </div></fieldset>
+  </section>
+
+  <!-- 5 Ports + sharing -->
+  <section class="step" data-step>
+    <h2>Ports planned</h2>
+    <p class="lead">Charging points (plugs), not stations.</p>
+    <div class="grid2">
+      <div><label class="f">How many ports?</label><input type="number" id="ports" min="1" max="200" value="2"></div>
+      <div><label class="f">Charging level</label>
+        <select id="level">
+          <option value="L2">Level 2 (240V)</option>
+          <option value="DC">DC fast</option>
+          <option value="Mixed">Mix / not sure</option>
+        </select></div>
+    </div>
+    <fieldset style="margin-top:14px"><label class="f">Who can use the ports?</label><div class="opts one">
+      <label class="opt"><input type="radio" name="shared" value="shared" checked><span><b>Shared / open to any driver</b><small>Gets the full Charge Ready rebate</small></span></label>
+      <label class="opt"><input type="radio" name="shared" value="assigned"><span><b>Assigned to one tenant, or fleet-only</b><small>Charge Ready pays the lower $1,000/port</small></span></label>
+    </div></fieldset>
+  </section>
+
+  <!-- 6 Billing -->
+  <section class="step" data-step>
+    <h2>How will drivers pay?</h2>
+    <p class="lead">Decides whether the hardware must be NTEP legal-for-trade.</p>
+    <fieldset><div class="opts one" data-auto>
+      <label class="opt"><input type="radio" name="billing" value="kwh-public"><span><b>Paid per kWh, open to the public</b><small>Requires NTEP-certified hardware in NY</small></span></label>
+      <label class="opt"><input type="radio" name="billing" value="private"><span><b>Paid, private / restricted</b><small>Tenants, employees, guests</small></span></label>
+      <label class="opt"><input type="radio" name="billing" value="parking"><span><b>Free charging + paid parking/time</b><small>Avoids the per-kWh metering rule</small></span></label>
+      <label class="opt"><input type="radio" name="billing" value="free"><span><b>Free (amenity)</b></span></label>
+      <label class="opt"><input type="radio" name="billing" value="unsure"><span><b>Not decided</b></span></label>
+    </div></fieldset>
+  </section>
+
+  <!-- 7 Capacity + construction + tax -->
+  <section class="step" data-step>
+    <h2>Site &amp; owner</h2>
+    <p class="lead">Last few.</p>
+    <fieldset><label class="f">Electrical feeder / service capacity for the chargers?</label><div class="opts one">
+      <label class="opt"><input type="radio" name="capacity" value="ok" checked><span><b>Looks adequate</b></span></label>
+      <label class="opt"><input type="radio" name="capacity" value="no"><span><b>Tight / needs an upgrade</b></span></label>
+      <label class="opt"><input type="radio" name="capacity" value="unknown"><span><b>Not checked yet</b><small>Flag to check Central Hudson capacity map</small></span></label>
+    </div></fieldset>
+    <div class="grid2">
+      <div><label class="f">Construction</label>
+        <select id="construction"><option value="existing">Existing site</option><option value="new">New construction</option></select></div>
+      <div><label class="f">Owner's tax status</label>
+        <select id="tax"><option value="business">Taxable business</option><option value="exempt">Tax-exempt</option><option value="government">Government</option><option value="unsure">Not sure</option></select></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="step" data-step id="results"></section>
+
+  <div class="err" id="err">Please choose an option to continue.</div>
+  <div class="nav">
+    <button type="button" class="btn-s" id="back">Back</button>
+    <button type="button" class="btn-p" id="next">Next</button>
+  </div>
+  <button type="button" class="restart" id="restart" style="display:none">Start over</button>
+  </form>
+</div></div></main>
+
+<footer>ElectricAce · Internal EV site qualifier · not tax or legal advice</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var steps=[].slice.call(document.querySelectorAll('[data-step]'));
+  var i=0, RESULT_IDX=steps.length-1;
+  var val=function(n){var el=document.querySelector('input[name="'+n+'"]:checked');return el?el.value:'';};
+
+  // embedded mode (harmless if used standalone)
+  var EMBED=false; try{EMBED=window.self!==window.top;}catch(e){EMBED=true;}
+  function toParent(m){try{window.parent.postMessage(m,'*');}catch(e){}}
+  if(EMBED){document.documentElement.classList.add('embedded');
+    var sendH=function(){toParent({type:'ea-form-height',height:Math.ceil(document.body.getBoundingClientRect().height)});};
+    try{new ResizeObserver(sendH).observe(document.body);}catch(e){setInterval(sendH,800);}
+    window.addEventListener('load',sendH);setTimeout(sendH,300);}
+
+  function show(n){
+    steps.forEach(function(s,k){s.classList.toggle('active',k===n);});
+    i=n;
+    $('bar').style.width=Math.round((n/RESULT_IDX)*100)+'%';
+    $('stepcount').textContent=(n<RESULT_IDX?('Step '+(n+1)+' of '+RESULT_IDX):'Results');
+    $('back').style.display=n===0?'none':'';
+    $('next').textContent=n>=RESULT_IDX-1?(n===RESULT_IDX?'Done':'See results'):'Next';
+    $('next').style.display=n===RESULT_IDX?'none':'';
+    $('restart').style.display=n===RESULT_IDX?'':'none';
+    $('err').style.display='none';
+    if(EMBED){toParent({type:'ea-form-top'});}
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  // radio steps that require a choice before Next
+  var required=['utility','siteType','dac','billing'];
+  function stepValid(n){
+    var sec=steps[n];
+    var r=sec.querySelector('input[type=radio]');
+    if(!r) return true;
+    var name=r.name;
+    if(required.indexOf(name)===-1) return true;
+    return !!val(name);
+  }
+  // auto-advance on single-choice steps marked data-auto
+  document.querySelectorAll('[data-auto] input[type=radio]').forEach(function(r){
+    r.addEventListener('change',function(){ setTimeout(function(){ if(i<RESULT_IDX-1) next(); else build(); },180); });
+  });
+
+  function next(){
+    if(!stepValid(i)){ $('err').style.display='block'; return; }
+    if(i===RESULT_IDX-1){ build(); return; }
+    show(i+1);
+  }
+  $('next').addEventListener('click',next);
+  $('back').addEventListener('click',function(){ if(i>0) show(i-1); });
+  $('restart').addEventListener('click',function(){ document.getElementById('form').reset(); show(0); });
+
+  var money=function(n){return '$'+Math.round(n).toLocaleString();};
+
+  function gather(){
+    return {
+      site:$('site').value.trim(), town:$('town').value.trim(),
+      utility:val('utility'), siteType:val('siteType'), dac:val('dac'),
+      ports:Math.max(1,parseInt($('ports').value,10)||1),
+      level:$('level').value, shared:val('shared'),
+      billing:val('billing'), capacity:val('capacity'),
+      construction:$('construction').value, tax:$('tax').value
+    };
+  }
+
+  // ---- eligibility + recommendation engine ----
+  function assess(d){
+    var cr={key:'Charge Ready NY 2.0', cls:'no', amt:'', note:''};
+    var crSites=['Workplace','Multifamily','Hotel / motel'];
+    var hasL2 = d.level==='L2'||d.level==='Mixed';
+    if(crSites.indexOf(d.siteType)>-1 && hasL2){
+      var per = d.shared==='assigned' ? 1000 : 3000;
+      var bonus = d.dac==='Yes' ? 1000 : 0;
+      var lo=(per+ (d.dac==='Unknown'?0:bonus))*d.ports;
+      var hi=(per+ (d.dac==='No'?0:1000))*d.ports;
+      cr.cls='yes';
+      cr.amt = lo===hi? money(lo) : money(lo)+'–'+money(hi);
+      cr.note='$'+per.toLocaleString()+'/port'+(d.shared==='assigned'?' (assigned/fleet rate)':'')+
+        (d.dac==='Yes'?' + $1,000/port DAC bonus':d.dac==='Unknown'?' (+$1,000/port if in a DAC — check)':'')+
+        '. Level 2 only, shared ports. First-come, closes Dec 31, 2026.';
+    } else {
+      cr.note = !hasL2 ? 'DC fast is not eligible — Level 2 only.' :
+        'Only workplaces, multifamily (5+ units), and hotels/motels qualify.';
+    }
+
+    var mr={key:'Utility EV Make-Ready', cls:'no', amt:'', note:''};
+    var mrSites=['Workplace','Multifamily','Hotel / motel','Retail / commercial','Municipal / government','Nonprofit','Fleet depot'];
+    if(mrSites.indexOf(d.siteType)>-1 && d.utility && d.utility!=='Unknown'){
+      if(d.utility==='National Grid'){
+        mr.cls='maybe'; mr.amt='Paused'; mr.note='National Grid paused new L2/DCFC make-ready in Apr 2026. Check for reopening or alternatives.';
+      } else if(d.utility==='Central Hudson'){
+        var pct=(d.dac==='Yes'||d.billing==='kwh-public')?'up to 100%':'up to 90%';
+        mr.cls='yes'; mr.amt=pct; mr.note='Central Hudson covers '+pct+' of the electrical make-ready cost. You pay chargers, maintenance, electricity. Needs an approved contractor, an eligible networked charger, and feeder capacity.';
+      } else {
+        mr.cls='yes'; mr.amt='Likely'; mr.note=d.utility+' runs a make-ready program covering much of the electrical cost — confirm current status. Needs an approved contractor and eligible networked charger.';
+      }
+    } else if(d.utility==='Unknown'){
+      mr.cls='maybe'; mr.note='Confirm the utility to check make-ready coverage.';
+    } else {
+      mr.note='Make-ready applies to commercial, multifamily, municipal and fleet sites.';
+    }
+
+    var tc={key:'NY State tax credit (187-b)', cls:'no', amt:'', note:''};
+    if(d.tax==='business'){
+      tc.cls='yes'; tc.amt='up to $5,000/install';
+      tc.note='Lesser of $5,000 or 50% of equipment cost, per installation. Claimed on Form IT-637; unused credit carries forward.';
+    } else if(d.tax==='unsure'){
+      tc.cls='maybe'; tc.note='If the owner is a taxable business, up to $5,000 per installation (50% of equipment). Confirm tax status.';
+    } else {
+      tc.cls='no'; tc.note='Tax-exempt/government owners can’t use this credit directly — structure through a taxable partner or the installer.';
+    }
+
+    // flags
+    var flags=[];
+    flags.push({t:'info',x:'Federal 30C credit ended June 30, 2026 — not available for new installs.'});
+    if(d.billing==='kwh-public') flags.push({t:'warn',x:'Public per-kWh billing requires NTEP legal-for-trade hardware (and a certified backend). Per-hour/flat billing of the energy is not a workaround in NY.'});
+    if(d.billing==='parking') flags.push({t:'info',x:'Free energy + paid parking avoids the per-kWh metering rule — keep the fee genuinely for parking, and confirm with Weights & Measures.'});
+    if(mr.cls!=='no') flags.push({t:'warn',x:'Make-ready needs a Joint Utilities Approved Contractor. Become one so clients qualify through you.'});
+    if(d.capacity==='unknown') flags.push({t:'warn',x:'Feeder capacity not checked — look up the site on Central Hudson’s EV capacity map before designing.'});
+    if(d.capacity==='no') flags.push({t:'warn',x:'Service looks tight — price a panel/service upgrade; make-ready may cover some of it.'});
+    if(d.dac==='Unknown') flags.push({t:'warn',x:'Check the NY DAC map — a DAC adds $1,000/port and can raise make-ready to 100%.'});
+    if(cr.cls==='yes' && d.shared==='assigned') flags.push({t:'info',x:'Keeping ports shared (not assigned/fleet) would raise Charge Ready from $1,000 to $3,000/port.'});
+    if(d.siteType==='Single-family home') flags.push({t:'warn',x:'Single-family home: these commercial programs don’t apply.'});
+    flags.push({t:'good',x:'Programs generally stack — confirm current terms before quoting.'});
+
+    // equipment recommendation
+    var eq=recommend(d);
+
+    return {cr:cr,mr:mr,tc:tc,flags:flags,eq:eq};
+  }
+
+  function recommend(d){
+    var rows=[], headline='', backend='';
+    var networkedNote='Must be on the Joint Utilities Eligible Equipment List and report usage data for make-ready.';
+    if(d.level==='DC'){
+      headline='DC fast — get quotes; high capex and demand charges at low use.';
+      rows=[
+        ['Charger','ABB Terra 124/184, Zerova DS-series','NTEP-certified DCFC for public per-kWh'],
+        ['Backend','ChargeLab or EV Connect','Both have legal-for-trade backend certs'],
+        ['Watch','Demand charges','Pair with Central Hudson demand-charge rebate']
+      ];
+      backend='ChargeLab';
+    } else {
+      var publicKwh = d.billing==='kwh-public';
+      if(publicKwh){
+        headline='Public per-kWh → NTEP legal-for-trade Level 2 required.';
+        rows=[
+          ['Charger (pick one)','Siemens VersiCharge AC 48A · ABB Terra AC Wallbox · Zerova AX','NTEP-certified; confirm the exact model’s certificate for NY'],
+          ['Power','48A / 11.5 kW','80A / 19.2 kW where the service allows'],
+          ['Connector','J1772 + NACS adapter','or dual-connector where offered'],
+          ['Backend','ChargeLab','Lowest fee ($25/port/mo), legal-for-trade path; confirm NTEP combo']
+        ];
+        backend='ChargeLab (confirm the NTEP charger+backend combo with the NY Bureau of Weights & Measures)';
+      } else {
+        headline='Private / amenity / free → networked OCPP Level 2 (no NTEP needed).';
+        rows=[
+          ['Charger (pick one)','Autel MaxiCharger AC · Grizzl-E Smart · Wallbox Pulsar Pro','Lower cost; OCPP 1.6+, Wi-Fi/4G'],
+          ['Power','48A / 11.5 kW default','80A / 19.2 kW for short-dwell / heavier use'],
+          ['Connector','J1772 + NACS adapter',''],
+          ['Backend','ChargeLab, or the free in-house Stripe backend','Private/amenity sites can run on the in-house backend']
+        ];
+        backend='ChargeLab for make-ready reporting, or the in-house Stripe backend for private sites';
+      }
+    }
+    return {headline:headline, rows:rows, backend:backend, networkedNote:networkedNote};
+  }
+
+  function summaryText(d,a){
+    var L=[];
+    L.push('ELECTRICACE — EV SITE QUALIFIER');
+    L.push('Site: '+(d.site||'(n/a)')+(d.town?(' · '+d.town):''));
+    L.push('Utility: '+d.utility+'  |  Type: '+d.siteType+'  |  DAC: '+d.dac);
+    L.push('Ports: '+d.ports+' '+d.level+'  |  Access: '+(d.shared==='assigned'?'assigned/fleet':'shared')+'  |  Billing: '+d.billing);
+    L.push('Capacity: '+d.capacity+'  |  '+d.construction+'  |  Owner tax: '+d.tax);
+    L.push('');
+    L.push('INCENTIVES (estimates):');
+    L.push('- '+a.cr.key+': '+(a.cr.amt||'—')+' — '+a.cr.note);
+    L.push('- '+a.mr.key+': '+(a.mr.amt||'—')+' — '+a.mr.note);
+    L.push('- '+a.tc.key+': '+(a.tc.amt||'—')+' — '+a.tc.note);
+    L.push('');
+    L.push('EQUIPMENT: '+a.eq.headline);
+    a.eq.rows.forEach(function(r){ L.push('- '+r[0]+': '+r[1]+(r[2]?('  ('+r[2]+')'):'')); });
+    L.push('Backend: '+a.eq.backend);
+    L.push('');
+    L.push('Flags:');
+    a.flags.forEach(function(f){ L.push('- '+f.x); });
+    return L.join('\n');
+  }
+
+  function build(){
+    var d=gather(), a=assess(d);
+    var pc=function(p){return '<div class="pcard '+p.cls+'"><h4><span>'+p.key+' <span class="pill '+p.cls+'">'+(p.cls==='yes'?'Likely':p.cls==='maybe'?'Maybe':'No')+'</span></span><span class="amt">'+(p.amt||'')+'</span></h4><p>'+p.note+'</p></div>';};
+    var eqRows=a.eq.rows.map(function(r){return '<tr><th>'+r[0]+'</th><td class="pick">'+r[1]+'</td><td>'+(r[2]||'')+'</td></tr>';}).join('');
+    var flagLi=a.flags.map(function(f){return '<li class="'+f.t+'">'+f.x+'</li>';}).join('');
+    var sum=summaryText(d,a);
+
+    var html=''+
+      '<div class="rhero"><div class="label">'+(d.site||'Site')+(d.town?(' · '+d.town):'')+'</div>'+
+        '<div class="big">'+(a.cr.amt||a.mr.amt||'Review')+'</div>'+
+        '<div class="sub">'+(a.cr.cls==='yes'?'Charge Ready NY rebate estimate':'See program detail below')+' · '+d.ports+' '+d.level+' port(s)</div></div>'+
+      '<h3 class="sec">Incentives</h3><div class="prog">'+pc(a.cr)+pc(a.mr)+pc(a.tc)+'</div>'+
+      '<h3 class="sec">Recommended equipment</h3><div class="eq"><p style="margin:0 0 10px;font-weight:600">'+a.eq.headline+'</p>'+
+        '<table>'+eqRows+'</table><p class="hint" style="margin-top:10px">'+a.eq.networkedNote+'</p></div>'+
+      '<h3 class="sec">Flags &amp; notes</h3><ul class="flags">'+flagLi+'</ul>'+
+      '<h3 class="sec">Next steps</h3><ol class="steps">'+
+        '<li>Confirm utility, site type, and DAC status.</li>'+
+        '<li>Check feeder/hosting capacity on the Central Hudson EV capacity map.</li>'+
+        '<li>Use a Joint Utilities Approved Contractor (apply if not one yet).</li>'+
+        '<li>Pick an eligible networked charger; apply to Make-Ready <b>before</b> work.</li>'+
+        '<li>Reserve the Charge Ready NY rebate before installing (closes Dec 31, 2026).</li>'+
+        '<li>Install, then claim rebates and the 187-b credit.</li></ol>'+
+      '<div class="rowbtns">'+
+        '<button type="button" class="btn-s" id="copy">Copy summary</button><span class="copied" id="copied">Copied</span>'+
+        '<button type="button" class="btn-p" id="email">Email this to the office</button></div>'+
+      '<div class="send-note" id="sent">Sent to QuoteThis@electricace.com.</div>'+
+      '<div class="send-err" id="serr">Couldn’t send — copy the summary and email it manually.</div>'+
+      '<textarea class="summary" id="sumbox" readonly>'+sum.replace(/</g,'&lt;')+'</textarea>'+
+      '<p class="disc">Estimates only, from program rules as of Dec 2026. Amounts, windows and availability change and eligibility is confirmed per site. Not tax or legal advice.</p>';
+
+    $('results').innerHTML=html;
+    show(RESULT_IDX);
+
+    $('copy').addEventListener('click',function(){
+      var t=$('sumbox'); t.select();
+      navigator.clipboard&&navigator.clipboard.writeText(sum).then(function(){$('copied').style.display='inline';},function(){document.execCommand('copy');$('copied').style.display='inline';});
+    });
+    $('email').addEventListener('click',function(){ sendOffice(d,sum); });
+  }
+
+  function sendOffice(d,sum){
+    var btn=$('email'); btn.disabled=true; btn.textContent='Sending…';
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({
+        access_key:'5e8544fe-40e5-45e6-966a-85664e37e55b',
+        subject:'EV site qualifier — '+(d.site||d.town||'site'),
+        from_name:'ElectricAce EV Qualifier', name:'ElectricAce EV Qualifier',
+        email:'QuoteThis@electricace.com', message:sum, botcheck:''
+      })
+    }).then(function(r){return r.json();}).then(function(j){
+      btn.disabled=false; btn.textContent='Email this to the office';
+      if(j&&j.success){$('sent').style.display='block';$('serr').style.display='none';}
+      else{$('serr').style.display='block';}
+    }).catch(function(){ btn.disabled=false; btn.textContent='Email this to the office'; $('serr').style.display='block'; });
+  }
+
+  show(0);
+})();
+</script>
+</body>
+</html>
