@@ -125,13 +125,13 @@
   <!-- 2 Utility -->
   <section class="step" data-step>
     <h2>Electric utility</h2>
-    <p class="lead">Decides which Make-Ready program applies.</p>
+    <p class="lead">Sets the utility context — capacity map, DCFC waitlist, fleet pilot.</p>
     <fieldset><div class="opts" data-auto>
       <label class="opt"><input type="radio" name="utility" value="Central Hudson"><span><b>Central Hudson</b><small>Most of the Hudson Valley</small></span></label>
       <label class="opt"><input type="radio" name="utility" value="NYSEG"><span><b>NYSEG</b></span></label>
       <label class="opt"><input type="radio" name="utility" value="Orange &amp; Rockland"><span><b>Orange &amp; Rockland</b></span></label>
       <label class="opt"><input type="radio" name="utility" value="Con Edison"><span><b>Con Edison</b></span></label>
-      <label class="opt"><input type="radio" name="utility" value="National Grid"><span><b>National Grid</b><small>L2/DCFC make-ready paused Apr 2026</small></span></label>
+      <label class="opt"><input type="radio" name="utility" value="National Grid"><span><b>National Grid</b></span></label>
       <label class="opt"><input type="radio" name="utility" value="Unknown"><span><b>Not sure</b></span></label>
     </div></fieldset>
   </section>
@@ -155,7 +155,7 @@
   <!-- 4 DAC -->
   <section class="step" data-step>
     <h2>Disadvantaged community (DAC)?</h2>
-    <p class="lead">A DAC adds $1,000/port on Charge Ready and can raise Make-Ready to 100%. Check the NY DAC map if unsure.</p>
+    <p class="lead">A DAC adds $1,000/port on Charge Ready NY. Check the NY DAC map if unsure.</p>
     <fieldset><div class="opts one" data-auto>
       <label class="opt"><input type="radio" name="dac" value="Yes"><span><b>Yes — in a DAC</b></span></label>
       <label class="opt"><input type="radio" name="dac" value="No"><span><b>No</b></span></label>
@@ -312,21 +312,13 @@
         'Only workplaces, multifamily (5+ units), and hotels/motels qualify.';
     }
 
-    var mr={key:'Utility EV Make-Ready', cls:'no', amt:'', note:''};
-    var mrSites=['Workplace','Multifamily','Hotel / motel','Retail / commercial','Municipal / government','Nonprofit','Fleet depot'];
-    if(mrSites.indexOf(d.siteType)>-1 && d.utility && d.utility!=='Unknown'){
-      if(d.utility==='National Grid'){
-        mr.cls='maybe'; mr.amt='Paused'; mr.note='National Grid paused new L2/DCFC make-ready in Apr 2026. Check for reopening or alternatives.';
-      } else if(d.utility==='Central Hudson'){
-        var pct=(d.dac==='Yes'||d.billing==='kwh-public')?'up to 100%':'up to 90%';
-        mr.cls='yes'; mr.amt=pct; mr.note='Central Hudson covers '+pct+' of the electrical make-ready cost. You pay chargers, maintenance, electricity. Needs an approved contractor, an eligible networked charger, and feeder capacity.';
-      } else {
-        mr.cls='yes'; mr.amt='Likely'; mr.note=d.utility+' runs a make-ready program covering much of the electrical cost — confirm current status. Needs an approved contractor and eligible networked charger.';
-      }
-    } else if(d.utility==='Unknown'){
-      mr.cls='maybe'; mr.note='Confirm the utility to check make-ready coverage.';
+    var mr={key:'Utility EV Make-Ready', cls:'no', amt:'Closed', note:''};
+    if(d.siteType==='Fleet depot'){
+      mr.cls='maybe'; mr.amt='Fleet pilot';
+      mr.note='Light-duty make-ready is closed, but the Medium/Heavy-Duty Make-Ready Pilot is still open until its funding is allocated — for fleets enrolled in a qualifying voucher program (NYTVIP, NYSERDA School Bus, NYC Clean Trucks, EPA). Highest tiers in a DAC. Confirm with '+((d.utility&&d.utility!=='Unknown')?d.utility:'the utility')+'.';
     } else {
-      mr.note='Make-ready applies to commercial, multifamily, municipal and fleet sites.';
+      mr.cls='no'; mr.amt='Closed';
+      mr.note='The statewide Joint Utilities L2 and DCFC Make-Ready program stopped taking new applications on Apr 21–22, 2026 after the PSC denied its extension. Only applications filed before then are still being processed'+(d.utility==='Central Hudson'?'; Central Hudson keeps a DCFC waitlist only.':(d.utility==='National Grid'?'; National Grid closed even earlier (Apr 3).':'.'))+' Budget make-ready as an out-of-pocket cost now.';
     }
 
     var tc={key:'NY State tax credit (187-b)', cls:'no', amt:'', note:''};
@@ -344,10 +336,11 @@
     flags.push({t:'info',x:'Federal 30C credit ended June 30, 2026 — not available for new installs.'});
     if(d.billing==='kwh-public') flags.push({t:'warn',x:'Public per-kWh billing requires NTEP legal-for-trade hardware (and a certified backend). Per-hour/flat billing of the energy is not a workaround in NY.'});
     if(d.billing==='parking') flags.push({t:'info',x:'Free energy + paid parking avoids the per-kWh metering rule — keep the fee genuinely for parking, and confirm with Weights & Measures.'});
-    if(mr.cls!=='no') flags.push({t:'warn',x:'Make-ready needs a Joint Utilities Approved Contractor. Become one so clients qualify through you.'});
+    if(d.siteType==='Fleet depot') flags.push({t:'warn',x:'The MHD fleet make-ready pilot needs a Joint Utilities Approved Contractor — become one so clients qualify through you.'});
+    else flags.push({t:'info',x:'Utility L2 make-ready closed to new applicants Apr 2026 — the electrical/infrastructure cost is now out-of-pocket (Charge Ready NY still covers the chargers).'});
     if(d.capacity==='unknown') flags.push({t:'warn',x:'Feeder capacity not checked — look up the site on Central Hudson’s EV capacity map before designing.'});
-    if(d.capacity==='no') flags.push({t:'warn',x:'Service looks tight — price a panel/service upgrade; make-ready may cover some of it.'});
-    if(d.dac==='Unknown') flags.push({t:'warn',x:'Check the NY DAC map — a DAC adds $1,000/port and can raise make-ready to 100%.'});
+    if(d.capacity==='no') flags.push({t:'warn',x:'Service looks tight — price a panel/service upgrade into the project (no longer offset by make-ready).'});
+    if(d.dac==='Unknown') flags.push({t:'warn',x:'Check the NY DAC map — a DAC adds $1,000/port on Charge Ready NY.'});
     if(cr.cls==='yes' && d.shared==='assigned') flags.push({t:'info',x:'Keeping ports shared (not assigned/fleet) would raise Charge Ready from $1,000 to $3,000/port.'});
     if(d.siteType==='Single-family home') flags.push({t:'warn',x:'Single-family home: these commercial programs don’t apply.'});
     flags.push({t:'good',x:'Programs generally stack — confirm current terms before quoting.'});
@@ -360,7 +353,7 @@
 
   function recommend(d){
     var rows=[], headline='', backend='';
-    var networkedNote='Must be on the Joint Utilities Eligible Equipment List and report usage data for make-ready.';
+    var networkedNote='For Charge Ready NY, the charger/network must be approved through NYSERDA’s Charge Ready NY 2.0 Equipment & Network Qualification Process and report usage data.';
     if(d.level==='DC'){
       headline='DC fast — get quotes; high capex and demand charges at low use.';
       rows=[
@@ -388,7 +381,7 @@
           ['Connector','J1772 + NACS adapter',''],
           ['Backend','ChargeLab, or the free in-house Stripe backend','Private/amenity sites can run on the in-house backend']
         ];
-        backend='ChargeLab for make-ready reporting, or the in-house Stripe backend for private sites';
+        backend='ChargeLab (NTEP path + Charge Ready NY data reporting) for public per-kWh, or the in-house Stripe backend for private sites';
       }
     }
     return {headline:headline, rows:rows, backend:backend, networkedNote:networkedNote};
@@ -425,7 +418,7 @@
 
     var html=''+
       '<div class="rhero"><div class="label">'+(d.site||'Site')+(d.town?(' · '+d.town):'')+'</div>'+
-        '<div class="big">'+(a.cr.amt||a.mr.amt||'Review')+'</div>'+
+        '<div class="big">'+(a.cr.amt||(a.tc.cls==='yes'?a.tc.amt:'')||'Review')+'</div>'+
         '<div class="sub">'+(a.cr.cls==='yes'?'Charge Ready NY rebate estimate':'See program detail below')+' · '+d.ports+' '+d.level+' port(s)</div></div>'+
       '<h3 class="sec">Incentives</h3><div class="prog">'+pc(a.cr)+pc(a.mr)+pc(a.tc)+'</div>'+
       '<h3 class="sec">Recommended equipment</h3><div class="eq"><p style="margin:0 0 10px;font-weight:600">'+a.eq.headline+'</p>'+
@@ -434,10 +427,10 @@
       '<h3 class="sec">Next steps</h3><ol class="steps">'+
         '<li>Confirm utility, site type, and DAC status.</li>'+
         '<li>Check feeder/hosting capacity on the Central Hudson EV capacity map.</li>'+
-        '<li>Use a Joint Utilities Approved Contractor (apply if not one yet).</li>'+
-        '<li>Pick an eligible networked charger; apply to Make-Ready <b>before</b> work.</li>'+
-        '<li>Reserve the Charge Ready NY rebate before installing (closes Dec 31, 2026).</li>'+
-        '<li>Install, then claim rebates and the 187-b credit.</li></ol>'+
+        '<li>Pick a charger on NYSERDA’s Charge Ready NY 2.0 qualified equipment/network list.</li>'+
+        '<li>File a Charge Ready NY <b>pre-installation</b> application to reserve funds (180 days to install; closes Dec 31, 2026 or when funds run out).</li>'+
+        '<li>Fleet depot? Check the MHD make-ready pilot with the utility (needs an Approved Contractor).</li>'+
+        '<li>Install, then submit final docs for the rebate and claim the 187-b credit.</li></ol>'+
       '<div class="rowbtns">'+
         '<button type="button" class="btn-s" id="copy">Copy summary</button><span class="copied" id="copied">Copied</span>'+
         '<button type="button" class="btn-p" id="email">Email this to the office</button></div>'+
