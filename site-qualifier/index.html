@@ -99,6 +99,49 @@
 </style>
 </head>
 <body>
+<div id="gate" aria-label="Password required">
+  <form id="gateform" autocomplete="off">
+    <div class="glogo"><span class="bolt">⚡</span>ElectricAce</div>
+    <h2>Internal tool</h2>
+    <p>Enter the access password to continue.</p>
+    <input type="password" id="gatepw" autocomplete="current-password" placeholder="Password" autofocus>
+    <button type="submit">Unlock</button>
+    <div class="gerr" id="gerr">Incorrect password — try again.</div>
+  </form>
+</div>
+<style>
+#gate{position:fixed;inset:0;z-index:9999;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate form{background:#fff;border-radius:16px;padding:30px 26px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#gate .glogo{font-weight:800;color:var(--navy);font-size:19px;margin-bottom:14px}
+#gate .glogo .bolt{color:var(--amber)}
+#gate h2{margin:0 0 4px;font-size:17px;color:var(--ink)}
+#gate p{margin:0 0 16px;color:var(--muted);font-size:14px}
+#gate input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;margin-bottom:12px;text-align:center}
+#gate button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#gate .gerr{display:none;color:var(--warn);font-size:13px;margin-top:12px}
+#gate.bad .gerr{display:block}
+body.unlocked #gate{display:none}
+</style>
+<script>
+(function(){
+  var HASH='a27443d64c3c8990a35bf59087ae0911f6ee6ba633d02b35875d83224922e049';
+  var KEY='ea-siteq-auth';
+  function unlock(){document.body.classList.add('unlocked');}
+  try{if(sessionStorage.getItem(KEY)===HASH){unlock();}}catch(_){}
+  async function sha(s){var b=new TextEncoder().encode(s);var h=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(h)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}
+  document.addEventListener('DOMContentLoaded',function(){
+    var f=document.getElementById('gateform'),g=document.getElementById('gate'),pw=document.getElementById('gatepw');
+    if(!f) return;
+    f.addEventListener('submit',function(e){
+      e.preventDefault(); g.classList.remove('bad');
+      sha(pw.value||'').then(function(hx){
+        if(hx===HASH){ try{sessionStorage.setItem(KEY,HASH);}catch(_){} unlock(); }
+        else { g.classList.add('bad'); pw.value=''; pw.focus(); }
+      });
+    });
+  });
+})();
+</script>
 <header><div class="wrap">
   <div class="brand"><span class="bolt">⚡</span>ElectricAce</div>
   <span class="tagi" style="margin-top:12px">Internal tool</span>
