@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who owns what at ElectricAce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work questionnaire, plain and exact, like a shop document
+   IDEA the panel schedule card inside a breaker door: numbered circuits, each one labelled and owned
+   PICTURE two large page tabs that fill as answers go in; the matrix rows are the working part
+   COLOUR white card, black ink, steel grey band, breaker red for gaps and new hires
+   TYPE Barlow Condensed for headings and numbers + Barlow for text
+   LAYOUT steel band: title and note left, page tabs right; rows below. Phone: title, note, tabs, rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#15171a,#ecebe7);--mute:light-dark(#5b6067,#a3a7ad);--steel:light-dark(#dfe1e3,#1d1f22);--line:light-dark(#cfd2d6,#33363a);--red:light-dark(#c8231b,#ff5a4f);--chip:light-dark(#f3f4f5,#25282c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.no,.tab b,.q{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.logo{padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo img{height:34px;display:block}
+.tb{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:500}
+.tb.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tb:disabled{opacity:.5;cursor:not-allowed}
+.f{display:block;font-weight:600;margin:0 0 6px}
+.in{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+.err{color:var(--red);font-size:15px;min-height:1.4em;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="logo"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"></div>
+
+<style>
+.gate{max-width:420px;margin:0 auto}
+.gate h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 8px}
+</style>
+<section class="band" id="gate">
+  <form class="gate" id="gf" novalidate>
+    <h1>Who owns what at ElectricAce</h1>
+    <p>Enter the password Nick gave you.</p>
+    <label class="f" for="pw">Password</label>
+    <input class="in" id="pw" type="password" autocomplete="current-password">
+    <div class="err" id="gerr" role="alert"></div>
+    <button class="tb main" type="submit">Open</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+<style>
+.top{background:var(--steel)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+h1.t{font-size:clamp(34px,5vw,50px);line-height:1.05;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+.from{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0;max-width:60ch}
+.from p{margin:0 0 8px}.from p:last-child{margin:0}
+.tabs{display:grid;gap:10px}
+.tab{display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:76px}
+.tab b{grid-row:span 2;font-size:40px;line-height:1;text-align:center}
+.tab span{font-weight:600;font-size:18px;line-height:1.2}
+.tab small{font-size:14px;color:var(--mute)}
+.bar{grid-column:2;height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.tab[aria-current=true]{border:2px solid var(--ink)}
+.me{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:10px}
+@media(max-width:760px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1 class="t">Who owns what at ElectricAce</h1>
+      <div class="from">
+        <p>I'm working on getting myself out of the daily problem-solving so I can put my time into growing the company. You see how this place really runs, so I want your honest read.</p>
+        <p>Page 1: who handles each job today. Page 2: who you think is best for it, including roles we don't have yet. Pick more than one person if it's shared. If you don't know, tap "Not sure." When you're done, send it. Only I get it. — Nick</p>
+      </div>
+    </div>
+    <div>
+      <div class="tabs" id="tabs"></div>
+      <div class="me">
+        <label class="f" for="who">Your name</label>
+        <select class="in" id="who"><option value="">Choose your name…</option><option>Mary</option><option>Luke</option><option>Rich</option><option>Lauro</option><option>Aidan</option><option value="__other">Other (type it)</option></select>
+        <input class="in" id="whoOther" type="text" placeholder="Your name" style="margin-top:8px" hidden>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.tools .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.q{font-size:24px;font-weight:700;margin-right:auto;line-height:1.1}
+.msg{font-size:14px;color:var(--mute)}
+</style>
+<div class="tools"><div class="wrap"><span class="q" id="q"></span><span class="msg" id="msg" aria-live="polite">Your answers save on this device as you go.</span></div></div>
+
+<style>
+.grp{margin:28px 0 0}
+.grp h2{font-size:26px;line-height:1.1;margin:0;padding-bottom:8px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px}
+.grp h2 small{font:500 14px Barlow,sans-serif;color:var(--mute);align-self:end}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.no{font-size:20px;font-weight:700;width:36px;height:36px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center}
+.row.empty .no{border-color:var(--red);color:var(--red)}
+.txt b{font-weight:600;display:block;line-height:1.3}
+.txt small{display:block;font-size:14px;color:var(--mute);line-height:1.4;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:640px}
+.c{min-height:44px;min-width:58px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--chip);font-size:15px;font-weight:500}
+.c[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.c.h[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.c.u{border-style:dashed}
+.c.u[aria-pressed=true]{background:var(--mute);border-color:var(--mute);color:var(--bg)}
+@media(max-width:820px){.row{grid-template-columns:44px minmax(0,1fr)}.chips{grid-column:1/-1;justify-content:flex-start;max-width:none}.c{flex:1 0 calc(20% - 6px);padding:0 4px;font-size:14px}}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:28px}
+.lock{color:var(--mute);font-size:15px}
+.send{margin-top:28px;max-width:640px}
+.send textarea{min-height:110px;resize:vertical}
+.done{max-width:560px;margin:40px auto;text-align:left}
+.done h2{font-size:36px;margin:0 0 8px}
+</style>
+<main class="band" style="padding-top:12px">
+  <div class="wrap">
+    <div id="body"></div>
+    <div id="sendBox" class="send" hidden>
+      <label class="f" for="notes">Anything else Nick should know? <span style="font-weight:400;color:var(--mute)">(optional)</span></label>
+      <textarea class="in" id="notes" placeholder="What slows the team down, what you'd change, what you'd like to own"></textarea>
+      <input type="checkbox" id="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+      <div class="err" id="serr" role="alert"></div>
+    </div>
+    <div class="nav" id="nav"></div>
+  </div>
+</main>
+</div>
+
+<script>
+{
+const HASH="f40d15082652de05c0417b2cbc9beeb6cd5c9e60663b9ba2938491cf94fd9845",SALT="electricace-teamroles-v1:";
+// Where answers go. Best: a Web3Forms access key made for nick@electricace.com (web3forms.com, free). Paste it here.
+const ROLES_KEY="";
+// Until then: the office key (sends to QuoteThis@) with nick@ added as a CC.
+const OFFICE_KEY="5e8544fe-40e5-45e6-966a-85664e37e55b",TO="nick@electricace.com";
+const NM={N:"Nick",M:"Mary",L:"Luke",R:"Rich",A:"Aidan",O:"Lauro",V:"VA",C:"Job coordinator",H:"New hire",X:"Nobody",U:"Not sure"};
+const P1=["N","M","L","R","A","O","X","U"],P2=["N","M","L","R","A","O","V","C","H","U"];
+const G=[
+["Sales and growth",["First response to new calls and leads","Site visits and estimates","Proposals, quotes and technical write-ups","Follow-up on open quotes","Marketing, reviews and website","Business development and partnerships","Commercial and municipal bids","Builder, GC and architect relationships","Material takeoffs for larger estimates"]],
+["Office and customer",["Phones and customer service","Customer scheduling and appointment confirmations","Next-day crew assignments","Permit and inspection booking","Utility coordination for service upgrades","Billing, receivables and collections","Supplier invoices and bills to pay","Payroll and HR paperwork","Generator maintenance agreement renewals"]],
+["Field operations",["Ordering materials ahead for booked jobs","Next-day staging and van loading","Job readiness check: scope, materials, permit","Technical questions from the field","Quality check before leaving a job","Callbacks and warranty work","Change orders found in the field","Coordinating multi-day jobs: generators, service upgrades","Multi-week projects, when they come in","Meeting inspectors on site"]],
+["Specialty work",["Panels, services and transfer switches","Generac installs","Generator maintenance and repair","Heat pumps (ASHP)","EV charger installs","Smart devices and IoT setup"]],
+["People and equipment",["Apprentice training and skill checks","Safety program and toolbox talks","Tools, vans and test equipment","Van restock from a checklist","Hiring and performance reviews"]],
+["Owner work",["Pricing, margins and financial review","Licensing, insurance and compliance","Supplier and manufacturer relationships"]]
+];
+const R=[];G.forEach(([g,items])=>items.forEach(t=>R.push({g,t,id:"r"+R.length})));
+const KEY="ea-roles-v1",OK="ea-roles-ok",$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),pad=n=>String(n).padStart(2,"0");
+const names=a=>(a||[]).map(k=>NM[k]).join(", ")||"—";
+let st={today:{},best:{},who:"",notes:"",sent:0},step=1;
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.today&&s.best)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const done=k=>R.filter(r=>(st[k][r.id]||[]).length).length;
+const tabs=()=>{
+  const T=[[1,"How you see it today","today"],[2,"Who's best for this?","best"]];
+  $("tabs").innerHTML=T.map(([n,t,k])=>{const d=done(k);return `<button type="button" class="tab" data-s="${n}" ${n===step?'aria-current="true"':""}><b>${n}</b><span>${t}</span><small>${d} of ${R.length} answered</small><span class="bar"><i style="width:${d/R.length*100}%"></i></span></button>`}).join("");
+};
+const rows=k=>{
+  const opts=k==="today"?P1:P2,data=st[k];let n=0,html="";
+  G.forEach(([g])=>{const rs=R.filter(r=>r.g===g);html+=`<section class="grp"><h2>${esc(g)}<small>${rs.filter(r=>(data[r.id]||[]).length).length} of ${rs.length} answered</small></h2>`;
+    rs.forEach(r=>{n++;const on=data[r.id]||[];
+      html+=`<div class="row${on.length?"":" empty"}"><span class="no">${pad(n)}</span><div class="txt"><b>${esc(r.t)}</b>${k==="best"&&st.today[r.id]?`<small>Today: ${esc(names(st.today[r.id]))}</small>`:""}</div><div class="chips" role="group" aria-label="${esc(r.t)}">${opts.map(c=>`<button type="button" class="c${c==="H"?" h":""}${c==="U"||c==="X"?" u":""}" data-r="${r.id}" data-k="${c}" aria-pressed="${on.includes(c)}">${NM[c]}</button>`).join("")}</div></div>`});
+    html+="</section>"});
+  return html;
+};
+const ready=()=>done("today")===R.length&&done("best")===R.length;
+const draw=()=>{
+  tabs();
+  $("q").textContent=step===1?"Who handles this today?":"Who's best for this?";
+  $("body").innerHTML=rows(step===1?"today":"best");
+  $("sendBox").hidden=step!==2;
+  const left=k=>R.length-done(k);
+  $("nav").innerHTML=step===1?`<span></span><button class="tb main" type="button" data-s="2">Next: who's best →</button>`:`<button class="tb" type="button" data-s="1">← Back to today</button>${ready()?"":`<span class="lock">${left("today")} left on page 1 · ${left("best")} left on page 2</span>`}<button class="tb main" type="button" id="send" ${ready()?"":"disabled"}>Send to Nick</button>`;
+};
+const go=s=>{step=s;draw();window.scrollTo({top:0})};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-s]");if(t)go(+t.dataset.s)});
+$("body").addEventListener("click",e=>{
+  const b=e.target.closest(".c");if(!b)return;
+  const k=step===1?"today":"best",id=b.dataset.r,c=b.dataset.k;let on=st[k][id]||[];
+  if(on.includes(c))on=on.filter(x=>x!==c);else if(c==="U"||c==="X")on=[c];else on=[...on.filter(x=>x!=="U"&&x!=="X"),c];
+  st[k][id]=on;save();const y=window.scrollY;draw();window.scrollTo(0,y);
+  const nb=$("body").querySelector(`.c[data-r="${id}"][data-k="${c}"]`);if(nb)nb.focus({preventScroll:true});
+});
+const who=()=>$("who").value==="__other"?$("whoOther").value.trim():$("who").value;
+$("who").onchange=()=>{$("whoOther").hidden=$("who").value!=="__other";st.who=who();save()};
+$("whoOther").oninput=()=>{st.who=who();save()};
+$("notes").oninput=()=>{st.notes=$("notes").value;save()};
+if(st.who){if([...$("who").options].some(o=>o.value===st.who))$("who").value=st.who;else{$("who").value="__other";$("whoOther").hidden=false;$("whoOther").value=st.who}}
+$("notes").value=st.notes||"";
+const report=n=>{let i=0,out=`Team roles questionnaire from ${n}\n(today | best fit)\n`;
+  G.forEach(([g])=>{out+=`\n${g}\n`;R.filter(r=>r.g===g).forEach(r=>{i++;out+=`${pad(i)}. ${r.t}: ${names(st.today[r.id])} | ${names(st.best[r.id])}\n`})});
+  if(st.notes)out+=`\nNotes from ${n}:\n${st.notes}\n`;
+  out+=`\nDATA ${JSON.stringify({v:1,who:n,today:st.today,best:st.best})}`;return out};
+$("nav").addEventListener("click",async e=>{
+  if(e.target.id!=="send")return;
+  const n=who(),err=$("serr");err.textContent="";
+  if(!n){err.textContent="Choose your name at the top first.";$("who").focus();return}
+  const btn=e.target;btn.disabled=true;btn.textContent="Sending…";
+  try{
+    const body={access_key:ROLES_KEY||OFFICE_KEY,subject:`Team roles questionnaire: ${n}`,from_name:"ElectricAce team roles",name:n,message:report(n),botcheck:$("botcheck").checked};
+    if(!ROLES_KEY)body.ccemail=TO;
+    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.success===false)throw new Error(j.message||"HTTP "+r.status);
+    st.sent=Date.now();save();
+    $("app").querySelector("main .wrap").innerHTML=`<div class="done"><h2>Sent. Thank you, ${esc(n)}.</h2><p>Nick has your answers. If you want to change something, reopen this page; your answers are still saved on this device and you can send again.</p><button class="tb" type="button" onclick="location.reload()">Review my answers</button></div>`;
+    window.scrollTo({top:0});
+  }catch(x){btn.disabled=false;btn.textContent="Send to Nick";err.textContent="That didn't send. Check your signal and try again. If it keeps failing, text Nick.";}
+});
+const unlock=()=>{$("gate").hidden=true;$("app").hidden=false;draw()};
+const hash=async p=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(SALT+p)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+let saved=null;try{saved=localStorage.getItem(OK)}catch(e){}
+if(saved===HASH)unlock();
+$("gf").addEventListener("submit",async e=>{e.preventDefault();const g=$("gerr");
+  try{const h=await hash($("pw").value);if(h===HASH){try{localStorage.setItem(OK,HASH)}catch(x){}unlock()}else{g.textContent="That password isn't right. Try again.";$("pw").select()}}
+  catch(x){g.textContent="This browser can't check the password. Open the page over https."}});
+}
+</script>
+</body>
+</html>

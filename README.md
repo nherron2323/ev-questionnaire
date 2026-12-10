@@ -10,6 +10,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 | `generator-spotter/` | Generator Spotter: drive-by LEFT/RIGHT (or ODD/EVEN) tap app that maps standby generators for mailers (internal tool, not embedded) | `https://nherron2323.github.io/ev-questionnaire/generator-spotter/` | `embed/generator-spotter.html` (link button) |
 | `staffwiki/` | Staff Wiki: password-protected staff menu (installation worksheet, generator sizer, EV load calc, NEC reference, troubleshooting guides, time off request) | `https://nherron2323.github.io/ev-questionnaire/staffwiki/` | `embed/staffwiki.html` (on electricace.com/staffwiki) |
 | `charge/` | Forwards to the evcsPLUS charger locator at go.evcsplus.com | `https://go.evcsplus.com/` | `embed/charge.html` (on evcsplus.com/ev-charging-locations) |
+| `team-roles/` | Who owns what: internal two-page staff questionnaire (who handles each responsibility today, who's best for it), password-protected, emails answers to Nick | `https://nherron2323.github.io/ev-questionnaire/team-roles/` | none (send the link directly) |
 
 The `site-visit/` folder is the one exception to "one file per form": it's a multi-page tool (`index.html` plus a page per job type and shared `wiz.css` / `*.js` files). It's meant to open in its own tab on a phone rather than inside an iframe, so its embed code is a link button.
 
@@ -67,6 +68,15 @@ After sign-in the menu offers:
 - **Staff list:** technician name fields (troubleshooting tests, time off, vehicle maintenance) are a pick list from `STAFF` in `staffwiki/gate.js`, with Other to type a name. The site-visit "Prepared by" lists (`site-visit/index.html`, `site-visit/generator.html`) carry the same names; update both places when staff change.
 - **Contacts:** every page footer shows the main number (845.232.2135). Nick's and Mary's direct numbers appear only after sign-in: they're stored encrypted in `gate.js` (`CBLOB`, AES-GCM; key = SHA-256 of `electricace-staffwiki-contacts-v1:` + the staff password, saved at sign-in as `ea-staffwiki-k`). Pages use `EA.contacts()` and `<span data-c="nick">`. To change the numbers or the password, re-encrypt `CBLOB` with the new values (the password change must update `HASH` and `CBLOB` together).
 - **Editing content:** each reference topic is a `<details>` block; copy one to add a topic. The search box finds any text inside them.
+
+## Team roles questionnaire (`team-roles/`)
+
+Internal questionnaire Nick sends to staff (Mary, Luke, Rich). Page 1: who handles each business responsibility today. Page 2: who is best for it, with VA, Job coordinator and New hire as options. One file, no embed.
+
+- **Password:** salted SHA-256 `HASH` in the script (salt `electricace-teamroles-v1:`). Same caveat as the Staff Wiki: it keeps casual visitors out, nothing more. To change it, hash `'electricace-teamroles-v1:'+'NEWPASSWORD'` the same way as the Staff Wiki command and paste it into `HASH`.
+- **Sending:** "Send to Nick" posts to Web3Forms. Set `ROLES_KEY` to a Web3Forms key registered to nick@electricace.com so answers go only to Nick. While it's blank, it uses the office key (QuoteThis@) with nick@ as CC.
+- **Email format:** a readable list (`NN. Responsibility: today | best fit`), any notes, then a `DATA {...}` line with the raw answers as JSON so responses can be compared.
+- **Responsibilities:** edit the `G` array. Answers are keyed by position (`r0`, `r1`, …), so add new rows at the end of a group only after everyone has sent, or saved drafts will shift.
 
 ## Charger locator (moved)
 
