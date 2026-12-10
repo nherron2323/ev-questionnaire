@@ -180,7 +180,7 @@ const draw=()=>{
   $("body").innerHTML=rows(step===1?"today":"best");
   $("sendBox").hidden=step!==2;
   const left=k=>R.length-done(k);
-  $("nav").innerHTML=step===1?`<span></span><button class="tb main" type="button" data-s="2">Next: who's best →</button>`:`<button class="tb" type="button" data-s="1">← Back to today</button>${ready()?"":`<span class="lock">${left("today")} left on page 1 · ${left("best")} left on page 2</span>`}<button class="tb main" type="button" id="send" ${ready()?"":"disabled"}>Send to Nick</button>`;
+  $("nav").innerHTML=step===1?`<span></span><button class="tb main" type="button" data-s="2">Next: who's best →</button>`:`<button class="tb" type="button" data-s="1">← Back to today</button>${ready()?"":`<span class="lock">${left("today")} left on page 1 · ${left("best")} left on page 2</span>`}<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="tb" type="button" id="pdf" ${ready()?"":"disabled"}>Save or share PDF</button><button class="tb main" type="button" id="send" ${ready()?"":"disabled"}>Send to Nick</button></span>`;
 };
 const go=s=>{step=s;draw();window.scrollTo({top:0})};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-s]");if(t)go(+t.dataset.s)});
@@ -202,6 +202,7 @@ const report=n=>{let i=0,out=`Team roles questionnaire from ${n}\n(today | best 
   if(st.notes)out+=`\nNotes from ${n}:\n${st.notes}\n`;
   out+=`\nDATA ${JSON.stringify({v:1,who:n,today:st.today,best:st.best})}`;return out};
 $("nav").addEventListener("click",async e=>{
+  if(e.target.id==="pdf"){const n=who();if(!n){$("serr").textContent="Choose your name at the top first.";$("who").focus();return}sharePdf(n,e.target,$("serr"));return}
   if(e.target.id!=="send")return;
   const n=who(),err=$("serr");err.textContent="";
   if(!n){err.textContent="Choose your name at the top first.";$("who").focus();return}
@@ -213,10 +214,68 @@ $("nav").addEventListener("click",async e=>{
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.success===false)throw new Error(j.message||"HTTP "+r.status);
     st.sent=Date.now();save();
-    $("app").querySelector("main .wrap").innerHTML=`<div class="done"><h2>Sent. Thank you, ${esc(n)}.</h2><p>Nick has your answers. If you want to change something, reopen this page; your answers are still saved on this device and you can send again.</p><button class="tb" type="button" onclick="location.reload()">Review my answers</button></div>`;
+    $("app").querySelector("main .wrap").innerHTML=`<div class="done"><h2>Sent. Thank you, ${esc(n)}.</h2><p>Nick has your answers. If you want to change something, reopen this page; your answers are still saved on this device and you can send again.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="tb main" type="button" id="pdf2">Save or share a PDF copy</button><button class="tb" type="button" onclick="location.reload()">Review my answers</button></p><div class="err" id="perr2" role="alert"></div></div>`;
+    $("pdf2").onclick=e=>sharePdf(n,e.target,$("perr2"));
     window.scrollTo({top:0});
   }catch(x){btn.disabled=false;btn.textContent="Send to Nick";err.textContent="That didn't send. Check your signal and try again. If it keeps failing, text Nick.";}
 });
+
+const JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+const loadPdf=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=JSPDF;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+const PDFCOLS1=[["N","Nick"],["M","Mary"],["L","Luke"],["R","Rich"],["A","Aidan"],["O","Lauro"],["X","Nobody"],["U","Not\nsure"]];
+const PDFCOLS2=[["N","Nick"],["M","Mary"],["L","Luke"],["R","Rich"],["A","Aidan"],["O","Lauro"],["V","VA"],["C","Job\ncoord."],["H","New\nhire"],["U","Not\nsure"]];
+const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
+const makePdf=n=>{
+  const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"}),W=612,H=792,M=36,cw=33;
+  const page=(num,title,ask,cols,k,notes)=>{
+    let y=H-M;const Y=v=>H-v;
+    doc.setTextColor(21,23,26);doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("Who owns what at ElectricAce",M,Y(y-16));
+    doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(91,96,103);doc.text(`Page ${num} of 2`,W-M,Y(y-14),{align:"right"});
+    y-=34;doc.setTextColor(21,23,26);doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(title,M,Y(y));
+    y-=15;doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(ask,M,Y(y));
+    y-=22;doc.text("Name",M,Y(y));doc.setFont("helvetica","bold");doc.text(n,M+52,Y(y));doc.setFont("helvetica","normal");doc.setLineWidth(.6);doc.setDrawColor(21,23,26);doc.line(M+50,Y(y-2),M+260,Y(y-2));
+    doc.text("Date",M+290,Y(y));doc.setFont("helvetica","bold");doc.text(today(),M+320,Y(y));doc.setFont("helvetica","normal");doc.line(M+318,Y(y-2),M+430,Y(y-2));
+    y-=16;const tx=M+20,cx0=W-M-cw*cols.length,avail=cx0-tx-6,hh=24;
+    doc.setFillColor(230,232,234);doc.rect(M,Y(y),W-2*M,hh,"F");
+    doc.setFontSize(8.5);doc.setFont("helvetica","bold");doc.text("Responsibility",tx,Y(y-15));
+    cols.forEach(([c,lab],i)=>{const x=cx0+cw*i+cw/2,parts=lab.split("\n");parts.forEach((p,j)=>doc.text(p,x,Y(y-(parts.length>1?10:15)-j*9),{align:"center"}))});
+    y-=hh;const rows=R.length,bottom=M+(notes?70:22),rh=(y-bottom)/(rows+G.length),top=y;let i=0;
+    G.forEach(([g])=>{
+      doc.setFillColor(21,23,26);doc.rect(M,Y(y),W-2*M,rh,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.text(g,M+4,Y(y-rh+rh*.3));y-=rh;
+      R.filter(r=>r.g===g).forEach((r,ix)=>{i++;
+        if(ix%2){doc.setFillColor(244,245,246);doc.rect(M,Y(y),W-2*M,rh,"F")}
+        doc.setTextColor(91,96,103);doc.setFont("helvetica","bold");doc.setFontSize(8);doc.text(pad(i),tx-5,Y(y-rh+rh*.3),{align:"right"});
+        let fs=8.5;doc.setFont("helvetica","normal");doc.setFontSize(fs);let t=r.t;
+        while(doc.getTextWidth(t)>avail&&fs>6.5){fs-=.25;doc.setFontSize(fs)}
+        while(doc.getTextWidth(t)>avail&&t.length>4)t=t.slice(0,-2);
+        doc.setTextColor(21,23,26);doc.text(t,tx,Y(y-rh+rh*.3));
+        const on=st[k][r.id]||[],sz=Math.min(rh*.62,8.5);doc.setLineWidth(.6);doc.setDrawColor(21,23,26);
+        cols.forEach(([c],ci)=>{const x=cx0+cw*ci+cw/2,cy=y-rh/2;doc.rect(x-sz/2,Y(cy+sz/2),sz,sz);
+          if(on.includes(c)){doc.setLineWidth(1.4);doc.line(x-sz/2+1.5,Y(cy),x-.5,Y(cy-sz/2+1.5));doc.line(x-.5,Y(cy-sz/2+1.5),x+sz/2+1,Y(cy+sz/2+1.5));doc.setLineWidth(.6)}});
+        y-=rh});
+    });
+    doc.setDrawColor(185,189,194);doc.setLineWidth(.4);for(let c=0;c<=cols.length;c++){const x=cx0+cw*c;doc.line(x,Y(y),x,Y(top+hh))}
+    if(notes){y-=16;doc.setTextColor(21,23,26);doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text("Anything else Nick should know?",M,Y(y));
+      doc.setFont("helvetica","normal");doc.setFontSize(9.5);const lines=doc.splitTextToSize(st.notes||"",W-2*M).slice(0,3);
+      doc.setDrawColor(185,189,194);for(let l=0;l<3;l++){y-=15;if(lines[l]){doc.setTextColor(21,23,26);doc.text(lines[l],M,Y(y+3))}doc.line(M,Y(y),W-M,Y(y))}}
+    else{doc.setTextColor(91,96,103);doc.setFontSize(9);doc.text("Page 2: who's best for each job.",M,Y(M+6))}
+  };
+  page(1,"Page 1: How you see it today","Who handles each job today.",PDFCOLS1,"today",false);
+  doc.addPage();
+  page(2,"Page 2: Who's best for this?","Who is best for each job, including roles we don't have yet.",PDFCOLS2,"best",true);
+  return doc;
+};
+const sharePdf=async(n,btn,err)=>{
+  err.textContent="";const label=btn.textContent;btn.disabled=true;btn.textContent="Making the PDF…";
+  try{
+    await loadPdf();const blob=makePdf(n).output("blob");
+    const fname=`Team roles - ${n.replace(/[^A-Za-z0-9 ._-]/g,"")}.pdf`,file=new File([blob],fname,{type:"application/pdf"});
+    let shared=false;
+    if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Who owns what at ElectricAce"});shared=true}}catch(x){if(x&&x.name==="AbortError")shared=true}}
+    if(!shared){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  }catch(x){err.textContent="The PDF couldn't be made. Check your signal and try again."}
+  btn.disabled=false;btn.textContent=label;
+};
 const unlock=()=>{$("gate").hidden=true;$("app").hidden=false;draw()};
 const hash=async p=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(SALT+p)))].map(x=>x.toString(16).padStart(2,"0")).join("");
 let saved=null;try{saved=localStorage.getItem(OK)}catch(e){}

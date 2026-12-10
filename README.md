@@ -75,6 +75,7 @@ Internal questionnaire Nick sends to staff (Mary, Luke, Rich). Page 1: who handl
 
 - **Password:** salted SHA-256 `HASH` in the script (salt `electricace-teamroles-v1:`). Same caveat as the Staff Wiki: it keeps casual visitors out, nothing more. To change it, hash `'electricace-teamroles-v1:'+'NEWPASSWORD'` the same way as the Staff Wiki command and paste it into `HASH`.
 - **Sending:** "Send to Nick" posts to Web3Forms. Set `ROLES_KEY` to a Web3Forms key registered to nick@electricace.com so answers go only to Nick. While it's blank, it uses the office key (QuoteThis@) with nick@ as CC.
+- **Save or share PDF:** on page 2 (once every row is answered) and on the sent screen. Builds a two-page letter PDF of their answers in the browser with jsPDF (cdnjs 2.5.1, needs signal), checked boxes ticked, name, date and notes filled in. Phones open the share menu; computers download it.
 - **Email format:** a readable list (`NN. Responsibility: today | best fit`), any notes, then a `DATA {...}` line with the raw answers as JSON so responses can be compared.
 - **Responsibilities:** edit the `G` array. Answers are keyed by position (`r0`, `r1`, …), so add new rows at the end of a group only after everyone has sent, or saved drafts will shift.
 
