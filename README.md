@@ -11,6 +11,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 | `staffwiki/` | Staff Wiki: password-protected staff menu (installation worksheet, generator sizer, EV load calc, NEC reference, troubleshooting guides, time off request) | `https://nherron2323.github.io/ev-questionnaire/staffwiki/` | `embed/staffwiki.html` (on electricace.com/staffwiki) |
 | `charge/` | Forwards to the evcsPLUS charger locator at go.evcsplus.com | `https://go.evcsplus.com/` | `embed/charge.html` (on evcsplus.com/ev-charging-locations) |
 | `team-roles/` | Who owns what: internal two-page staff questionnaire (who handles each responsibility today, who's best for it), password-protected, emails answers to Nick | `https://nherron2323.github.io/ev-questionnaire/team-roles/` | none (send the link directly) |
+| `eklund/` | Generator pricing for Eklund Farm Machinery (wholesale to reseller) and ElectricAce direct sales (equipment only or installed), behind access codes; PDF quote, email to QuoteThis@, text to Nick | `https://nherron2323.github.io/ev-questionnaire/eklund/` | none (send the link directly) |
 
 The `site-visit/` folder is the one exception to "one file per form": it's a multi-page tool (`index.html` plus a page per job type and shared `wiz.css` / `*.js` files). It's meant to open in its own tab on a phone rather than inside an iframe, so its embed code is a link button.
 
@@ -78,6 +79,17 @@ Internal questionnaire Nick sends to staff (Mary, Luke, Rich). Page 1: who handl
 - **Save or share PDF:** on page 2 (once every row is answered) and on the sent screen. Builds a two-page letter PDF of their answers in the browser with jsPDF (cdnjs 2.5.1, needs signal), checked boxes ticked, name, date and notes filled in. Phones open the share menu; computers download it.
 - **Email format:** a readable list (`NN. Responsibility: today | best fit`), any notes, then a `DATA {...}` line with the raw answers as JSON so responses can be compared.
 - **Responsibilities:** edit the `G` array. Answers are keyed by position (`r0`, `r1`, …), so add new rows at the end of a group only after everyone has sent, or saved drafts will shift.
+
+## Generator pricing (`eklund/`)
+
+Single-file price questionnaire. It opens to an access code box; each code decrypts only its own price data, which is stored in the page encrypted (PBKDF2-SHA256, 250,000 rounds, + AES-256-GCM). Codes are not stored in the page or this repo, and they are not case-sensitive.
+
+- **Codes:** one wholesale code per reseller (it fills in the company name and email; today only Eklund Farm Machinery) and one admin code for office staff that offers every wholesaler plus "Client buying direct from ElectricAce". There is no client-only code.
+- **Price source:** Generator Costs Worksheet (rev 8/21/26). Wholesale = SubCon Sell / CC; client equipment only = RetailSell / Retail CC; client installed = Sell / CC or Finance plus 8% tax on equipment cost folded in.
+- **Changing prices or codes:** the encrypted blocks (`CREDS` in the script) are rebuilt outside this repo and the file is replaced. Everything else on the page (cable, load modules, commissioning, financing, tax rules) is plain text in the script.
+- **Quote output:** Download PDF (jsPDF from cdnjs, needs signal), Email PDF to office (phones: share sheet with the PDF attached; computers: saves the PDF, then opens an email to QuoteThis@), and Text quote to Nick. The wholesale track requires an email before any of these.
+- **Sizer:** an optional copy of `generator/` is built into the page (booking form hidden, breakdown shown, **Use this size for pricing** fills in size and switch, **Email to the office** goes to websizing@).
+- The staff wiki's Office tools still open the older encrypted copy in `staffwiki/eklund.enc`.
 
 ## Charger locator (moved)
 
