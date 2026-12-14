@@ -1642,7 +1642,7 @@
       }
     }
     function need(h){ if(y + h > H - 60){ doc.addPage(); y = M; } }
-    function heading(t){ need(34); doc.setFont('helvetica','bold'); doc.setFontSize(12.5); doc.setTextColor(...NAVY); doc.text(t.toUpperCase(), M, y); y += 6; doc.setDrawColor(...LINE); doc.setLineWidth(0.8); doc.line(M,y,W-M,y); y += 14; }
+    function heading(t, keep=96){ need(34 + keep); /* keep the heading with its first few lines */ doc.setFont('helvetica','bold'); doc.setFontSize(12.5); doc.setTextColor(...NAVY); doc.text(t.toUpperCase(), M, y); y += 6; doc.setDrawColor(...LINE); doc.setLineWidth(0.8); doc.line(M,y,W-M,y); y += 14; }
     function para(t, size=10, color=INK, gap=4){ doc.setFont('helvetica','normal'); doc.setFontSize(size); doc.setTextColor(...color); doc.splitTextToSize(t, W-2*M).forEach(l=>{ need(size+4); doc.text(l, M, y); y += size+3; }); y += gap; }
     function kv(rows){
       const colW = (W-2*M)/2;

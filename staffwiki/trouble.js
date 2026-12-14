@@ -648,6 +648,74 @@
   function reencode(src, w, q){
     return new Promise(function(res){ var im = new Image(); im.onload = function(){ var k = Math.min(1, w / Math.max(im.width, im.height)); var c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.onerror = function(){ res(src); }; im.src = src; });
   }
+  /* ---------- PDF page breaks: keep each heading with the first lines under it ----------
+     Run on the report page just before html2pdf. Long sections that were marked "keep" used to jump
+     whole to the next page (leaving a big blank gap) or leave their heading stranded at the bottom of
+     the page above. Now long sections flow across pages, and every heading is boxed together with its
+     first few rows / items (the box is in html2pdf's "avoid" list, so it never splits). */
+  function eaGluePdf(doc, pageH){
+    var MIN = 3, BIG = pageH * 0.3, slice = [].slice;
+    function ht(el){ return el.getBoundingClientRect().height; }
+    function isHead(el){ return /^H[1-4]$/.test(el.tagName); }
+    function noId(c){ c.removeAttribute('id'); return c; }
+    function intro(el){ return isHead(el) || (ht(el) < 70 && !el.querySelector('tr,li,figure,img,svg,table')); }
+    function splitTable(t){
+      var rows = slice.call(t.rows).filter(function(r){ return !(r.parentNode && r.parentNode.tagName === 'THEAD'); });
+      var hdr = [];
+      while(rows.length && rows[0].cells.length && slice.call(rows[0].cells).every(function(c){ return c.tagName === 'TH'; })){ hdr.push(rows.shift()); }
+      if(rows.length <= MIN) return t;
+      // lock column widths so the two halves of the table still line up
+      var probe = rows[0], widths = slice.call(probe.cells).map(function(c){ return c.getBoundingClientRect().width; });
+      var t1 = noId(t.cloneNode(false)), cg = doc.createElement('colgroup');
+      if(probe.cells.length && slice.call(probe.cells).every(function(c){ return (c.colSpan || 1) === 1; })){
+        widths.forEach(function(w){ var col = doc.createElement('col'); col.style.width = w + 'px'; cg.appendChild(col); });
+        slice.call(t.querySelectorAll('colgroup')).forEach(function(x){ x.remove(); });
+        t.insertBefore(cg.cloneNode(true), t.firstChild); t1.appendChild(cg);
+        t.style.tableLayout = t1.style.tableLayout = 'fixed';
+      }
+      var th = t.tHead; if(th) t1.appendChild(th);           // the header row goes with the heading
+      var tb = doc.createElement('tbody'); t1.appendChild(tb);
+      hdr.forEach(function(r){ tb.appendChild(r); });
+      var n = 0;
+      while(rows.length && n < MIN){ var r = rows.shift(); if(!/\bcat\b/.test(r.className)) n++; tb.appendChild(r); }
+      while(rows.length && /\bcat\b/.test(tb.lastElementChild.className)){ tb.insertBefore(rows.shift(), null); } // never end on a category line
+      t.style.marginTop = '0';
+      return t1;
+    }
+    function lead(el, d){
+      if(ht(el) <= BIG * 0.6) return el;                       // small enough: move it whole
+      if(/^(svg|img|figure|canvas|picture|video|p|pre|blockquote)$/i.test(el.tagName) || !el.children.length) return ht(el) <= pageH * 0.85 ? el : null; // drawings, photos, paragraphs never split
+      if(d > 3) return null;
+      if(el.tagName === 'TABLE'){ var tt = splitTable(el); return tt === el ? null : tt; }
+      var kids = slice.call(el.children); if(!kids.length) return null;
+      var c = noId(el.cloneNode(false));
+      if(ht(kids[0]) > BIG * 0.6){                              // first child is itself big: split inside it
+        var inner = lead(kids[0], d + 1); if(!inner) return null;
+        if(inner === kids[0]) c.appendChild(kids[0]); else c.appendChild(inner);
+        return c;
+      }
+      var h = 0, n = 0;
+      while(kids.length && n < MIN && (n === 0 || h + ht(kids[0]) < BIG)){ var k = kids.shift(); h += ht(k); n++; c.appendChild(k); }
+      if(!kids.length){ while(c.firstChild) el.appendChild(c.firstChild); return el; }
+      el.style.marginTop = '0'; el.style.paddingTop = '0';
+      return c;
+    }
+    // 1) long sections may break across pages; short ones still move as one piece
+    slice.call(doc.querySelectorAll('.keep')).forEach(function(el){ if(ht(el) > BIG){ el.classList.remove('keep'); el.classList.add('ea-flow'); } });
+    // 2) box every heading with what follows it
+    slice.call(doc.querySelectorAll('h1,h2,h3,h4')).forEach(function(h){
+      var p = h.parentNode; if(!p || !p.closest) return;
+      if(p.closest('.keep') && ht(p.closest('.keep')) <= BIG) return;   // already inside a short unit
+      var run = [h], n = h.nextElementSibling;
+      while(n && run.length < 5 && intro(n)){ run.push(n); n = n.nextElementSibling; }
+      if(n){ var f = lead(n, 0); if(f) run.push(f); }
+      if(run.length === 1 && !n) return;
+      var box = doc.createElement('div'); box.className = 'keep ea-glue';
+      p.insertBefore(box, h);
+      run.forEach(function(x){ box.appendChild(x); });
+    });
+  }
+
   async function renderPdf(html, scale, jq){
     var fr = document.createElement('iframe');
     fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
@@ -660,6 +728,7 @@
       for(var i = 0; i < 150 && !w.html2pdf; i++) await sleep(100);
       if(!w.html2pdf) throw new Error('PDF tool could not load (no signal?)');
       await Promise.all(Array.prototype.map.call(doc.images, function(im){ return im.complete ? 0 : new Promise(function(r){ im.onload = im.onerror = r; setTimeout(r, 8000); }); }));
+      eaGluePdf(doc, (738) * (doc.body.getBoundingClientRect().width || 768) / (572));
       var opts = w.JSON.parse(JSON.stringify({margin:[24,20,30,20], image:{type:'jpeg', quality:jq}, html2canvas:{scale:scale, backgroundColor:'#ffffff', windowWidth:816, logging:false},
         jsPDF:{unit:'pt', format:'letter', orientation:'portrait', compress:true}, pagebreak:{mode:['css','legacy'], avoid:['.keep','.it','figure','tr','.find','h2']}}));
       return await w.html2pdf().set(opts).from(doc.body).outputPdf('blob');
