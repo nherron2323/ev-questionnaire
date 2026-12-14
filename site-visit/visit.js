@@ -1,13 +1,14 @@
 /* Shared visit state for every ElectricAce site-visit worksheet.
    One visit = one customer/address, any number of project paths. */
 window.EAVisit = (function(){
-  const VERSION = '2026.12.14.2';   // bump on every change so the office can tell which worksheet a report came from
+  const VERSION = '2026.12.14.3';   // bump on every change so the office can tell which worksheet a report came from
   const K = 'ea-visit', P = 'ea-visit-projects';
   const PATHS = {
     residential: {t:'Residential electrical', href:'residential.html', stores:['ea-res-v1','ea-res-v1-photos']},
     generator:   {t:'Generator installation', href:'generator.html', stores:['ea-gen-materials-v2']},
     ev:          {t:'EV charging installation', href:'ev.html', stores:['ea-ev-plan-v1']},
-    heatpump:    {t:'Heat pump installation', href:'heatpump.html', stores:['ea-hp-v1','ea-hp-v1-photos']}
+    heatpump:    {t:'Heat pump installation', href:'heatpump.html', stores:['ea-hp-v1','ea-hp-v1-photos']},
+    battery:     {t:'Battery storage installation', href:'battery.html', stores:['ea-batt-v1','ea-batt-v1-photos']}
   };
   const get = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -64,7 +65,7 @@ window.EAVisit = (function(){
     const H = hub();
     if(H) document.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('a[href]'); if(!a) return;
-      const mm = (a.getAttribute('href') || '').match(/^(index|residential|generator|ev|heatpump)\.html$/); if(!mm) return;
+      const mm = (a.getAttribute('href') || '').match(/^(index|residential|generator|ev|heatpump|battery)\.html$/); if(!mm) return;
       e.preventDefault(); if(mm[1] === 'index') H.home(); else H.open(mm[1]);
     }, true);
     refreshBar();

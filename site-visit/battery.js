@@ -1,0 +1,179 @@
+/* Battery storage (ESS) installation path */
+(function(){
+/* Typical datasheet numbers; the worksheet tells staff to confirm against the current spec sheet. */
+const UNITS = {
+  pw3:   {n:'Tesla Powerwall 3', kwh:13.5, kw:11.5, ctl:'Tesla Backup Gateway 2 (whole-home) or Backup Switch', solar:true},
+  pw2:   {n:'Tesla Powerwall 2 / 2+', kwh:13.5, kw:5, ctl:'Tesla Backup Gateway 2'},
+  enp5:  {n:'Enphase IQ Battery 5P', kwh:5, kw:3.84, ctl:'Enphase IQ System Controller 3 / 3G + IQ Combiner'},
+  frank: {n:'FranklinWH aPower 2', kwh:15, kw:10, ctl:'FranklinWH aGate'},
+  se:    {n:'SolarEdge Home Battery', kwh:9.7, kw:5, ctl:'SolarEdge Backup Interface (with a Home Hub inverter)'},
+  gen:   {n:'Generac PWRcell 2', kwh:0, kw:0, ctl:'Generac PWRcell inverter + ATS / PWRmanager'},
+  other: {n:'Other / customer choice', kwh:0, kw:0, ctl:'Per manufacturer'}
+};
+const STD = [15,20,25,30,35,40,45,50,60,70,80,90,100,110,125,150,175,200];
+const ocpd = a => STD.find(s => s >= a) || 200;
+const CU = a => a <= 20 ? '12' : a <= 30 ? '10' : a <= 50 ? '8' : a <= 65 ? '6' : a <= 85 ? '4' : a <= 100 ? '3' : a <= 115 ? '2' : a <= 130 ? '1' : a <= 150 ? '1/0' : '2/0';
+const U = v => UNITS[v.brand] || UNITS.other;
+const nBatt = v => Math.max(0, num(v.battN) || 0);
+const nExp = v => v.brand === 'pw3' ? Math.max(0, num(v.expN) || 0) : 0;
+const unitKwh = v => num(v.unitKwh) || U(v).kwh;
+const unitKw = v => num(v.unitKw) || U(v).kw;
+const totKwh = v => Math.round((nBatt(v) + nExp(v)) * unitKwh(v) * 10) / 10;
+const totKw = v => Math.round(nBatt(v) * unitKw(v) * 100) / 100;   // expansion units add energy, not power
+const unitBkr = v => unitKw(v) ? ocpd(unitKw(v) * 1000 / 240 * 1.25) : 0;   // each battery inverter gets its own breaker
+const backfeed = v => nBatt(v) * unitBkr(v);
+const bkrTxt = v => (nBatt(v) > 1 ? nBatt(v) + ' × ' : '') + unitBkr(v) + ' A';
+const daily = v => num(v.monthKwh) ? num(v.monthKwh) / 30 : 0;
+const share = v => ({whole:1, partial:.55, crit:.35})[v.scope] || 1;
+const BIG = [['well','Well pump',1],['sump','Sump pump',0],['fridge','Refrigerator / freezer',0],['heat','Furnace / boiler',0],['hp','Heat pump',1],['ac','Central AC',1],['range','Electric range',0],['wh','Electric water heater',0],['dryer','Electric dryer',0],['ev','EV charger',0],['med','Medical equipment',0],['office','Home office / internet',0]];
+
+const steps = [
+  {title:'Job', h:'Job info', lead:'Who and where. This is shared with every other project you start on this visit.', fields: jobFields()},
+
+  {title:'Project', h:'What does the customer want the battery to do?', fields:[
+    {id:'goal', type:'check', label:'Goals', opts:[['backup','Backup power during outages'],['solar','Store solar for the evening'],['tou','Save on time-of-use rates'],['grid','Grid services / utility program'],['offgrid','Off-grid or mostly off-grid']]},
+    {id:'scope', type:'radio', label:'What should run on battery?', opts:[['whole','Whole home','Gateway at the service; everything stays on'],['partial','Most of the home','Whole home, big loads managed or shed'],['crit','Essential circuits only','Backup loads panel with the circuits that matter']]},
+    {id:'solar', type:'radio', label:'Solar', opts:[['none','No solar'],['exist','Existing solar'],['new','New solar with this job'],['future','Planned later']]},
+    {id:'solarKw', label:'Solar size', hint:'kW DC', type:'number', half:true, show:v => v.solar === 'exist' || v.solar === 'new'},
+    {id:'solarInv', type:'radio', label:'Solar inverter', show:v => v.solar === 'exist', opts:[['micro','Microinverters','Enphase etc.'],['string','String inverter'],['opt','String + optimizers','SolarEdge etc.'],['unk','Not sure']]},
+    {id:'solarBkr', label:'Existing solar backfeed breaker', hint:'amps', type:'number', half:true, show:v => v.solar === 'exist'},
+    {id:'solarBrand', label:'Solar inverter brand / model', half:true, show:v => v.solar === 'exist'},
+    {id:'gen', type:'radio', label:'Generator on site?', opts:[['none','No'],['standby','Standby generator','Integration or separate ATS'],['portable','Portable + inlet']]},
+    {id:'brand', type:'radio', label:'Battery system', opts:Object.keys(UNITS).map(k => [k, UNITS[k].n])},
+    {id:'battN', type:'stepper', label:'Batteries', hint:'units with an inverter', half:true, def:1},
+    {id:'expN', type:'stepper', label:'Expansion units', hint:'Powerwall 3 Expansion, energy only', half:true, def:0, show:v => v.brand === 'pw3'},
+    {id:'unitKwh', label:'Usable kWh per unit', hint:'from the spec sheet', type:'number', half:true, show:v => !U(v).kwh},
+    {id:'unitKw', label:'Continuous kW per unit', hint:'from the spec sheet', type:'number', half:true, show:v => !U(v).kw},
+    {id:'calcSys', type:'calc', html:v => nBatt(v) ? `<b>${totKwh(v)} kWh usable · ${totKw(v)} kW continuous</b> (${nBatt(v)} × ${U(v).n}${nExp(v) ? ' + ' + nExp(v) + ' expansion' : ''}). Control: ${U(v).ctl}.<br><span class="hint">Typical datasheet numbers. Confirm against the current spec sheet before quoting.</span>` : ''}
+  ]},
+
+  {title:'Loads', h:'Energy use & backup loads', lead:'From the utility bill and a walk-through. Used for a rough backup-time estimate.', fields:[
+    {id:'monthKwh', label:'Average monthly use', hint:'kWh, from the bill', type:'number', half:true},
+    {id:'peakKwh', label:'Highest month', hint:'kWh (winter heat pump / summer AC)', type:'number', half:true},
+    {id:'backLoads', type:'check', label:'Loads that must run on battery', opts:BIG.map(b => [b[0], b[1]])},
+    {id:'wellHp', type:'radio', label:'Well pump', sm:true, show:v => inc(v.backLoads, 'well'), opts:[['0.5','½ HP'],['0.75','¾ HP'],['1','1 HP'],['1.5','1½ HP'],['2','2 HP+']]},
+    {id:'acTons', type:'radio', label:'Largest AC / heat pump', sm:true, show:v => inc(v.backLoads, 'ac') || inc(v.backLoads, 'hp'), opts:[['2','2 ton'],['3','3 ton'],['4','4 ton'],['5','5 ton']]},
+    {id:'softStart', type:'radio', label:'Soft starter on the AC / heat pump?', sm:true, show:v => inc(v.backLoads, 'ac') || inc(v.backLoads, 'hp'), opts:[['yes','Yes'],['no','No'],['inv','Inverter unit (not needed)']]},
+    {id:'outage', type:'radio', label:'Typical outage length', opts:[['hrs','A few hours'],['day','About a day'],['days','2–3 days'],['week','A week or more']]},
+    {id:'calcLoads', type:'calc', html:v => { if(!daily(v) || !totKwh(v)) return ''; const use = daily(v) * share(v), h = totKwh(v) / (use / 24); return `<b>About ${h >= 48 ? (h / 24).toFixed(1) + ' days' : Math.round(h) + ' hours'} of backup</b> with no solar recharge (${totKwh(v)} kWh ÷ ~${use.toFixed(1)} kWh/day ${v.scope === 'whole' ? 'whole-home' : 'for the backed-up circuits'}). Heating and cooling days use more.`; }}
+  ]},
+
+  {title:'Location', h:'Battery & gateway location', lead:'NY Residential Code ESS rules (IRC R328 / NFPA 855) and the manufacturer\'s manual decide where it can go. Confirm with the inspector.', fields:[
+    {id:'loc', type:'radio', label:'Battery location', opts:[['garage','Garage (attached)'],['dgarage','Detached garage / outbuilding'],['outside','Outside wall'],['bsmt','Basement / utility room'],['other','Somewhere else']]},
+    {id:'locSide', type:'radio', label:'Side of the house', sm:true, show:v => v.loc === 'outside', opts:[['A','A · Front'],['B','B · Left'],['C','C · Rear'],['D','D · Right']]},
+    {id:'mountSurf', type:'radio', label:'Mounting', opts:[['stud','Wall, wood studs'],['masonry','Masonry / concrete wall'],['floor','Floor / ground stand'],['pad','Concrete pad']]},
+    {id:'vehicle', type:'radio', label:'In a vehicle path?', sm:true, show:v => v.loc === 'garage' || v.loc === 'dgarage', opts:[['yes','Yes, needs bollards'],['no','No']]},
+    {id:'temp', type:'radio', label:'Space temperature', opts:[['cond','Heated / conditioned'],['unheated','Unheated, can freeze'],['sun','Direct sun / hot']]},
+    {id:'clear', type:'check', label:'Clearances checked', opts:[['3ft','3 ft from doors & windows (outdoors)'],['vent','Away from gas meter, regulator vents, dryer vent'],['egress','Not blocking egress / not under stairs'],['flood','Above flood / snow line'],['work','Working space in front']]},
+    {id:'alarm', type:'radio', label:'Smoke / heat alarm in that space', sm:true, show:v => v.loc !== 'outside', opts:[['yes','Already there'],['no','Add one']]},
+    {id:'gwLoc', type:'radio', label:'Gateway / controller', opts:[['next','Next to the meter / main panel'],['inside','Inside by the main panel'],['meter','Meter collar (Backup Switch)','Only where the utility allows it']]},
+    {id:'distPanel', label:'Main panel to gateway', hint:'ft', type:'number', half:true},
+    {id:'distBatt', label:'Gateway to battery', hint:'ft', type:'number', half:true},
+    {id:'wifi', type:'radio', label:'Wi-Fi / internet at the battery', sm:true, opts:[['good','Good'],['weak','Weak'],['none','None, needs cellular / ethernet']]},
+    {id:'locPhotos', type:'photos', label:'Battery & gateway locations', btn:'Add location photos'}
+  ]},
+
+  {title:'Electrical', h:'Service & interconnection', lead:'Read the panel label for bus rating. The 120% rule (NEC 705.12) is checked below.', fields:[
+    {id:'svcSize', type:'radio', label:'Main service', sm:true, opts:[['100','100 A'],['125','125 A'],['150','150 A'],['200','200 A'],['400','320/400 A']], visit:'svcSize'},
+    {id:'mainBkr', label:'Main breaker', hint:'amps', type:'number', half:true},
+    {id:'busRating', label:'Panel bus rating', hint:'amps, from the label', type:'number', half:true},
+    {id:'panelBrand', type:'select', label:'Panel brand', half:true, opts:['Square D Homeline','Square D QO','Eaton BR','Eaton CH','Siemens','GE','Leviton','Murray','Federal Pacific (FPE)','Zinsco','Other']},
+    {id:'meterMain', type:'radio', label:'Service disconnect', opts:[['inside','Main breaker in the inside panel'],['mm','Outdoor meter-main'],['disc','Separate outdoor disconnect']]},
+    {id:'spaces', type:'radio', label:'Open breaker spaces', sm:true, opts:[['0','None'],['1-2','1–2'],['3-6','3–6'],['7+','7+']]},
+    {id:'interc', type:'radio', label:'Interconnection', opts:[['load','Load-side breaker','705.12, 120% rule'],['supply','Supply-side connection','705.11, between meter and main'],['derate','Derate the main breaker','Load calc needed'],['pcs','Power control system','705.13, manufacturer PCS setting']]},
+    {id:'calc120', type:'calc', html:v => { const b = num(v.busRating), m = num(v.mainBkr); if(!b || !m || !backfeed(v)) return ''; const src = backfeed(v) + (num(v.solarBkr) || 0), allow = b * 1.2 - m; return `<b>120% rule: ${src} A of backfeed (${bkrTxt(v)}${num(v.solarBkr) ? ' + ' + num(v.solarBkr) + ' A solar' : ''}) vs ${allow} A allowed</b> (${b} A bus × 1.2 − ${m} A main). ` + (src <= allow ? 'Load-side breaker at the opposite end of the bus works.' : 'Too much for a load-side breaker: use a supply-side connection, derate the main, or a power control system.'); }},
+    {id:'critCkts', label:'Circuits to move to a backup loads panel', type:'number', half:true, show:v => v.scope === 'crit'},
+    {id:'critSpaces', type:'radio', label:'Backup loads panel', sm:true, show:v => v.scope === 'crit', opts:[['12','12 space'],['20','20 space'],['30','30 space']]},
+    {id:'rods', type:'radio', label:'Grounding electrodes', sm:true, opts:[['ok','Two rods / Ufer, good'],['one','One rod'],['none','None found']]},
+    {id:'runRoute', type:'radio', label:'Conductor route', opts:[['in','Inside, open framing'],['fish','Fish finished space'],['out','Exterior conduit'],['ug','Underground']]},
+    {id:'rsd', type:'radio', label:'Rapid shutdown / ESS disconnect', hint:'NEC 690.12 / 706.15', opts:[['inc','Built into the system'],['add','Add an outdoor ESS disconnect'],['unk','Check the manual']]},
+    {id:'panelPhotos', type:'photos', label:'Meter, main panel label & inside of the panel', btn:'Add panel photos'}
+  ]},
+
+  {title:'Utility', h:'Utility, permits & site', fields:[
+    {id:'interApp', type:'radio', label:'Utility interconnection application', hint:'NY SIR for export or parallel operation', opts:[['need','Needed'],['nonexp','Backup only / non-export: notify the utility'],['unk','Office to confirm']]},
+    {id:'program', type:'radio', label:'Utility program / incentives', opts:[['ask','Customer asked: office to check current programs'],['none','None']]},
+    {id:'permit', type:'radio', label:'Permit & inspection', opts:[['yes','Building + electrical'],['elec','Electrical only'],['unk','Check with town']]},
+    {id:'hoa', type:'radio', label:'HOA approval', sm:true, opts:[['no','Not needed'],['yes','Needed']]},
+    {id:'access', type:'check', label:'Access', opts:[['tight','Tight space for the battery'],['stairs','Stairs to the location'],['lift','Needs 2+ people / dolly'],['pets','Pets on site']]},
+    {id:'sitePhotos', type:'photos', label:'Other photos', btn:'Add photos'},
+    {id:'notes', type:'textarea', label:'Notes for the estimate', ph:'Outage history, budget, anything else'}
+  ]}
+];
+
+function review(v){
+  const notes = [], mats = [];
+  const it = (cat, key, name, spec, qty, unit) => { if(qty > 0){ let g = mats.find(x => x.cat === cat); if(!g) mats.push(g = {cat, items:[]}); const e = g.items.find(x => x.key === key); if(e) e.qty += qty; else g.items.push({key, name, spec, qty, unit}); } };
+  const u = U(v), n = nBatt(v), kwh = totKwh(v), kw = totKw(v), bf = backfeed(v);
+
+  // equipment
+  if(n){
+    it('Equipment', 'batt', u.n, (u.kwh ? u.kwh + ' kWh / ' + u.kw + ' kW each' : 'Per spec sheet'), n);
+    if(nExp(v)) it('Equipment', 'exp', 'Powerwall 3 Expansion', '13.5 kWh, energy only', nExp(v));
+    it('Equipment', 'ctl', v.gwLoc === 'meter' ? 'Meter collar backup switch' : 'Gateway / system controller', u.ctl, 1);
+    if(v.brand === 'enp5' && n > 1) it('Equipment', 'comb', 'Enphase IQ Combiner (if not already on site)', 'Match the system controller', 1);
+  } else notes.push(['info', 'Pick the battery system and how many units.']);
+
+  // electrical
+  if(bf){
+    it('Electrical', 'bfb', `${unitBkr(v)} A 2-pole backfeed breaker`, (v.panelBrand ? 'Match ' + v.panelBrand : 'Match panel') + ' · one per battery inverter · hold-down kit if required', n);
+    const ext = v.runRoute === 'out' || v.runRoute === 'ug', L1 = num(v.distPanel) || 10, L2 = num(v.distBatt) || 15;
+    it('Electrical', 'wire', `#${CU(unitBkr(v))} THHN copper, 2 + N + EGC`, `Sized for ${unitBkr(v)} A (75 °C), per battery`, Math.ceil((L1 + L2) * 1.15 + 10) * 4 * n, 'ft');
+    it('Electrical', 'conduit', ext ? 'PVC Sch 80 / LFNC + fittings' : 'EMT or ENT + fittings', 'Size per conductor fill', Math.ceil((L1 + L2) * 1.1), 'ft');
+  }
+  if(v.scope === 'whole' || v.scope === 'partial'){
+    it('Electrical', 'svcCond', 'Service-entrance conductors meter → gateway → main', 'Size to the service; ' + (v.svcSize || '?') + ' A', Math.ceil((num(v.distPanel) || 10) * 1.2 + 6) * 3, 'ft');
+    if(v.meterMain === 'inside' && v.gwLoc !== 'meter') notes.push(['info', 'Whole-home backup with the main breaker inside: the gateway becomes the service disconnect or sits ahead of the main. Check the utility\'s rules for the meter-to-gateway run.']);
+  }
+  if(v.scope === 'crit'){
+    it('Electrical', 'blp', `Backup loads panel, ${v.critSpaces || 20} space`, 'Main lug or main breaker per design', 1);
+    it('Electrical', 'feed', 'Feeder: gateway → backup loads panel', 'Size per backfeed / loads', Math.ceil((num(v.distPanel) || 10) + 10), 'ft');
+    if(num(v.critCkts)){ it('Electrical', 'mv', 'Circuit extensions (splice kits / junction boxes)', 'For circuits moved to the backup loads panel', num(v.critCkts)); it('Electrical', 'bkr', '1- and 2-pole breakers for moved circuits', 'Match the backup loads panel', num(v.critCkts)); }
+  }
+  if(v.rsd === 'add') it('Electrical', 'essd', 'Outdoor ESS / rapid shutdown disconnect', 'Lockable, labeled', 1);
+  if(v.rods === 'one' || v.rods === 'none') it('Electrical', 'rod', 'Ground rod 5/8" × 8 ft + clamp + #6 Cu', '', v.rods === 'none' ? 2 : 1);
+  it('Electrical', 'labels', 'NEC 705 / 706 labels & placards', 'Source directory at the service', 1, 'set');
+
+  // location
+  if(v.vehicle === 'yes') it('Site', 'bollard', 'Steel bollard / impact barrier', 'Vehicle protection in front of the battery', 2);
+  if(v.alarm === 'no') it('Site', 'alarm', 'Heat or smoke alarm (interconnected)', 'In the space with the battery', 1);
+  if(v.mountSurf === 'masonry') it('Site', 'anch', 'Masonry anchors', 'Per manual', n * 4);
+  if(v.mountSurf === 'stud') it('Site', 'ply', 'Backing board / unistrut', 'Span studs per manual', n || 1);
+  if(v.mountSurf === 'floor' || v.mountSurf === 'pad') it('Site', 'stand', 'Floor / ground stand', 'Manufacturer kit', n);
+  if(v.wifi === 'none') it('Site', 'cell', 'Cellular or hard-wired ethernet kit', '', 1);
+
+  // notes
+  if(v.loc === 'bsmt' || v.loc === 'other') notes.push(['warn', 'Batteries are not allowed in sleeping rooms, closets or habitable space. Utility rooms and basements are often allowed with limits; confirm with the manual and the inspector.']);
+  if(v.loc === 'garage' && kwh > 40) notes.push(['warn', `${kwh} kWh in an attached garage. Many codes cap aggregate ESS at 40 kWh in garages / utility rooms (80 kWh outdoors). Check NFPA 855 / IRC R328 limits.`]);
+  if(v.loc === 'outside' && kwh > 80) notes.push(['warn', `${kwh} kWh outdoors is over the common 80 kWh limit. Check with the AHJ.`]);
+  if(v.loc === 'outside' && !inc(v.clear, '3ft')) notes.push(['info', 'Outdoors: keep the battery 3 ft from doors and windows (per the manual and IRC R328).']);
+  if(v.temp === 'unheated') notes.push(['info', 'Unheated space: cold cuts charge rate and capacity. Check the battery\'s low-temperature limits.']);
+  if(v.temp === 'sun') notes.push(['info', 'Direct sun / hot spot: shade or move it; heat derates and ages batteries.']);
+  if(v.gwLoc === 'meter') notes.push(['warn', 'Meter collar backup switch: confirm the utility (' + (v.utility || 'Central Hudson / NYSEG / National Grid') + ') allows it before quoting.']);
+  const b = num(v.busRating), m = num(v.mainBkr);
+  if(b && m && bf){ const src = bf + (num(v.solarBkr) || 0), allow = b * 1.2 - m; if(v.interc === 'load' && src > allow) notes.push(['warn', `Load-side breaker fails the 120% rule (${src} A on a ${b} A bus with a ${m} A main, ${allow} A allowed). Use a supply-side connection, derate the main, or a PCS.`]); }
+  else if(bf) notes.push(['info', 'Enter the bus rating and main breaker to check the 120% rule.']);
+  if(v.spaces === '0' && v.interc === 'load') notes.push(['warn', 'No open spaces for the backfeed breaker. Plan a supply-side connection or rework the panel.']);
+  if(/FPE|Zinsco|Federal/.test(v.panelBrand || '')) notes.push(['warn', 'Federal Pacific / Zinsco panel. Quote panel replacement with the job.']);
+  if(v.solar === 'exist' && (v.solarInv === 'string' || v.solarInv === 'opt') && v.brand !== 'se') notes.push(['info', 'Existing string inverter: the battery AC-couples. Check the inverter can ride through on battery (frequency shift) and the backup panel limits.']);
+  if(v.solar === 'exist' && v.solarInv === 'micro' && v.brand === 'enp5') notes.push(['info', 'Existing Enphase micros: confirm the IQ generation (IQ7/IQ8 vs M-series) for battery compatibility.']);
+  if(v.gen === 'standby') notes.push(['info', 'Standby generator on site: plan how it works with the battery (gateway generator input, or generator ATS ahead of the gateway). Don\'t let both transfer switches fight.']);
+  if((inc(v.backLoads, 'ac') || inc(v.backLoads, 'hp')) && v.softStart === 'no') notes.push(['info', 'Central AC / heat pump without a soft starter: add one so the battery can start the compressor.']);
+  if(inc(v.backLoads, 'well') && num(v.wellHp) >= 1.5) notes.push(['info', `${v.wellHp} HP well pump: check the battery's surge rating, or add a soft start / VFD pump controller.`]);
+  if(kw && v.scope === 'whole' && (inc(v.backLoads, 'range') || inc(v.backLoads, 'dryer') || inc(v.backLoads, 'ev') || inc(v.backLoads, 'wh')) && kw < 10) notes.push(['warn', `Whole-home on ${kw} kW continuous with big resistive loads (range, dryer, water heater, EV). Add load management or another battery.`]);
+  if(daily(v) && kwh){ const h = kwh / (daily(v) * share(v) / 24); if(v.outage === 'days' && h < 36) notes.push(['info', 'Outages run 2–3 days but the battery covers about ' + Math.round(h) + ' hours without solar. Add capacity, solar, or a generator.']); if(v.outage === 'week' && h < 72) notes.push(['info', 'Week-long outages: plan solar recharge or a generator; the battery alone covers about ' + Math.round(h) + ' hours.']); }
+  if(v.interApp !== 'nonexp') notes.push(['info', 'File the interconnection application (NY SIR) with ' + (v.utility || 'the utility') + ' before install; allow time for approval.']);
+  if(v.program === 'ask') notes.push(['info', 'Customer asked about incentives: office to check current utility and NYSERDA programs before quoting amounts.']);
+  notes.push(['info', 'Specs are typical datasheet values. Confirm the model, kWh, kW and breaker size on the current spec sheet.']);
+
+  const days = daily(v) && kwh ? kwh / (daily(v) * share(v) / 24) : 0;
+  const hero = [
+    ['Storage', kwh ? kwh + '<small> kWh</small>' : '—', n ? n + ' × ' + u.n + (nExp(v) ? ' + ' + nExp(v) + ' exp.' : '') : 'Pick a system'],
+    ['Power', kw ? kw + '<small> kW</small>' : '—', bf ? bkrTxt(v) + ' backfeed · #' + CU(unitBkr(v)) + ' Cu' : 'Continuous output'],
+    ['Backup time', days ? (days >= 48 ? (days / 24).toFixed(1) + '<small> days</small>' : Math.round(days) + '<small> h</small>') : '—', daily(v) ? 'No solar recharge · ' + ({whole:'whole home', partial:'most of the home', crit:'essential circuits'})[v.scope || 'whole'] : 'Enter monthly kWh']
+  ];
+  return {hero, notes, mats};
+}
+
+Wiz({id:'battery', title:'Battery Storage Installation', store:'ea-batt-v1', steps, review, summary: v => [nBatt(v) ? nBatt(v) + ' × ' + U(v).n : '', totKwh(v) ? totKwh(v) + ' kWh' : '', ({whole:'whole home', partial:'most of the home', crit:'essential circuits'})[v.scope]].filter(Boolean).join(', ')});
+})();

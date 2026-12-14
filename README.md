@@ -6,7 +6,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 |---|---|---|---|
 | `ev/` | Homeowner EV charger questionnaire | `https://nherron2323.github.io/ev-questionnaire/ev/` | `embed/ev.html` |
 | `generator/` | Generator sizing questionnaire | `https://nherron2323.github.io/ev-questionnaire/generator/` | `embed/generator.html` |
-| `site-visit/` | ElectricAce Site Visit worksheet (crew tool: residential, generator, EV, heat pump) | `https://nherron2323.github.io/ev-questionnaire/site-visit/` | `embed/site-visit.html` (link button) |
+| `site-visit/` | ElectricAce Site Visit worksheet (crew tool: residential, generator, EV, heat pump, battery storage) | `https://nherron2323.github.io/ev-questionnaire/site-visit/` | `embed/site-visit.html` (link button) |
 | `generator-spotter/` | Generator Spotter: drive-by LEFT/RIGHT (or ODD/EVEN) tap app that maps standby generators for mailers (internal tool, not embedded) | `https://nherron2323.github.io/ev-questionnaire/generator-spotter/` | `embed/generator-spotter.html` (link button) |
 | `staffwiki/` | Staff Wiki: password-protected staff menu (installation worksheet, generator sizer, EV load calc, NEC reference, troubleshooting guides, time off request) | `https://nherron2323.github.io/ev-questionnaire/staffwiki/` | `embed/staffwiki.html` (on electricace.com/staffwiki) |
 | `charge/` | Forwards to the evcsPLUS charger locator at go.evcsplus.com | `https://go.evcsplus.com/` | `embed/charge.html` (on evcsplus.com/ev-charging-locations) |
@@ -19,7 +19,7 @@ The `generator-spotter/` folder is an internal field tool, not a customer form, 
 
 ## Site visit worksheet (`site-visit/`)
 
-Crew tool for site visits. The start page asks what the project is (residential electrical, generator, EV charging, heat pump) and opens that worksheet; customer and address carry across all four.
+Crew tool for site visits. The start page asks what the project is (residential electrical, generator, EV charging, heat pump, battery storage) and opens that worksheet; customer and address carry across all of them.
 
 - **Version:** shown at the bottom of the start page and in every office email ("Worksheet version"). Bump `VERSION` in `site-visit/visit.js` with every change.
 - **Sending to the office:** every project sends through Web3Forms (office key in `site-visit/send.js`, Pro plan) to QuoteThis@electricace.com. Each send attaches the complete report as a PDF (styling, site sketch, photos) plus every photo as its own file; photos continue in extra emails if they pass the ~5 MB limit. The PDF is made on the phone with html2pdf.js (EV uses its own jsPDF plan), so sending needs signal.
@@ -120,3 +120,9 @@ When the service is underground (existing underground service, a new underground
 
 ### Vehicle maintenance
 `staffwiki/vehicle.html` emails the report (name, vehicle, mileage, location, what it needs, how soon, details) to vehicles@electricace.com through Web3Forms, with up to 6 optional photos attached as JPGs. It sends with `VEHICLE_KEY`, the Web3Forms form registered to vehicles@electricace.com, so reports go only there (if the key is blanked it falls back to the office key with vehicles@ as CC). "Unsafe to drive" puts UNSAFE TO DRIVE in the subject and shows Nick's and Mary's numbers to call. If sending fails, it offers the phone's email app instead.
+
+
+### Battery storage worksheet (`site-visit/battery.html` + `battery.js`)
+Built on `wiz.js` like the heat pump page. Steps: Job, Project (goals, whole-home / most of the home / essential circuits, solar and its inverter and backfeed breaker, generator, battery system and count), Loads (monthly kWh, must-run loads, well pump / AC sizes, soft starter, outage length), Location (garage / outside / basement, mounting, vehicle path, temperature, clearances, alarm, gateway spot, distances, Wi-Fi, photos), Electrical (service, main breaker, bus rating, service disconnect, open spaces, interconnection method, live 120% rule check per NEC 705.12, backup loads panel, grounding, route, rapid shutdown / ESS disconnect, panel photos), Utility (NY SIR interconnection, incentives question, permits, HOA, access, notes).
+- Battery list (`UNITS`): Powerwall 3 (+ Expansion), Powerwall 2, Enphase IQ 5P, FranklinWH aPower 2, SolarEdge Home Battery, Generac PWRcell 2 and Other (the last two ask for kWh / kW from the spec sheet). Numbers are typical datasheet values; the report says to confirm on the current spec sheet.
+- Review: storage kWh, continuous kW, one backfeed breaker per battery inverter (125% of output, next standard size) with copper size, rough backup time from monthly kWh, and notes for ESS location limits (NFPA 855 / IRC R328 aggregate kWh, habitable space, 3 ft from openings, bollards, alarms), the 120% rule, soft starters, generators, string-inverter AC coupling, meter-collar approval, interconnection and incentives. Materials takeoff covers batteries, gateway, breakers, conductors, conduit, backup loads panel, bollards, alarm, mounting, grounding and labels.
