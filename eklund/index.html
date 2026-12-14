@@ -190,7 +190,11 @@
         <div class="opts" id="opt-cable" role="group" aria-labelledby="hc"></div>
         <h3 class="subq" id="ht">Trenching required?</h3>
         <div class="opts" id="opt-trench" role="group" aria-labelledby="ht"></div>
-        <p class="hint" id="trench-hint" hidden>Trenching is priced separately after a site visit.</p>
+        <div class="field trench-len" id="trench-len" hidden>
+          <label for="trench-ft">Trench length (ft) <span class="req">$450 covers the first 50 ft, then $5/ft (rounded up to the next 10 ft). Conduit for the generator cable adds $6/ft.</span></label>
+          <input type="number" id="trench-ft" inputmode="numeric" min="1" max="2000" step="1">
+        </div>
+        <p class="hint" id="trench-hint" hidden>Trenching will be checked at the site visit.</p>
       </section>
 
       <section class="step" data-step aria-labelledby="hl" id="sec-lm">
@@ -291,6 +295,9 @@ const CABLE_FOR = {"10":"small","14":"small","18":"medium","22":"medium","24":"m
 const LENGTHS = [0,25,50,75,100];
 const INCLUDED_FT = 35;                // installed price covers the first 35 ft of cable
 const TAX_RATE = 0.08;
+const TRENCH_BASE = 450, TRENCH_BASE_FT = 50, TRENCH_PER_FT = 5, CONDUIT_PER_FT = 6;
+// $450 for the first 50 ft; past that $5/ft with the extra footage rounded up to the next 10 ft
+const trenchCost = ft => ft <= 0 ? 0 : TRENCH_BASE + Math.ceil(Math.max(0, ft - TRENCH_BASE_FT) / 10) * 10 * TRENCH_PER_FT;
 
 const MODES = [
   {id:"equip",   t:"Equipment only", s:"Customer arranges install"},
@@ -321,7 +328,7 @@ const TAX = [
   {id:"exempt",  t:"Ag exempt or nonprofit",     s:"No tax. Certificate required"}
 ];
 
-const fresh = () => ({buyer:null, mode:"equip", size:null, sw:"gen", cable:0, addons:{}, pay:"fin", tax:"taxable", cert:null, comm:false, lm:0, trench:"no"});
+const fresh = () => ({buyer:null, mode:"equip", size:null, sw:"gen", cable:0, addons:{}, pay:"fin", tax:"taxable", cert:null, comm:false, lm:0, trench:"no", trenchFt:null});
 let state = fresh();
 const $ = id => document.getElementById(id);
 
@@ -405,11 +412,22 @@ function render(){
     state.cable === L, () => { state.cable = L; render(); }, L && !cab,
     L && cab ? (inst ? (billFt(L) ? "+" + money(ftPrice * billFt(L)) : "Included") : money(ftPrice * L)) : null)));
 
-  const TRENCH = [{id:"no", t:"No", s:"No trenching"}, {id:"yes", t:"Yes", s:"Priced separately"}, {id:"unsure", t:"Not sure", s:"Check at site visit"}];
-  fill("opt-trench", TRENCH.map(o => makeBtn(o, state.trench === o.id, () => { state.trench = o.id; render(); })));
-  $("trench-hint").hidden = state.trench === "no";
-  $("trench-note").hidden = state.trench === "no";
-  $("trench-note").textContent = state.trench === "yes" ? "Trenching required: priced separately after a site visit." : "Trenching: not sure yet, to be checked at the site visit.";
+  const TRENCH = [{id:"no", t:"No", s:"No trenching"}, {id:"yes", t:"Yes", s:"$450 first 50 ft + conduit"}, {id:"unsure", t:"Not sure", s:"Check at site visit"}];
+  fill("opt-trench", TRENCH.map(o => makeBtn(o, state.trench === o.id, () => {
+    state.trench = o.id;
+    if (o.id === "yes" && !state.trenchFt) state.trenchFt = state.cable || (inst ? INCLUDED_FT : TRENCH_BASE_FT);
+    render();
+  })));
+  $("trench-len").hidden = state.trench !== "yes";
+  if (state.trench === "yes" && document.activeElement !== $("trench-ft")) $("trench-ft").value = state.trenchFt || "";
+  $("trench-hint").hidden = state.trench !== "unsure";
+  $("trench-note").hidden = state.trench !== "unsure";
+  $("trench-note").textContent = "Trenching: not sure yet, to be checked at the site visit.";
+  const trFt = state.trench === "yes" ? Math.max(0, Math.round(state.trenchFt || 0)) : 0;
+  // card / financing pay the card price; on installed sales the 8% equipment tax is folded into the conduit (material), trenching labor is exempt
+  const payK = pi() ? CC : 1;
+  const trenchAmt = trenchCost(trFt) * payK;
+  const conduitAmt = trFt * CONDUIT_PER_FT * payK * instTax;
 
   const lmEach = (inst ? LM_PRICE.install : LM_PRICE.equip) * (pi() ? CC : 1);
   $("lm-hint").textContent = "Lets the generator shed large loads (AC, water heater, EV charger) so a smaller unit can cover the house. " +
@@ -462,6 +480,10 @@ function render(){
   if (cab && state.cable && billFt(state.cable))
     addLine(inst ? state.cable + " ft cable run, " + billFt(state.cable) + " ft over the " + INCLUDED_FT + " ft included (" + cab.t + ")"
                  : state.cable + " ft " + cab.t + " generator cable", ftPrice * billFt(state.cable));
+  if (trFt){
+    addLine("Trenching, " + trFt + " ft", trenchAmt);
+    addLine("Conduit for generator cable, " + trFt + " ft", conduitAmt);
+  }
   if (size && state.lm) addLine(state.lm + " load management module" + (state.lm > 1 ? "s" : "") + (inst ? ", installed" : ""), lmEach * state.lm);
   if (!installed()){
     ADDONS.forEach(o => { if (state.addons[o.id] && AP[o.id]) addLine(o.t, AP[o.id][pi()]); });
@@ -516,7 +538,7 @@ function buyerLabel(){
   return state.buyer === "eklund" ? "Wholesale to reseller (" + PROFILE.name + ")"
     : "Client buying direct from ElectricAce";
 }
-function trenchText(){ return state.trench === "yes" ? "Required (priced separately)" : state.trench === "unsure" ? "Not sure (check at site visit)" : "Not required"; }
+function trenchText(){ return state.trench === "yes" ? "Required, " + Math.round(state.trenchFt || 0) + " ft (with conduit)" : state.trench === "unsure" ? "Not sure (check at site visit)" : "Not required"; }
 function quoteText(){
   const rows = [];
   document.querySelectorAll("#lines li").forEach(li => { if (li.children.length === 2) rows.push(li.children[0].textContent + ": " + li.children[1].textContent); });
@@ -543,6 +565,11 @@ function updateSms(){
 }
 $("last-name").addEventListener("input", () => { updateSms(); sendSizerCtx(); });
 $("btn-sms").addEventListener("click", e => { if ($("btn-sms").classList.contains("off")) return e.preventDefault(); if (!gateEmail()){ e.preventDefault(); pdfMsg("Enter your email above first."); } });
+$("trench-ft").addEventListener("input", () => {
+  const v = parseInt($("trench-ft").value, 10);
+  state.trenchFt = isNaN(v) ? 0 : Math.min(2000, Math.max(0, v));
+  render();
+});
 $("res-email").addEventListener("input", () => { updateSms(); if (!$("email-err").hidden) gateEmail(); });
 /* ---------- PDF quote: download, or email to the office ---------- */
 const OFFICE_QUOTES = "quotethis@electricace.com";
@@ -603,7 +630,7 @@ function buildPdf(){
     doc.text("9.9% APR for 120 months, with approved credit. Other financing rates and terms are available.", M + 14, y + 39);
     y += 68;
   }
-  if (state.trench !== "no"){
+  if (state.trench === "unsure"){
     ensure(40); doc.setFont("helvetica","bold"); doc.setFontSize(10.5);
     doc.text(clean($("trench-note").textContent), M, y); y += 22;
   }
