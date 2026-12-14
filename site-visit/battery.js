@@ -29,6 +29,43 @@ const daily = v => num(v.monthKwh) ? num(v.monthKwh) / 30 : 0;
 const share = v => ({whole:1, partial:.55, crit:.35})[v.scope] || 1;
 const BIG = [['well','Well pump',1],['sump','Sump pump',0],['fridge','Refrigerator / freezer',0],['heat','Furnace / boiler',0],['hp','Heat pump',1],['ac','Central AC',1],['range','Electric range',0],['wh','Electric water heater',0],['dryer','Electric dryer',0],['ev','EV charger',0],['med','Medical equipment',0],['office','Home office / internet',0]];
 
+/* ---------- NEC 220.82 optional calculation (existing dwelling; 220.83 when adding load) ---------- */
+const CALC = v => v.scope === 'whole' || v.scope === 'partial' || v.interc === 'derate';
+const WELLVA = {'0.5':1176, '0.75':1656, '1':1920, '1.5':2400, '2':2880};   // NEC Table 430.248 FLC × 240 V
+const HL = [['range','Electric range / oven',12000],['cook','Separate cooktop + wall oven',14000],['dryer','Electric dryer',5000],['wh','Electric water heater',4500],['tankless','Electric tankless water heater',24000],
+  ['dw','Dishwasher',1200],['disp','Disposal',900],['micro','Built-in microwave',1500],['well','Well pump',0],['sump','Sump pump',1176],['spa','Hot tub / spa',7500],['pool','Pool pump',2300],['ev','EV charger',0],['other','Other fixed load',0]];
+const CHG = {pw3:5, pw2:5, enp5:3.84, frank:8, frankx:5, se:5};     // typical grid-charge kW per battery (datasheets)
+const chargeKw = v => nBatt(v) * (CHG[v.brand] || unitKw(v) || 0);
+function lcItems(v, drop){
+  drop = drop || [];
+  return HL.filter(h => inc(v.houseLoads, h[0]) && !drop.includes(h[0])).map(h => {
+    let va = h[2];
+    if(h[0] === 'well') va = WELLVA[v.wellHp] || 1920;
+    if(h[0] === 'ev') va = (+v.evA || 40) * 240;
+    if(h[0] === 'range' && num(v.rangeKw)) va = num(v.rangeKw) * 1000;
+    if(h[0] === 'other') va = num(v.otherKw) * 1000;
+    return [h[1], va];
+  }).filter(x => x[1] > 0);
+}
+function loadCalc(v, drop, extraVA){
+  drop = drop || [];
+  const sq = num(v.lcSqft); if(!sq) return null;
+  const items = lcItems(v, drop);
+  const general = sq * 3 + 2 * 1500 + 1500, appl = items.reduce((a, x) => a + x[1], 0) + (extraVA || 0);
+  const B = general + appl, dB = Math.min(B, 10000) + 0.4 * Math.max(0, B - 10000);
+  const t = drop.includes('ac') ? 0 : (+v.lcTons || 0), cool = t * 1400;      // compressor VA ≈ 1,400 per ton (MCA-based)
+  const opts = [['220.82(C)(1) A/C 100%', cool]];
+  if(v.heatSys === 'hp') opts.push(num(v.auxKw) ? ['220.82(C)(3) heat pump + 65% supplemental heat', cool + 0.65 * num(v.auxKw) * 1000] : ['220.82(C)(2) heat pump 100%', cool]);
+  if(v.heatSys === 'elec') opts.push(v.elecZones === '4' ? ['220.82(C)(5) electric heat 40% (4+ units)', 0.4 * num(v.elecKw) * 1000] : ['220.82(C)(4) electric heat 65%', 0.65 * num(v.elecKw) * 1000]);
+  if(v.heatSys === 'fossil') opts.push(['Furnace / boiler blower & circulators', 1176]);
+  const hv = opts.reduce((m, o) => o[1] > m[1] ? o : m, opts[0]);
+  const total = dB + hv[1];
+  return {sq, items, general, appl, B, dB, hvac:hv, total, amps: total / 240, kw: total / 1000};
+}
+const shedList = v => FWH(v) ? (v.fwhSmart || []).map(x => ({ev:'ev', ac:'ac', pool:'pool', wh:'wh'})[x] || x).concat(inc(v.fwhSmart, 'pool') ? ['spa'] : []) : (v.shedLoads || []);
+const battLC = v => loadCalc(v, v.scope === 'partial' ? shedList(v) : []);
+const STDMAIN = [60,70,80,90,100,110,125,150,175,200,225];
+
 const steps = [
   {title:'Job', h:'Job info', lead:'Who and where. This is shared with every other project you start on this visit.', fields: jobFields()},
 
@@ -58,10 +95,27 @@ const steps = [
     {id:'monthKwh', label:'Average monthly use', hint:'kWh, from the bill', type:'number', half:true},
     {id:'peakKwh', label:'Highest month', hint:'kWh (winter heat pump / summer AC)', type:'number', half:true},
     {id:'backLoads', type:'check', label:'Loads that must run on battery', opts:BIG.map(b => [b[0], b[1]])},
-    {id:'wellHp', type:'radio', label:'Well pump', sm:true, show:v => inc(v.backLoads, 'well'), opts:[['0.5','½ HP'],['0.75','¾ HP'],['1','1 HP'],['1.5','1½ HP'],['2','2 HP+']]},
     {id:'acTons', type:'radio', label:'Largest AC / heat pump', sm:true, show:v => inc(v.backLoads, 'ac') || inc(v.backLoads, 'hp'), opts:[['2','2 ton'],['3','3 ton'],['4','4 ton'],['5','5 ton']]},
     {id:'softStart', type:'radio', label:'Soft starter on the AC / heat pump?', sm:true, show:v => inc(v.backLoads, 'ac') || inc(v.backLoads, 'hp'), opts:[['yes','Yes'],['no','No'],['inv','Inverter unit (not needed)']]},
     {id:'outage', type:'radio', label:'Typical outage length', opts:[['hrs','A few hours'],['day','About a day'],['days','2–3 days'],['week','A week or more']]},
+    {type:'h', text:'Load calculation (NEC 220.82)', show:CALC},
+    {type:'note', show:CALC, text:'Count everything the battery will carry (whole-home) or everything on the service (derating the main). Use nameplate numbers when you have them.'},
+    {id:'lcSqft', label:'Living area', hint:'sq ft, finished', type:'number', half:true, show:CALC},
+    {id:'heatSys', type:'radio', label:'Heat', show:CALC, opts:[['fossil','Gas / oil / propane furnace or boiler'],['hp','Heat pump'],['elec','Electric resistance (baseboard, furnace)'],['none','None / wood']]},
+    {id:'lcTons', type:'radio', label:'Central AC / heat pump, total tons', sm:true, show:CALC, opts:[['0','None'],['1.5','1.5'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6+']]},
+    {id:'auxKw', type:'radio', label:'Heat pump backup strips', sm:true, show:v => CALC(v) && v.heatSys === 'hp', opts:[['0','None'],['5','5 kW'],['10','10 kW'],['15','15 kW'],['20','20 kW']]},
+    {id:'elecKw', label:'Electric heat', hint:'kW total', type:'number', half:true, show:v => CALC(v) && v.heatSys === 'elec'},
+    {id:'elecZones', type:'radio', label:'Electric heat controls', sm:true, show:v => CALC(v) && v.heatSys === 'elec', opts:[['1','1–3 units / thermostats'],['4','4 or more']]},
+    {id:'houseLoads', type:'check', label:'Fixed appliances in the house', show:CALC, opts:HL.map(h => [h[0], h[1] + (h[2] ? ' · ' + (h[2] / 1000) + ' kVA' : '')])},
+    {id:'rangeKw', label:'Range nameplate', hint:'kW, if not 12', type:'number', half:true, show:v => CALC(v) && inc(v.houseLoads, 'range')},
+    {id:'wellHp', type:'radio', label:'Well pump', sm:true, show:v => (CALC(v) && inc(v.houseLoads, 'well')) || inc(v.backLoads, 'well'), opts:[['0.5','½ HP'],['0.75','¾ HP'],['1','1 HP'],['1.5','1½ HP'],['2','2 HP+']]},
+    {id:'evA', type:'radio', label:'EV charger circuit', sm:true, show:v => CALC(v) && inc(v.houseLoads, 'ev'), opts:[['16','16 A'],['32','32 A'],['40','40 A'],['48','48 A']], def:'40'},
+    {id:'otherKw', label:'Other fixed load', hint:'kW', type:'number', half:true, show:v => CALC(v) && inc(v.houseLoads, 'other')},
+    {id:'shedLoads', type:'check', label:'Loads on load managers / shed during an outage', hint:'left out of the battery check', show:v => v.scope === 'partial' && !FWH(v), opts:[['ev','EV charger'],['ac','Central AC / heat pump'],['range','Range'],['dryer','Dryer'],['wh','Water heater'],['tankless','Tankless water heater'],['spa','Hot tub'],['pool','Pool pump']]},
+    {id:'calcLC', type:'calc', html:v => { const c = loadCalc(v); if(!CALC(v) || !c) return ''; const bc = battLC(v), kw = totKw(v);
+      let h = `<b>NEC 220.82: ${Math.round(c.total).toLocaleString()} VA · ${Math.round(c.amps)} A at 240 V</b><br>General ${c.sq.toLocaleString()} sq ft × 3 + 3 small-appliance/laundry circuits = ${c.general.toLocaleString()} VA; fixed appliances ${c.appl.toLocaleString()} VA; first 10 kVA at 100%, rest at 40% = ${Math.round(c.dB).toLocaleString()} VA. Heating/cooling (largest): ${c.hvac[0]} = ${Math.round(c.hvac[1]).toLocaleString()} VA.`;
+      if((v.scope === 'whole' || v.scope === 'partial') && kw && bc) h += `<br><b>Battery check: ${bc.kw.toFixed(1)} kW calculated${v.scope === 'partial' && shedList(v).length ? ' (managed loads left out)' : ''} vs ${kw} kW continuous</b>: ` + (bc.kw <= kw ? 'the battery can carry it.' : 'over the battery. Add load management, another battery, or back up essential circuits only.');
+      return h; }},
     {id:'calcLoads', type:'calc', html:v => { if(!daily(v) || !totKwh(v)) return ''; const use = daily(v) * share(v), h = totKwh(v) / (use / 24); return `<b>About ${h >= 48 ? (h / 24).toFixed(1) + ' days' : Math.round(h) + ' hours'} of backup</b> with no solar recharge (${totKwh(v)} kWh ÷ ~${use.toFixed(1)} kWh/day ${v.scope === 'whole' ? 'whole-home' : 'for the backed-up circuits'}). Heating and cooling days use more.`; }}
   ]},
 
@@ -179,12 +233,33 @@ function review(v){
   }
   if((inc(v.backLoads, 'ac') || inc(v.backLoads, 'hp')) && v.softStart === 'no' && !FWH(v)) notes.push(['info', 'Central AC / heat pump without a soft starter: add one so the battery can start the compressor.']);
   if(inc(v.backLoads, 'well') && num(v.wellHp) >= 1.5) notes.push(['info', `${v.wellHp} HP well pump: check the battery's surge rating, or add a soft start / VFD pump controller.`]);
-  if(kw && v.scope === 'whole' && (inc(v.backLoads, 'range') || inc(v.backLoads, 'dryer') || inc(v.backLoads, 'ev') || inc(v.backLoads, 'wh')) && kw < 10) notes.push(['warn', `Whole-home on ${kw} kW continuous with big resistive loads (range, dryer, water heater, EV). Add load management or another battery.`]);
+  if(!loadCalc(v) && kw && v.scope === 'whole' && (inc(v.backLoads, 'range') || inc(v.backLoads, 'dryer') || inc(v.backLoads, 'ev') || inc(v.backLoads, 'wh')) && kw < 10) notes.push(['warn', `Whole-home on ${kw} kW continuous with big resistive loads (range, dryer, water heater, EV). Add load management or another battery.`]);
   if(daily(v) && kwh){ const h = kwh / (daily(v) * share(v) / 24); if(v.outage === 'days' && h < 36) notes.push(['info', 'Outages run 2–3 days but the battery covers about ' + Math.round(h) + ' hours without solar. Add capacity, solar, or a generator.']); if(v.outage === 'week' && h < 72) notes.push(['info', 'Week-long outages: plan solar recharge or a generator; the battery alone covers about ' + Math.round(h) + ' hours.']); }
   if(v.interApp !== 'nonexp') notes.push(['info', 'File the interconnection application (NY SIR) with ' + (v.utility || 'the utility') + ' before install; allow time for approval.']);
   if(v.program === 'ask') notes.push(['info', 'Customer asked about incentives: office to check current utility and NYSERDA programs before quoting amounts.']);
   notes.push(['info', 'Specs are typical datasheet values. Confirm the model, kWh, kW and breaker size on the current spec sheet.']);
 
+  // load calculation
+  const lc = loadCalc(v), blc = battLC(v);
+  if(CALC(v) && !lc) notes.push(['info', 'Load calculation: enter the living area and fixed appliances on the Loads step.']);
+  if(lc){
+    notes.push(['info', `NEC 220.82 load calc: ${Math.round(lc.total).toLocaleString()} VA (${Math.round(lc.amps)} A at 240 V). General + appliances ${lc.B.toLocaleString()} VA → ${Math.round(lc.dB).toLocaleString()} VA after demand; heating/cooling ${Math.round(lc.hvac[1]).toLocaleString()} VA (${lc.hvac[0]}).`]);
+    if((v.scope === 'whole' || v.scope === 'partial') && kw && blc){
+      if(blc.kw > kw) notes.push(['warn', `Calculated load ${blc.kw.toFixed(1)} kW is more than the ${kw} kW the batteries can deliver (NEC 702.4 / 750.30). ` + (FWH(v) ? 'Put the big loads on aGate Smart Circuits, add an aPower, or back up essential circuits only.' : 'Add load management (load shed modules / smart panel), another battery, or back up essential circuits only.')]);
+      else notes.push(['info', `Battery check passes: ${blc.kw.toFixed(1)} kW calculated vs ${kw} kW continuous.`]);
+    }
+    const svc = +v.svcSize === 400 ? 400 : +v.svcSize;
+    if(svc && chargeKw(v)){
+      const withChg = loadCalc(v, [], chargeKw(v) * 1000);
+      if(withChg.amps > svc) notes.push(['warn', `With grid charging (${chargeKw(v)} kW) the 220.83 calc is ${Math.round(withChg.amps)} A on a ${svc} A service. Limit the charge rate in the app, or plan a service upgrade.`]);
+    }
+    if(v.interc === 'derate' && b && bf){
+      const need = lc.amps, src = bf + (num(v.solarBkr) || 0), maxMain = b * 1.2 - src;
+      const pickMain = STDMAIN.filter(a => a <= maxMain && a >= need).pop();
+      notes.push(pickMain ? ['info', `Derate the main: a ${pickMain} A main allows ${src} A of backfeed on the ${b} A bus and covers the ${Math.round(need)} A calculated load.`]
+                          : ['warn', `Derating doesn't work: the load needs ${Math.round(need)} A but the main can be at most ${Math.floor(maxMain)} A to allow ${src} A of backfeed. Use a supply-side connection or a PCS.`]);
+    }
+  }
   const days = daily(v) && kwh ? kwh / (daily(v) * share(v) / 24) : 0;
   const hero = [
     ['Storage', kwh ? kwh + '<small> kWh</small>' : '—', n ? n + ' × ' + u.n + (nExp(v) ? ' + ' + nExp(v) + ' exp.' : '') : 'Pick a system'],
