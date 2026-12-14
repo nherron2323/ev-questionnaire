@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eklund Generator Pricing</title>
+<title>Generator Pricing</title>
 <style>
   :root{
     --ink:#1d2420; --muted:#5d6a63; --line:#d9dfdb; --bg:#f6f5f1; --card:#fff;
@@ -639,12 +639,43 @@ $("btn-pdf").addEventListener("click", async () => {
   if (!blob) return pdfMsg("Pick a generator size first.");
   try { await savePdf(blob, pdfName()); pdfMsg("PDF saved: " + pdfName()); } catch(e){ pdfErr(e); }
 });
+/* Web3Forms office key (same as the site-visit worksheet): sends to QuoteThis@ with the PDF attached.
+   Only used where the page can reach api.web3forms.com (GitHub Pages, the website, the staff wiki). */
+const W3F_KEY = "5e8544fe-40e5-45e6-966a-85664e37e55b";
+async function sendToOffice(blob, name){
+  const fd = new FormData();
+  const last = $("last-name").value.trim() || "Customer";
+  fd.append("access_key", W3F_KEY);
+  fd.append("subject", "Generator Quote - " + last + " - " + $("total").textContent + (state.buyer === "eklund" && PROFILE ? " - " + PROFILE.name : ""));
+  fd.append("from_name", state.buyer === "eklund" && PROFILE ? PROFILE.name + " (pricing page)" : "Generator pricing page");
+  if (state.buyer === "eklund" && resellerEmail()){ fd.append("email", resellerEmail()); fd.append("replyto", resellerEmail()); }
+  fd.append("message", quoteText() || "");
+  fd.append("botcheck", "");
+  fd.append("quote_pdf", blob, name);
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 45000);
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {method:"POST", body: fd, signal: ctrl.signal});
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || j.success === false) throw new Error(j.message || "HTTP " + res.status);
+  } finally { clearTimeout(t); }
+}
 $("btn-email").addEventListener("click", async () => {
   pdfMsg(""); $("email-step").hidden = true;
   if (!gateEmail()) return pdfMsg("Enter your email above first.");
   let blob; try { blob = buildPdf(); } catch(e){ return pdfErr(e); }
   if (!blob) return pdfMsg("Pick a generator size first.");
   const name = pdfName();
+  if (!inArtifact()){
+    const btn = $("btn-email"); btn.disabled = true; btn.textContent = "Sending...";
+    try {
+      await sendToOffice(blob, name);
+      btn.disabled = false; btn.textContent = "Email PDF to office";
+      return pdfMsg("Sent. The quote PDF went to " + OFFICE_QUOTES + ".");
+    } catch(e){
+      btn.disabled = false; btn.textContent = "Email PDF to office";
+      pdfMsg("Couldn't send it directly, so send it from your email instead.");
+    }
+  }
   // phones outside Claude: share sheet attaches the PDF to a new email directly
   if (!inArtifact() && navigator.canShare){
     try {
@@ -663,6 +694,22 @@ $("btn-email").addEventListener("click", async () => {
     $("email-step").hidden = false;
   } catch(e){ pdfErr(e); }
 });
+/* ---------- embedded in another page (website iframe, staff wiki) ---------- */
+(function(){
+  let embedded = false; try { embedded = window.top !== window && !inArtifact(); } catch(e){ embedded = true; }
+  if (!embedded) return;
+  ["btn-sms", "mail-link"].forEach(id => $(id).setAttribute("target", "_top"));
+  let last = 0;
+  const send = () => {
+    const h = Math.ceil(document.documentElement.scrollHeight);
+    if (Math.abs(h - last) < 4) return; last = h;
+    try { window.parent.postMessage({type:"ea-form-height", height:h}, "*"); window.parent.postMessage({type:"ek-height", h:h}, "*"); } catch(e){}
+  };
+  try { new ResizeObserver(send).observe(document.body); } catch(e){ setInterval(send, 800); }
+  window.addEventListener("load", send); send();
+  $("login-form").addEventListener("submit", () => setTimeout(() => { try { window.parent.postMessage({type:"ea-form-top"}, "*"); } catch(e){} }, 900));
+})();
+
 /* ---------- access codes ---------- */
 const b64bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function tryUnlock(code){

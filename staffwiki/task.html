@@ -64,19 +64,14 @@ fieldset{border:0;padding:0;margin:0}
     <p class="hint" style="margin:0 0 14px">Pick what you need.</p>
     <div class="omenu">
       <button type="button" id="goTask"><span class="oi">📝</span><span><b>Task detail</b><small>Write up a task with photos for a staffer and make a PDF.</small></span></button>
-      <button type="button" id="goEk"><span class="oi">⚡</span><span><b>Eklund generator pricing</b><small>EFM resale and direct-sale Generac pricing, with the sizer.</small></span></button>
+      <button type="button" id="goEk"><span class="oi">⚡</span><span><b>Eklund generator pricing</b><small>Wholesale (EFM) and direct-sale Generac pricing, with the sizer. Uses the admin access code.</small></span></button>
     </div>
   </div>
 
   <div id="ek" hidden>
     <button type="button" class="oback" data-back>← Office tools</button>
-    <form id="ekpw" class="lockcard" hidden novalidate>
-      <p class="hint" style="margin:0 0 10px">Enter the office password once more to open the pricing on this phone.</p>
-      <label class="f" for="ekp">Password</label><input id="ekp" type="password" autocomplete="current-password">
-      <button class="btn go" type="submit" style="width:100%;margin-top:12px">Open pricing</button>
-    </form>
-    <p class="err" id="ekerr" role="alert"></p>
-    <iframe id="ekFrame" title="Eklund generator pricing" hidden></iframe>
+    <p class="hint" style="margin:0 0 10px">Enter the admin access code to choose wholesale (EFM) or direct-sale pricing.</p>
+    <iframe id="ekFrame" title="Eklund generator pricing" allow="web-share; clipboard-write" hidden></iframe>
   </div>
 
   <form id="form" novalidate hidden>
@@ -151,7 +146,7 @@ fieldset{border:0;padding:0;margin:0}
   var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   async function sha(t){ var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TSALT + t)); return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2, '0'); }).join(''); }
   function unlocked(){ try{ return (localStorage.getItem(TKEY) || sessionStorage.getItem(TKEY)) === THASH; }catch(e){ return false; } }
-  var VIEW = '', EKSALT = 'electricace-eklund-v1:', EKKEY = 'ea-eklund-k';
+  var VIEW = '';
   function show(){
     var u = unlocked();
     $('lock').hidden = u;
@@ -162,35 +157,16 @@ fieldset{border:0;padding:0;margin:0}
   }
   function go(v){ VIEW = v; try{ sessionStorage.setItem('ea-office-view', v); }catch(e){} show(); if(v === 'ek') openEk(); EA.toTop(); window.scrollTo(0, 0); }
   document.querySelectorAll('[data-back]').forEach(function(b){ b.onclick = function(){ go(''); }; });
-  async function ekKeyFrom(pw){ var raw = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(EKSALT + pw)); return btoa(String.fromCharCode.apply(null, new Uint8Array(raw))); }
-  function ekStored(){ try{ return localStorage.getItem(EKKEY) || sessionStorage.getItem(EKKEY); }catch(e){ return null; } }
-  function ekStore(k, keep){ try{ (keep ? localStorage : sessionStorage).setItem(EKKEY, k); }catch(e){} }
-  async function openEk(){
-    var k = ekStored(), f = $('ekFrame'); $('ekerr').textContent = '';
-    if(!k){ $('ekpw').hidden = false; f.hidden = true; EA.sendH(); return; }
-    $('ekpw').hidden = true;
-    if(f.dataset.on) { f.hidden = false; EA.sendH(); return; }
-    try{
-      var enc = await (await fetch('eklund.enc?v=20261207d', {cache: 'no-cache'})).json();
-      var b = function(t){ return Uint8Array.from(atob(t), function(c){ return c.charCodeAt(0); }); };
-      var key = await crypto.subtle.importKey('raw', b(k), 'AES-GCM', false, ['decrypt']);
-      var html = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b(enc.iv)}, key, b(enc.ct)));
-      html = html.replace('__SIZER_URL__', new URL('../generator/?eklund=1', location.href).href);
-      f.srcdoc = html; f.dataset.on = '1'; f.hidden = false; EA.sendH();
-    }catch(e){
-      try{ localStorage.removeItem(EKKEY); sessionStorage.removeItem(EKKEY); }catch(x){}
-      $('ekpw').hidden = false; $('ekerr').textContent = 'Couldn’t open the pricing. Enter the password again (and check the signal).'; EA.sendH();
-    }
+  /* Eklund pricing: the page in ../eklund/ has its own access codes (admin code picks the track). */
+  function openEk(){
+    var f = $('ekFrame');
+    if(!f.dataset.on){ f.src = '../eklund/'; f.dataset.on = '1'; }
+    f.hidden = false; EA.sendH();
   }
   window.addEventListener('message', function(e){
     var f = $('ekFrame'); if(!f || e.source !== f.contentWindow || !e.data) return;
     if(e.data.type === 'ek-height' && e.data.h > 300){ f.style.height = Math.min(e.data.h + 4, 20000) + 'px'; EA.sendH(); }
   });
-  $('ekpw').onsubmit = async function(e){
-    e.preventDefault(); var pw = $('ekp').value;
-    if(await sha(pw) !== THASH){ $('ekerr').textContent = 'That password isn’t right.'; return; }
-    ekStore(await ekKeyFrom(pw), !!localStorage.getItem(TKEY)); $('ekp').value = ''; openEk();
-  };
   $('goTask').onclick = function(){ go('task'); };
   $('goEk').onclick = function(){ go('ek'); };
   try{ VIEW = sessionStorage.getItem('ea-office-view') || ''; }catch(e){}
