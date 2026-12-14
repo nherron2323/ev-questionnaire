@@ -97,10 +97,6 @@
   .who-lab{display:block;font-size:.8rem;color:var(--muted)}
   .who b{font-size:1.02rem}
   .who .reset{margin:0}
-  .sms{display:block;margin-top:10px;text-align:center;padding:12px;border-radius:8px;background:#1f4d2c;color:#fff;text-decoration:none;font-weight:600;font-size:.95rem}
-  .sms:focus-visible{outline:3px solid #9fc6aa;outline-offset:2px}
-  .sms.off{opacity:.45;pointer-events:auto;cursor:not-allowed}
-  .sms-note{font-size:.78rem;color:var(--muted);margin:6px 0 0}
   .actions button:focus-visible{outline:3px solid #9fc6aa;outline-offset:2px}
   .print-only{display:none}
   @media print{
@@ -262,8 +258,6 @@
           <p class="addr">Send to: <b>quotethis@electricace.com</b></p>
         </div>
         <p class="pdf-msg" id="pdf-msg" hidden></p>
-        <a class="sms" id="btn-sms" href="#">Text quote to Nick</a>
-        <p class="sms-note">Opens your phone's messages app with the quote filled in, to Nick at (845) 399-2323. If it doesn't open, download the PDF and send it to Nick.</p>
         <button type="button" class="reset" id="btn-reset">Start over</button>
         <p class="fine" id="fine"></p>
       </div>
@@ -278,7 +272,6 @@
 const CREDS = [{"s": "INIdB7mZMmFqPuSErdqELQ==", "i": "nqmhh1k/Sido4Fcy", "c": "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"}, {"s": "5ynl8n2QpkWKt8iwbsNDfA==", "i": "EdNOwXBpqFJ9JI3o", "c": "Ki9Yyt2HE10YKc2K04vj16mGgFUXjnTaLatOKGvDDzVJOTETsljStP5ij/11Dh8227l30ImjB//qtKalsHz1ZUm2fm2BaMYvX+CXuuJtqUkN+KwJXC8DZRgFOuc2083CDZAuadSaOt2Uy5sSD+TTXUyS2R/prP0P7f66S6ayPD4/SKDFZVFBv/xL80Xga+pKfZHqIpBCSf7tYLmQwbe3V0vNmSgUD3hrrz3AId7TVGYkAkuY+wbUCXp3YAAbEND08RuBT97XIh5TH5a4Grb9S544My0Q6lsfH79YONMwO58jKdnM7/TBK3X2UW7IkPjyvw6t5NIic/5VlVMHAq5OmpgKub6ZJwcui1fsn9lRn0CxUuy29QYJ1qYok2hjb2QNUZhue98XbE2mPpJahrt+yWZzmWO+zxxf0WnaTM2dvkppyHCfoZl/SW20UjEbTiQJGH+Ev1P+ad/b1RVmiCMN9KEzHkqp1seFoV0COpo6FG4Do1VHPLXZOpZFfxVaV1vRw8Xee36QINRhrfc/63wDo4Urja7IEcgBkgc1cAcP6Ds58uPJnl7e6S5JATKuJJCjdy82UOzBE+/1RLcCok0hVSeBT846d4cHR9nZ+8tc+6BTi4qfGBaJWeNiuYYd2U8HjEDTkU4Tvqw/9sNtndv6uq4UO/QoFBPwuaXwAqPzJ10zMXVWp/fpD3C6sqBYFursT4naTG5Y0KgTIFYu+zfED3/k5WsXrQGIPqg1C5uaMJrERYmLskOHwkhuPsFjJPDy2t8vjCyYj+CZjO0Ni40Q195yfFteVcAquII1ncBdtwNCrT4JvMuuUzh1CsQl6Tu6075QdVBh1kiq84+zaVlmrCYNcy20f2OMKTe7ek7HJ/z66gulw+LRPBofqiqDUnybEJHWODKLppi7uG/PAhj7ohpHB9t7X4vxb53K5ApwBZ+KXjijlyiejFJoV2NN75PfFMxpoEn35gGcWAbBQVB4+n3c6zVm6s8jR+CgMARF7ywo5SOFXcgLmty7dr6Deas="}];
 const KDF_ITER = 250000;
 let PRICES = {}, INSTALL_TAX = {}, ADDON_PRICES = {}, PROFILE = null, ADMIN = null;
-const TEXT_TO = "+18453992323";
 const FIN_APR = 0.099, FIN_MONTHS = 120;
 const monthlyPay = amt => { const r = FIN_APR / 12; return amt * r / (1 - Math.pow(1 + r, -FIN_MONTHS)); };
 const FINANCE_FEE = 500;               // financing documentation fee, not taxed
@@ -507,7 +500,6 @@ function render(){
   $("fine").textContent = installed()
     ? "Includes the generator, concrete pad, battery, up to 35 ft of cable, standard wiring and parts, labor and inspection. Sales tax on the equipment is included unless ag exempt or nonprofit; installation is tax exempt. Prices are subject to change and availability."
     : "Equipment only. Installation, permits and electrical work are not included. Prices are subject to change and availability.";
-  updateSms();
 }
 
 function exempt_ok(){ return state.tax === "exempt" && !!state.cert; }
@@ -557,20 +549,13 @@ function quoteText(){
     "\nTotal: " + $("total").textContent +
     (state.pay === "fin" ? "\nAs low as " + $("m-amt").textContent + " (9.9% APR, 120 months, with approved credit)" : "") + "\n\n" + $("fine").textContent;
 }
-function updateSms(){
-  const t = quoteText(), a = $("btn-sms");
-  a.classList.toggle("off", !t);
-  a.setAttribute("aria-disabled", t ? "false" : "true");
-  a.href = t ? "sms:" + TEXT_TO + "?&body=" + encodeURIComponent(t) : "#";
-}
-$("last-name").addEventListener("input", () => { updateSms(); sendSizerCtx(); });
-$("btn-sms").addEventListener("click", e => { if ($("btn-sms").classList.contains("off")) return e.preventDefault(); if (!gateEmail()){ e.preventDefault(); pdfMsg("Enter your email above first."); } });
+$("last-name").addEventListener("input", () => { sendSizerCtx(); });
 $("trench-ft").addEventListener("input", () => {
   const v = parseInt($("trench-ft").value, 10);
   state.trenchFt = isNaN(v) ? 0 : Math.min(2000, Math.max(0, v));
   render();
 });
-$("res-email").addEventListener("input", () => { updateSms(); if (!$("email-err").hidden) gateEmail(); });
+$("res-email").addEventListener("input", () => { if (!$("email-err").hidden) gateEmail(); });
 /* ---------- PDF quote: download, or email to the office ---------- */
 const OFFICE_QUOTES = "quotethis@electricace.com";
 let downloadsNS = null;
@@ -725,7 +710,7 @@ $("btn-email").addEventListener("click", async () => {
 (function(){
   let embedded = false; try { embedded = window.top !== window && !inArtifact(); } catch(e){ embedded = true; }
   if (!embedded) return;
-  ["btn-sms", "mail-link"].forEach(id => $(id).setAttribute("target", "_top"));
+  $("mail-link").setAttribute("target", "_top");
   let last = 0;
   const send = () => {
     const h = Math.ceil(document.documentElement.scrollHeight);
@@ -842,7 +827,7 @@ window.addEventListener("message", e => {
       if (sizeStep) sizeStep.scrollIntoView({behavior:"smooth", block:"start"});
     } else {
       note.className = "sizer-note warn";
-      note.textContent = "The sizer recommends " + (isNaN(+kw) ? "a larger" : (d.plus ? kw + "+" : kw)) + " kW. That's a liquid-cooled unit, which isn't on this price list. Text Nick at (845) 399-2323 for pricing.";
+      note.textContent = "The sizer recommends " + (isNaN(+kw) ? "a larger" : (d.plus ? kw + "+" : kw)) + " kW. That's a liquid-cooled unit, which isn't on this price list. Contact the office (quotethis@electricace.com) for pricing.";
       note.hidden = false;
     }
   }
