@@ -5,7 +5,8 @@ const UNITS = {
   pw3:   {n:'Tesla Powerwall 3', kwh:13.5, kw:11.5, ctl:'Tesla Backup Gateway 2 (whole-home) or Backup Switch', solar:true},
   pw2:   {n:'Tesla Powerwall 2 / 2+', kwh:13.5, kw:5, ctl:'Tesla Backup Gateway 2'},
   enp5:  {n:'Enphase IQ Battery 5P', kwh:5, kw:3.84, ctl:'Enphase IQ System Controller 3 / 3G + IQ Combiner'},
-  frank: {n:'FranklinWH aPower 2', kwh:15, kw:10, ctl:'FranklinWH aGate'},
+  frank: {n:'FranklinWH aPower 2', kwh:15, kw:10, ctl:'FranklinWH aGate', fwh:true, lra:'Starts up to a 5-ton AC'},
+  frankx:{n:'FranklinWH aPower / aPower X', kwh:13.6, kw:5, ctl:'FranklinWH aGate', fwh:true, lra:'118 A LRA (about a 4-ton AC)'},
   se:    {n:'SolarEdge Home Battery', kwh:9.7, kw:5, ctl:'SolarEdge Backup Interface (with a Home Hub inverter)'},
   gen:   {n:'Generac PWRcell 2', kwh:0, kw:0, ctl:'Generac PWRcell inverter + ATS / PWRmanager'},
   other: {n:'Other / customer choice', kwh:0, kw:0, ctl:'Per manufacturer'}
@@ -17,7 +18,8 @@ const U = v => UNITS[v.brand] || UNITS.other;
 const nBatt = v => Math.max(0, num(v.battN) || 0);
 const nExp = v => v.brand === 'pw3' ? Math.max(0, num(v.expN) || 0) : 0;
 const unitKwh = v => num(v.unitKwh) || U(v).kwh;
-const unitKw = v => num(v.unitKw) || U(v).kw;
+const unitKw = v => v.brand === 'frank' && v.fwhOut ? +v.fwhOut : (num(v.unitKw) || U(v).kw);
+const FWH = v => !!U(v).fwh;
 const totKwh = v => Math.round((nBatt(v) + nExp(v)) * unitKwh(v) * 10) / 10;
 const totKw = v => Math.round(nBatt(v) * unitKw(v) * 100) / 100;   // expansion units add energy, not power
 const unitBkr = v => unitKw(v) ? ocpd(unitKw(v) * 1000 / 240 * 1.25) : 0;   // each battery inverter gets its own breaker
@@ -42,6 +44,11 @@ const steps = [
     {id:'brand', type:'radio', label:'Battery system', opts:Object.keys(UNITS).map(k => [k, UNITS[k].n])},
     {id:'battN', type:'stepper', label:'Batteries', hint:'units with an inverter', half:true, def:1},
     {id:'expN', type:'stepper', label:'Expansion units', hint:'Powerwall 3 Expansion, energy only', half:true, def:0, show:v => v.brand === 'pw3'},
+    {type:'h', text:'FranklinWH', show:FWH},
+    {id:'fwhOut', type:'radio', label:'aPower 2 output setting', hint:'sets the breaker in the aGate', sm:true, show:v => v.brand === 'frank', opts:[['10','10 kW · 60 A'],['8.4','8.4 kW · 50 A'],['6.7','6.7 kW · 40 A'],['5','5 kW · 30 A']], def:'10'},
+    {id:'fwhSmart', type:'check', label:'aGate Smart Circuits', hint:'loads the aGate can shed or schedule', show:FWH, opts:[['ev','EV charger'],['ac','AC / heat pump'],['pool','Pool / spa'],['wh','Water heater'],['other','Other big load']]},
+    {id:'fwhGen', type:'radio', label:'Generator into the aGate', show:v => FWH(v) && v.gen === 'standby', opts:[['yes','Yes, aGate generator input','Generator Module'],['no','No, keep the generator ATS separate']]},
+    {id:'fwhAgate', type:'radio', label:'aGate role', show:FWH, opts:[['svc','Service entrance (whole home)','Utility → aGate → main panel'],['sub','Feeds a backup loads panel'],['unk','Decide at design']]},
     {id:'unitKwh', label:'Usable kWh per unit', hint:'from the spec sheet', type:'number', half:true, show:v => !U(v).kwh},
     {id:'unitKw', label:'Continuous kW per unit', hint:'from the spec sheet', type:'number', half:true, show:v => !U(v).kw},
     {id:'calcSys', type:'calc', html:v => nBatt(v) ? `<b>${totKwh(v)} kWh usable · ${totKw(v)} kW continuous</b> (${nBatt(v)} × ${U(v).n}${nExp(v) ? ' + ' + nExp(v) + ' expansion' : ''}). Control: ${U(v).ctl}.<br><span class="hint">Typical datasheet numbers. Confirm against the current spec sheet before quoting.</span>` : ''}
@@ -111,6 +118,10 @@ function review(v){
     it('Equipment', 'batt', u.n, (u.kwh ? u.kwh + ' kWh / ' + u.kw + ' kW each' : 'Per spec sheet'), n);
     if(nExp(v)) it('Equipment', 'exp', 'Powerwall 3 Expansion', '13.5 kWh, energy only', nExp(v));
     it('Equipment', 'ctl', v.gwLoc === 'meter' ? 'Meter collar backup switch' : 'Gateway / system controller', u.ctl, 1);
+    if(FWH(v)){
+      if((v.fwhSmart || []).length) it('Equipment', 'fwhsc', 'FranklinWH Smart Circuits module', 'For: ' + v.fwhSmart.map(x => ({ev:'EV charger', ac:'AC / heat pump', pool:'pool / spa', wh:'water heater', other:'other load'})[x]).join(', '), 1);
+      if(v.fwhGen === 'yes') it('Equipment', 'fwhgm', 'FranklinWH Generator Module', 'aGate generator input', 1);
+    }
     if(v.brand === 'enp5' && n > 1) it('Equipment', 'comb', 'Enphase IQ Combiner (if not already on site)', 'Match the system controller', 1);
   } else notes.push(['info', 'Pick the battery system and how many units.']);
 
@@ -158,7 +169,15 @@ function review(v){
   if(v.solar === 'exist' && (v.solarInv === 'string' || v.solarInv === 'opt') && v.brand !== 'se') notes.push(['info', 'Existing string inverter: the battery AC-couples. Check the inverter can ride through on battery (frequency shift) and the backup panel limits.']);
   if(v.solar === 'exist' && v.solarInv === 'micro' && v.brand === 'enp5') notes.push(['info', 'Existing Enphase micros: confirm the IQ generation (IQ7/IQ8 vs M-series) for battery compatibility.']);
   if(v.gen === 'standby') notes.push(['info', 'Standby generator on site: plan how it works with the battery (gateway generator input, or generator ATS ahead of the gateway). Don\'t let both transfer switches fight.']);
-  if((inc(v.backLoads, 'ac') || inc(v.backLoads, 'hp')) && v.softStart === 'no') notes.push(['info', 'Central AC / heat pump without a soft starter: add one so the battery can start the compressor.']);
+  if(FWH(v)){
+    if(n > 1) notes.push(['info', `${n} aPowers: the aGate's aPower input breaker is 100 A max, so check the FranklinWH install manual for how ${n} batteries at ${unitBkr(v)} A each land (aGate input vs an aPower combiner panel).`]);
+    if(num(v.solarBkr) > 80) notes.push(['warn', 'Solar breaker over 80 A: the aGate solar input tops out at 80 A. Land the solar elsewhere per the manual.']);
+    if(v.fwhAgate === 'svc') notes.push(['info', 'aGate at the service: utility → aGate → main panel. Check that the aGate rating fits the service size, and the utility\'s rules for the meter-to-aGate run.']);
+    if(v.gen === 'standby' && v.fwhGen === 'no') notes.push(['info', 'Generator kept separate from the aGate: wire the generator ATS so it and the aGate never both try to island the house.']);
+    notes.push(['info', 'FranklinWH: ' + U(v).lra + ' per battery. Specs from the FranklinWH datasheets; confirm on the current sheet.']);
+    if(b && m && backfeed(v) && (backfeed(v) + (num(v.solarBkr) || 0)) > b * 1.2 - m) notes.push(['info', 'FranklinWH aGate X has UL 1741 PCS certification, which can avoid a main panel upgrade (NEC 705.13). Check the aGate model and the inspector.']);
+  }
+  if((inc(v.backLoads, 'ac') || inc(v.backLoads, 'hp')) && v.softStart === 'no' && !FWH(v)) notes.push(['info', 'Central AC / heat pump without a soft starter: add one so the battery can start the compressor.']);
   if(inc(v.backLoads, 'well') && num(v.wellHp) >= 1.5) notes.push(['info', `${v.wellHp} HP well pump: check the battery's surge rating, or add a soft start / VFD pump controller.`]);
   if(kw && v.scope === 'whole' && (inc(v.backLoads, 'range') || inc(v.backLoads, 'dryer') || inc(v.backLoads, 'ev') || inc(v.backLoads, 'wh')) && kw < 10) notes.push(['warn', `Whole-home on ${kw} kW continuous with big resistive loads (range, dryer, water heater, EV). Add load management or another battery.`]);
   if(daily(v) && kwh){ const h = kwh / (daily(v) * share(v) / 24); if(v.outage === 'days' && h < 36) notes.push(['info', 'Outages run 2–3 days but the battery covers about ' + Math.round(h) + ' hours without solar. Add capacity, solar, or a generator.']); if(v.outage === 'week' && h < 72) notes.push(['info', 'Week-long outages: plan solar recharge or a generator; the battery alone covers about ' + Math.round(h) + ' hours.']); }
