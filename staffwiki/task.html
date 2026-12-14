@@ -46,12 +46,12 @@ fieldset{border:0;padding:0;margin:0}
 </head>
 <body>
 <div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
-<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Admin tools</h1><p>Task detail write-ups for staffers, and the Eklund generator price sheet. Office password required.</p></div></header>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Admin tools</h1><p>Task detail write-ups for staffers, and the Generator Budget Tool. Office password required.</p></div></header>
 
 <main><div class="wrap"><div class="card">
   <form id="lock" class="lockcard" novalidate>
     <h2 style="margin:0 0 6px">Office password</h2>
-    <p class="hint" style="margin:0 0 12px">For Nick, Mary and Carter: Task detail and Eklund pricing.</p>
+    <p class="hint" style="margin:0 0 12px">For Nick, Mary and Carter: Task detail and the Generator Budget Tool.</p>
     <label class="f" for="tpw">Password</label>
     <input id="tpw" type="password" autocomplete="current-password">
     <label style="display:flex;gap:8px;align-items:center;margin:12px 0;font-size:14px"><input id="tkeep" type="checkbox" style="width:18px;height:18px"> Keep me signed in on this phone</label>
@@ -64,14 +64,14 @@ fieldset{border:0;padding:0;margin:0}
     <p class="hint" style="margin:0 0 14px">Pick what you need.</p>
     <div class="omenu">
       <button type="button" id="goTask"><span class="oi">📝</span><span><b>Task detail</b><small>Write up a task with photos for a staffer and make a PDF.</small></span></button>
-      <button type="button" id="goEk"><span class="oi">⚡</span><span><b>Eklund generator pricing</b><small>Wholesale (EFM) and direct-sale Generac pricing, with the sizer. Uses the admin access code.</small></span></button>
+      <button type="button" id="goEk"><span class="oi">⚡</span><span><b>Generator Budget Tool</b><small>Wholesale (EFM) and direct-sale Generac pricing, with the sizer. Uses the admin access code.</small></span></button>
     </div>
   </div>
 
   <div id="ek" hidden>
     <button type="button" class="oback" data-back>← Admin tools</button>
     <p class="hint" style="margin:0 0 10px">Enter the admin access code to choose wholesale (EFM) or direct-sale pricing.</p>
-    <iframe id="ekFrame" title="Eklund generator pricing" allow="web-share; clipboard-write" hidden></iframe>
+    <iframe id="ekFrame" title="Generator Budget Tool" allow="web-share; clipboard-write" hidden></iframe>
   </div>
 
   <form id="form" novalidate hidden>
