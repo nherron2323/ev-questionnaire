@@ -2473,17 +2473,21 @@
   async function fullReport(kind){
     const orderOnly = kind==='order';
     const t = (s)=>esc(s);
-    const rows = detailRows().map(([k,v])=>`<tr><td class="k"><span class="ic">${iconSvg(iconFor(k),24)}</span>${t(k)}</td><td>${t(v)}</td></tr>`).join('');
-    const nt = notesFor().map(n=>`<li class="${n[0]}">${t(n[1])}</li>`).join('');
+    const rowA = detailRows().map(([k,v])=>`<tr><td class="k"><span class="ic">${iconSvg(iconFor(k),24)}</span>${t(k)}</td><td>${t(v)}</td></tr>`);
+    // keep a heading on the same page as the first few lines under it
+    const glue = (head, items, open, close, n=3, pre='', contOpen)=> !items.length ? pre : `<div class="keep">${pre}${head}${open}${items.slice(0,n).join('')}${close}</div>` + (items.length>n ? `<div class="cont">${contOpen||open}${items.slice(n).join('')}${close}</div>` : '');
+    const ntA = notesFor().map(n=>`<li class="${n[0]}">${t(n[1])}</li>`);
     let sz = '';
     if(val('doSize')==='yes'){
       const z = sizing();
-      sz = `<h2>📊 Generator sizing (preliminary): ${z.pick?z.pick[0]+' kW':'150+ kW'}</h2><p class="muted">${t(z.goalTxt)} · calculated load ${kwf(z.runTotal)} · largest motor start (check) ${z.surge.start?kwf(z.surge.start):'minimal'} · ${t(z.necTxt)} · size to ${kwf(z.required)}</p><table class="grid"><tr><th>Load</th><th>NEC VA</th><th>Startup W</th></tr>`+
-        [...z.counted.map(l=>[l,'']), ...z.shedPool.map(l=>[l,' (managed)']), ...z.excluded.map(l=>[l,' (not backed up)'])].map(([l,x])=>`<tr><td>${t(l.name+x)}</td><td class="r">${Math.round(l.run).toLocaleString()}</td><td class="r">${l.start&&!x?Math.round(l.run+l.start).toLocaleString():'—'}</td></tr>`).join('')+'</table>';
+      const szRows = [...z.counted.map(l=>[l,'']), ...z.shedPool.map(l=>[l,' (managed)']), ...z.excluded.map(l=>[l,' (not backed up)'])].map(([l,x])=>`<tr><td>${t(l.name+x)}</td><td class="r">${Math.round(l.run).toLocaleString()}</td><td class="r">${l.start&&!x?Math.round(l.run+l.start).toLocaleString():'—'}</td></tr>`);
+      const szHead = '<colgroup><col><col style="width:110px"><col style="width:110px"></colgroup>';
+      sz = glue(`<h2>📊 Generator sizing (preliminary): ${z.pick?z.pick[0]+' kW':'150+ kW'}</h2><p class="muted">${t(z.goalTxt)} · calculated load ${kwf(z.runTotal)} · largest motor start (check) ${z.surge.start?kwf(z.surge.start):'minimal'} · ${t(z.necTxt)} · size to ${kwf(z.required)}</p><table class="grid">${szHead}<tr><th>Load</th><th class="r">NEC VA</th><th class="r">Startup W</th></tr></table>`, szRows, `<table class="grid">${szHead}`, '</table>');
     }
-    let ph = '';
-    if(!orderOnly) for(const p of allPhotos()){ const d = await photoData(p); if(d) ph += `<figure><img src="${d}" alt=""><figcaption>${t(p.cap)}</figcaption></figure>`; }
-    const ord = orderGroups().map(g=>`<h3>${t(g.cat)}${g.quote?' <span class="tag">please quote</span>':''}</h3><div class="pick">`+g.items.map(i=>`<label class="it"><input type="checkbox"><span class="q">${t(i.q)}<small>${t(i.unit)}</small></span><span class="d"><b>${t(i.name)}</b>${i.spec?`<small>${t(i.spec)}</small>`:''}</span></label>`).join('')+'</div>').join('');
+    const phA = [];
+    if(!orderOnly) for(const p of allPhotos()){ const d = await photoData(p); if(d) phA.push(`<figure><img src="${d}" alt=""><figcaption>${t(p.cap)}</figcaption></figure>`); }
+    const plHead = ()=>`<h2 class="pl">📦 Pick list</h2>${anyQuote()?`<div class="quote">Supplier to quote: ${t(quoteList().join(', '))}</div>`:''}<div class="prog"><span><b class="c" id="pc">0</b> of <b id="pt">0</b> pulled</span><label>Pulled by <input type="text" id="pby"></label><label>Date <input type="date" id="pdt"></label><label>Checked by <input type="text" id="pck"></label></div>`;
+    const ord = orderGroups().map((g,gi)=>glue(`<h3>${t(g.cat)}${g.quote?' <span class="tag">please quote</span>':''}</h3>`, g.items.map(i=>`<label class="it"><input type="checkbox"><span class="q">${t(i.q)}<small>${t(i.unit)}</small></span><span class="d"><b>${t(i.name)}</b>${i.spec?`<small>${t(i.spec)}</small>`:''}</span></label>`), '<div class="pick">', '</div>', 3, gi===0 ? plHead() : '')).join('');
     let logo = ''; try{ const l = await imgToData('logos/electricace.png', 500, 'image/png'); if(l) logo = `<img class="logo" src="${l.data}" alt="ElectricAce">`; }catch(e){}
     return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${orderOnly?'Pick list':'Install report'} — ${t(whoTxt()||'Generator install')}</title>
 <style>
@@ -2516,18 +2520,31 @@ footer{text-align:center;color:#5d6b7c;font-size:12.5px}
 .prog b.c{font-size:18px;color:#1f9d6b}.prog label{display:flex;align-items:center;gap:6px;font-weight:600;color:#5d6b7c;white-space:nowrap}
 .prog input[type=text],.prog input[type=date]{border:0;border-bottom:1.5px solid #9aa6b5;background:transparent;font:inherit;padding:2px 4px;width:150px}
 @media print{.pick input[type=checkbox]{accent-color:#000}.prog b.c{color:#000}}
-@media print{body{background:#fff}.card{box-shadow:none;border:1px solid #dde3ea;break-inside:avoid}}
+table.det td.k{width:38%}
+.cont > ul.n{margin-top:6px}.cont > .photos{margin-top:12px}.keep > ul.n + *{margin-top:0}
+.keep > .pick + .cont{border-top:0}.cont > .pick{border-top:0}
+@page{margin:12mm}
+@media print{
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card{box-shadow:none;border:1px solid #dde3ea;break-inside:auto;page-break-inside:auto}
+  .keep{break-inside:avoid;page-break-inside:avoid}
+  h1,h2,h3,.prog,.quote{break-after:avoid;page-break-after:avoid}
+  tr,li,figure,.it,svg.sk,.crew{break-inside:avoid;page-break-inside:avoid}
+  svg.sk{display:block;width:auto;max-width:100%;max-height:120mm;margin:0 auto}
+  .photos{grid-template-columns:repeat(2,1fr)}figure img{max-height:95mm;object-fit:contain;background:#f4f6f9}
+  .card.jobc{break-inside:avoid;page-break-inside:avoid}
+}
 </style></head><body>
 <header><div class="wrap"><div>${logo}</div><div style="text-align:right"><h1>${orderOnly?'Pick list':'Install report'}</h1><p>Generator install · ${new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</p></div></div></header>
 <div class="wrap">
-<div class="card"><table class="job">${jobHeader().map(([k,v])=>`<tr><td>${t(k)}</td><td>${t(v)}</td></tr>`).join('')}</table></div>
+<div class="card jobc"><table class="job">${jobHeader().map(([k,v])=>`<tr><td>${t(k)}</td><td>${t(v)}</td></tr>`).join('')}</table></div>
 ${orderOnly?'':`<div class="card"><div class="crew"><b>${crew().n}</b><span>people · 1-day install${val('pad')==='cement'?' · + 2-person pad pour visit a week before':''}</span></div>
-<h2>🗺️ Site sketch</h2><svg class="sk" viewBox="0 0 400 330" xmlns="http://www.w3.org/2000/svg">${sketchSVG()}</svg><p class="crow">${t(CROW)}</p></div>
-<div class="card"><h2>🛠️ Job details</h2><table>${rows}</table></div>
-${nt?`<div class="card"><h2>📝 Notes &amp; checks</h2><ul class="n">${nt}</ul></div>`:''}
+<div class="keep"><h2>🗺️ Site sketch</h2><svg class="sk" viewBox="0 0 400 330" xmlns="http://www.w3.org/2000/svg">${sketchSVG()}</svg><p class="crow">${t(CROW)}</p></div></div>
+<div class="card">${glue('<h2>🛠️ Job details</h2>', rowA, '<table class="det">', '</table>', 4)}</div>
+${ntA.length?`<div class="card">${glue('<h2>📝 Notes &amp; checks</h2>', ntA, '<ul class="n">', '</ul>')}</div>`:''}
 ${sz?`<div class="card">${sz}</div>`:''}
-${ph?`<div class="card"><h2>📷 Project location photos</h2><div class="photos">${ph}</div></div>`:''}`}
-<div class="card"><h2>📦 Pick list</h2>${anyQuote()?`<div class="quote">Supplier to quote: ${t(quoteList().join(', '))}</div>`:''}<div class="prog"><span><b class="c" id="pc">0</b> of <b id="pt">0</b> pulled</span><label>Pulled by <input type="text" id="pby"></label><label>Date <input type="date" id="pdt"></label><label>Checked by <input type="text" id="pck"></label></div>${ord}</div>
+${phA.length?`<div class="card">${glue('<h2>📷 Project location photos</h2>', phA, '<div class="photos">', '</div>', 2)}</div>`:''}`}
+<div class="card">${ord}</div>
 <footer>ElectricAce · 845.232.2135 · electricace.com</footer>
 </div>
 <script>(function(){var K='ea-pick-'+document.title,st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
