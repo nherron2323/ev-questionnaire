@@ -116,3 +116,7 @@ The evcsPLUS charger locator now lives at **https://go.evcsplus.com** (GitHub re
 
 ### Underground service sketch (residential worksheet)
 When the service is underground (existing underground service, a new underground service or OH→UG conversion on the Service step, or an underground feed on the New service step), the worksheet shows the generator worksheet's site sketch (`site-visit/sketch.js`, field type `sketch` in `wiz.js`): house / garage / shed / driveway, utility pole, pad-mount transformer, pedestal, meter, main panel, trenching and obstacles (gas, well, septic). The trench line runs from the pole / transformer / pedestal to the meter, labeled with the trench length. The sketch is described in the answers and drawn in the PDF report.
+
+
+### Vehicle maintenance
+`staffwiki/vehicle.html` emails the report (name, vehicle, mileage, location, what it needs, how soon, details) to hello@electricace.com through Web3Forms, with up to 6 optional photos attached as JPGs. Until `VEHICLE_KEY` is set to a Web3Forms key registered to hello@electricace.com, it sends with the office key (QuoteThis@ inbox) and CCs hello@. "Unsafe to drive" puts UNSAFE TO DRIVE in the subject and shows Nick's and Mary's numbers to call. If sending fails, it offers the phone's email app instead.

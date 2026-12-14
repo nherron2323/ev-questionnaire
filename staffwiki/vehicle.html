@@ -7,8 +7,8 @@
 <title>Vehicle Maintenance — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261207d">
-<script src="gate.js?v=20261207d" data-gate></script>
+<link rel="stylesheet" href="wiki.css?v=20261214a">
+<script src="gate.js?v=20261214a" data-gate></script>
 <style>
 #done[hidden],#form[hidden]{display:none}
 .chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:18px}
@@ -24,11 +24,19 @@
 .alt .btn{flex:1;min-width:140px}
 legend{font-weight:700;font-size:15px;margin-bottom:8px;padding:0}
 fieldset{border:0;padding:0;margin:0}
+.ph{border:2px dashed #c8d2de;border-radius:12px;padding:12px;margin:0 0 16px;background:#f8fafc}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.thumbs:empty{display:none}
+.thumbs figure{position:relative;margin:0;width:88px;height:88px}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.addrow{display:flex;flex-wrap:wrap;gap:8px}
+.addrow label{flex:1;min-width:140px;min-height:44px;cursor:pointer;background:#fff;border:1.5px solid var(--line);color:var(--navy2);font-size:14px}
 </style>
 </head>
 <body>
 <div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
-<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Vehicle maintenance</h1><p>Report service due, a problem or damage on your truck. It goes to Nick and Mary by text.</p></div></header>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Vehicle maintenance</h1><p>Report service due, a problem or damage on your truck. It emails hello@electricace.com, with photos if you add them.</p></div></header>
 
 <main><div class="wrap"><div class="card">
   <form id="form" novalidate>
@@ -60,53 +68,69 @@ fieldset{border:0;padding:0;margin:0}
     </fieldset>
     <label class="f" for="notes">Details</label>
     <textarea id="notes" placeholder="What you noticed, warning light code, noises, when it started"></textarea>
-    <div class="callout warn" id="unsafe" hidden style="margin-top:14px"><b>Unsafe to drive:</b> don't drive it. Call Nick or Mary now as well as texting.</div>
-    <button class="btn go" type="submit" style="width:100%;margin-top:16px">Review the text</button>
+    <legend style="margin-top:16px">Photos <span class="hint">(optional: damage, warning light, dash, tire)</span></legend>
+    <div class="ph"><div class="thumbs" id="thumbs"></div>
+      <div class="addrow">
+        <label class="btn quiet"><input type="file" accept="image/*" capture="environment" hidden>📷 Take photo</label>
+        <label class="btn quiet"><input type="file" accept="image/*" multiple hidden>⬆ Upload photo</label>
+      </div>
+    </div>
+    <div class="callout warn" id="unsafe" hidden style="margin-top:14px"><b>Unsafe to drive:</b> don't drive it. Call Nick (<a data-c="nick"></a>) or Mary (<a data-c="mary"></a>) now as well as sending this.</div>
+    <input type="checkbox" id="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+    <button class="btn go" type="submit" id="send" style="width:100%;margin-top:16px">Email hello@electricace.com</button>
     <div class="err" id="err" role="alert"></div>
   </form>
 
   <div id="done" hidden>
-    <h2 style="margin:0 0 6px">Send the text</h2>
-    <p class="hint" style="margin:0 0 10px">This opens Messages with a group text to Nick (<span data-c="nick"></span>) and Mary (<span data-c="mary"></span>). Add photos there if you have them, then tap send.</p>
-    <div class="preview" id="preview"></div>
-    <a class="btn go" id="smsBoth" target="_top" href="#" style="width:100%;text-decoration:none">💬 Text Nick &amp; Mary</a>
-    <div class="alt">
-      <a class="btn quiet" id="smsNick" target="_top" href="#" style="text-decoration:none">Text Nick only</a>
-      <a class="btn quiet" id="smsMary" target="_top" href="#" style="text-decoration:none">Text Mary only</a>
-      <button class="btn quiet" type="button" id="copy">Copy the message</button>
-    </div>
-    <p class="hint" style="margin-top:12px">If the group text doesn't open with both numbers, send it to each one, or copy the message.</p>
-    <button class="btn quiet" type="button" id="edit" style="margin-top:6px">← Edit</button>
+    <h2 style="margin:0 0 6px">Sent</h2>
+    <p style="color:var(--muted);margin:0 0 16px">Your vehicle report is in the hello@electricace.com inbox<span id="phN"></span>. If it's unsafe to drive, call Nick or Mary too.</p>
+    <button class="btn go" type="button" id="again">Report another</button> <a class="btn quiet" href="./" style="text-decoration:none">Back to Staff Wiki</a>
   </div>
 </div></div></main>
 <footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
 
 <script>
 (function(){
-  var NICK = '', MARY = '';
-  EA.contacts().then(function(c){ if(c){ NICK = c.nick.tel; MARY = c.mary.tel; } });
+  // Best: a Web3Forms access key registered to hello@electricace.com (web3forms.com). Paste it here and reports go only there.
+  var VEHICLE_KEY = '';
+  // Until then: the office key (QuoteThis@ inbox) with hello@ as a CC (Web3Forms Pro).
+  var OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b', TO = 'hello@electricace.com', MAX_PHOTOS = 6;
   var $ = function(id){ return document.getElementById(id); };
-  var iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  function smsLink(nums, body){
-    var b = encodeURIComponent(body);
-    if(iOS) return nums.length > 1 ? 'sms:/open?addresses=' + nums.join(',') + '&body=' + b : 'sms:' + nums[0] + '&body=' + b;
-    return 'sms:' + nums.join(',') + '?body=' + b;
-  }
+  var photos = [];
   try{ $('name').value = localStorage.getItem('ea-staff-name') || ''; $('veh').value = localStorage.getItem('ea-staff-vehicle') || ''; }catch(e){}
   EA.staffPicker($('name'));
   document.querySelectorAll('input[name=urg]').forEach(function(r){ r.onchange = function(){ $('unsafe').hidden = r.value !== 'Unsafe to drive' || !r.checked; EA.sendH(); }; });
 
-  var msg = '';
-  $('form').onsubmit = function(e){
-    e.preventDefault(); $('err').textContent = '';
+  function shrink(file){
+    return new Promise(function(res){
+      var r = new FileReader();
+      r.onload = function(){ var img = new Image(); img.onload = function(){ var k = Math.min(1, 1280 / Math.max(img.width, img.height)); var c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .72)); }; img.onerror = function(){ res(null); }; img.src = r.result; };
+      r.onerror = function(){ res(null); }; r.readAsDataURL(file);
+    });
+  }
+  function drawThumbs(){
+    var t = $('thumbs'); t.innerHTML = '';
+    photos.forEach(function(src, i){ var f = document.createElement('figure'); f.innerHTML = '<img alt="Photo ' + (i + 1) + '" src="' + src + '"><button type="button" aria-label="Remove photo">×</button>'; f.querySelector('button').onclick = function(){ photos.splice(i, 1); drawThumbs(); }; t.appendChild(f); });
+    EA.sendH();
+  }
+  document.querySelectorAll('.ph input[type=file]').forEach(function(inp){ inp.onchange = async function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    if(photos.length + files.length > MAX_PHOTOS) $('err').textContent = 'Up to ' + MAX_PHOTOS + ' photos.';
+    for(var i = 0; i < files.length && photos.length < MAX_PHOTOS; i++){ var d = await shrink(files[i]); if(d) photos.push(d); }
+    e.target.value = ''; drawThumbs();
+  }; });
+  function blobOf(dataUrl){ var b = atob(dataUrl.split(',')[1]), u = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], {type:'image/jpeg'}); }
+
+  $('form').onsubmit = async function(e){
+    e.preventDefault(); var err = $('err'); err.textContent = '';
     var name = $('name').value.trim(), veh = $('veh').value.trim();
     var needs = Array.prototype.slice.call(document.querySelectorAll('#needs input:checked')).map(function(c){ return c.value; });
     var urg = (document.querySelector('input[name=urg]:checked') || {}).value || '';
     var notes = $('notes').value.trim();
-    if(!name || !veh){ $('err').textContent = 'Add your name and the vehicle.'; return; }
-    if(!needs.length && !notes){ $('err').textContent = 'Pick what it needs or add details.'; return; }
+    if(!name || !veh){ err.textContent = 'Add your name and the vehicle.'; return; }
+    if(!needs.length && !notes){ err.textContent = 'Pick what it needs or add details.'; return; }
     try{ localStorage.setItem('ea-staff-name', name); localStorage.setItem('ea-staff-vehicle', veh); }catch(x){}
-    msg = ['ElectricAce vehicle maintenance' + (urg === 'Unsafe to drive' ? ' - UNSAFE TO DRIVE' : ''),
+    var msg = ['VEHICLE MAINTENANCE' + (urg === 'Unsafe to drive' ? ': UNSAFE TO DRIVE' : ''),
       'From: ' + name,
       'Vehicle: ' + veh,
       $('miles').value.trim() ? 'Mileage: ' + $('miles').value.trim() : '',
@@ -114,20 +138,38 @@ fieldset{border:0;padding:0;margin:0}
       'Needs: ' + (needs.join(', ') || 'See details'),
       'How soon: ' + urg,
       notes ? 'Details: ' + notes : '',
-      new Date().toLocaleString('en-US', {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})
-    ].filter(Boolean).join('\n');
-    if(!NICK || !MARY){ $('err').textContent = 'Sign out and back in on the Staff Wiki menu so the text can go to Nick and Mary.'; return; }
-    $('preview').textContent = msg;
-    $('smsBoth').href = smsLink([NICK, MARY], msg);
-    $('smsNick').href = smsLink([NICK], msg);
-    $('smsMary').href = smsLink([MARY], msg);
-    $('form').hidden = true; $('done').hidden = false; EA.sendH(); EA.toTop(); window.scrollTo(0, 0);
+      'Photos attached: ' + photos.length,
+      '', 'Sent from the ElectricAce Staff Wiki on ' + new Date().toLocaleString('en-US')
+    ].filter(function(l){ return l !== null && l !== undefined && l !== false; }).filter(function(l, i){ return l !== '' || i > 0; }).join('\n').replace(/\n{3,}/g, '\n\n');
+    var fd = new FormData();
+    fd.append('access_key', VEHICLE_KEY || OFFICE_KEY);
+    if(!VEHICLE_KEY) fd.append('ccemail', TO);
+    fd.append('subject', (urg === 'Unsafe to drive' ? 'UNSAFE TO DRIVE: ' : 'Vehicle maintenance: ') + veh + ' (' + (needs.join(', ') || 'see details').slice(0, 60) + ') from ' + name);
+    fd.append('from_name', 'ElectricAce Staff Wiki · Vehicles');
+    fd.append('name', name);
+    fd.append('Vehicle', veh);
+    fd.append('How soon', urg);
+    fd.append('message', msg);
+    fd.append('botcheck', $('botcheck').checked ? 'on' : '');
+    var stamp = new Date().toISOString().slice(0, 10), base = veh.replace(/[^A-Za-z0-9 ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 30) || 'vehicle';
+    photos.forEach(function(p, i){ fd.append('photo_' + (i + 1), blobOf(p), 'Vehicle-' + base + '-' + stamp + '-' + (i + 1) + '.jpg'); });
+    var btn = $('send'); btn.disabled = true; btn.textContent = 'Sending…';
+    try{
+      var ctrl = new AbortController(), tm = setTimeout(function(){ ctrl.abort(); }, 45000);
+      var r = await fetch('https://api.web3forms.com/submit', {method:'POST', body: fd, signal: ctrl.signal});
+      clearTimeout(tm);
+      var j = await r.json().catch(function(){ return {}; });
+      if(!r.ok || j.success === false) throw new Error(j.message || ('HTTP ' + r.status));
+      $('phN').textContent = photos.length ? ' with ' + photos.length + ' photo' + (photos.length > 1 ? 's' : '') : '';
+      $('form').hidden = true; $('done').hidden = false; EA.sendH(); EA.toTop(); window.scrollTo(0, 0);
+    }catch(x){
+      err.innerHTML = 'It didn’t send (' + String(x.message).replace(/</g, '&lt;') + '). Check your signal and try again, or <a href="mailto:' + TO + '?subject=' + encodeURIComponent('Vehicle maintenance: ' + veh) + '&body=' + encodeURIComponent(msg) + '" target="_top">open it in your email app</a> and attach the photos there.';
+    }finally{ btn.disabled = false; btn.textContent = 'Email hello@electricace.com'; }
   };
-  $('edit').onclick = function(){ $('done').hidden = true; $('form').hidden = false; EA.sendH(); };
-  $('copy').onclick = function(){
-    var b = $('copy'), t = b.textContent;
-    var ok = function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = t; }, 1500); };
-    if(navigator.clipboard) navigator.clipboard.writeText(msg).then(ok, function(){ prompt('Copy this message:', msg); }); else prompt('Copy this message:', msg);
+  $('again').onclick = function(){
+    photos = []; drawThumbs(); ['miles', 'notes'].forEach(function(id){ $(id).value = ''; });
+    document.querySelectorAll('#needs input').forEach(function(c){ c.checked = false; });
+    $('done').hidden = true; $('form').hidden = false; EA.sendH(); window.scrollTo(0, 0);
   };
 })();
 </script>
