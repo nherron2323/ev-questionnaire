@@ -119,4 +119,4 @@ When the service is underground (existing underground service, a new underground
 
 
 ### Vehicle maintenance
-`staffwiki/vehicle.html` emails the report (name, vehicle, mileage, location, what it needs, how soon, details) to hello@electricace.com through Web3Forms, with up to 6 optional photos attached as JPGs. Until `VEHICLE_KEY` is set to a Web3Forms key registered to hello@electricace.com, it sends with the office key (QuoteThis@ inbox) and CCs hello@. "Unsafe to drive" puts UNSAFE TO DRIVE in the subject and shows Nick's and Mary's numbers to call. If sending fails, it offers the phone's email app instead.
+`staffwiki/vehicle.html` emails the report (name, vehicle, mileage, location, what it needs, how soon, details) to vehicles@electricace.com through Web3Forms, with up to 6 optional photos attached as JPGs. Until `VEHICLE_KEY` is set to a Web3Forms key registered to vehicles@electricace.com, it sends with the office key (QuoteThis@ inbox) and CCs vehicles@. "Unsafe to drive" puts UNSAFE TO DRIVE in the subject and shows Nick's and Mary's numbers to call. If sending fails, it offers the phone's email app instead.

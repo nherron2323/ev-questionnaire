@@ -36,7 +36,7 @@ fieldset{border:0;padding:0;margin:0}
 </head>
 <body>
 <div class="logobar"><div class="wrap logos"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><span class="badge">Staff only</span></div></div>
-<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Vehicle maintenance</h1><p>Report service due, a problem or damage on your truck. It emails hello@electricace.com, with photos if you add them.</p></div></header>
+<header class="hero"><div class="wrap"><a class="back" href="./">← Staff Wiki</a><h1>Vehicle maintenance</h1><p>Report service due, a problem or damage on your truck. It emails vehicles@electricace.com, with photos if you add them.</p></div></header>
 
 <main><div class="wrap"><div class="card">
   <form id="form" novalidate>
@@ -77,13 +77,13 @@ fieldset{border:0;padding:0;margin:0}
     </div>
     <div class="callout warn" id="unsafe" hidden style="margin-top:14px"><b>Unsafe to drive:</b> don't drive it. Call Nick (<a data-c="nick"></a>) or Mary (<a data-c="mary"></a>) now as well as sending this.</div>
     <input type="checkbox" id="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-    <button class="btn go" type="submit" id="send" style="width:100%;margin-top:16px">Email hello@electricace.com</button>
+    <button class="btn go" type="submit" id="send" style="width:100%;margin-top:16px">Email vehicles@electricace.com</button>
     <div class="err" id="err" role="alert"></div>
   </form>
 
   <div id="done" hidden>
     <h2 style="margin:0 0 6px">Sent</h2>
-    <p style="color:var(--muted);margin:0 0 16px">Your vehicle report is in the hello@electricace.com inbox<span id="phN"></span>. If it's unsafe to drive, call Nick or Mary too.</p>
+    <p style="color:var(--muted);margin:0 0 16px">Your vehicle report is in the vehicles@electricace.com inbox<span id="phN"></span>. If it's unsafe to drive, call Nick or Mary too.</p>
     <button class="btn go" type="button" id="again">Report another</button> <a class="btn quiet" href="./" style="text-decoration:none">Back to Staff Wiki</a>
   </div>
 </div></div></main>
@@ -91,10 +91,10 @@ fieldset{border:0;padding:0;margin:0}
 
 <script>
 (function(){
-  // Best: a Web3Forms access key registered to hello@electricace.com (web3forms.com). Paste it here and reports go only there.
+  // Best: a Web3Forms access key registered to vehicles@electricace.com (web3forms.com). Paste it here and reports go only there.
   var VEHICLE_KEY = '';
-  // Until then: the office key (QuoteThis@ inbox) with hello@ as a CC (Web3Forms Pro).
-  var OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b', TO = 'hello@electricace.com', MAX_PHOTOS = 6;
+  // Until then: the office key (QuoteThis@ inbox) with vehicles@ as a CC (Web3Forms Pro).
+  var OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b', TO = 'vehicles@electricace.com', MAX_PHOTOS = 6;
   var $ = function(id){ return document.getElementById(id); };
   var photos = [];
   try{ $('name').value = localStorage.getItem('ea-staff-name') || ''; $('veh').value = localStorage.getItem('ea-staff-vehicle') || ''; }catch(e){}
@@ -164,7 +164,7 @@ fieldset{border:0;padding:0;margin:0}
       $('form').hidden = true; $('done').hidden = false; EA.sendH(); EA.toTop(); window.scrollTo(0, 0);
     }catch(x){
       err.innerHTML = 'It didn’t send (' + String(x.message).replace(/</g, '&lt;') + '). Check your signal and try again, or <a href="mailto:' + TO + '?subject=' + encodeURIComponent('Vehicle maintenance: ' + veh) + '&body=' + encodeURIComponent(msg) + '" target="_top">open it in your email app</a> and attach the photos there.';
-    }finally{ btn.disabled = false; btn.textContent = 'Email hello@electricace.com'; }
+    }finally{ btn.disabled = false; btn.textContent = 'Email vehicles@electricace.com'; }
   };
   $('again').onclick = function(){
     photos = []; drawThumbs(); ['miles', 'notes'].forEach(function(id){ $(id).value = ''; });
