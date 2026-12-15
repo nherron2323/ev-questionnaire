@@ -64,6 +64,39 @@
     }}
   });
 
+  // ---------- overspeed / throttle and mixer control (resistance readings on the control wiring are required) ----------
+  Object.assign(E, {
+    e_stepperwire: {end:true, t:'Open or shorted stepper motor wiring', fix:['The stepper reads right at its own connector but not through the harness from the controller: repair or replace the stepper harness.','Re-check each coil (red to orange / yellow / brown / black about 10–11 Ω, red to ground OL) from the controller end, then watch the power-up sweep.']},
+    e_stepperctl: {end:true, t:'Controller not driving the stepper', fix:['Stepper coils and harness read right, the throttle moves freely by hand, but it doesn’t sweep at power-up even after reseating the 6-pin connector: replace the controller.','Set fuel type, kW and calibration on the new controller; watch the sweep and run under load.']},
+    e_os1208: {end:true, t:'Overspeed from DPE sensing (1208)', fix:['Generac says to call technical support for 1208. Have the Field Pro code list and the readings on this report ready.']},
+    e_pzmixer: {end:true, t:'Throttle or mixer assembly failed', fix:['Wiring reads under 5 Ω end to end but the motor is outside about 35–45 Ω, or the plate binds / won’t sweep: replace the throttle / mixer assembly.','Pull and refit the 15 A Wire 13 fuse and watch both linkages sweep and park, then run under load.']}
+  });
+  Object.assign(F, {
+    overspeed: {title:'Overspeed, or throttle / mixer control problem', equip:'Model, serial, controller, alarm and code', start:'o0', steps:{
+      o0: {t:'Which controller?', d:'Pick the controller type. (If the unit screen already has it, the right test opened automatically.)', opts:[['Air-cooled Evolution or Nexus (stepper motor)','o1'],['Next Gen PowerZone 200 (Field Pro app)','ospz:p1'],['Liquid-cooled','glcrun:r1']]},
+      o1: {t:'Which overspeed code?', d:'Read the alarm log. 1200 = over about 72 Hz for 3 s; 1205 = over about 75 Hz at once; 1207 = the controller saw about 4500 rpm from the alternator because ignition pulses went missing.', read:'Code and run hours', opts:[['1200 / 1205, or Nexus Overspeed','o2'],['1207','spark:k1']]},
+      o2: {t:'Throttle and linkage move freely', d:'Unit OFF, air cleaner cover off. Move the throttle by hand through its travel. The stepper has some resistance as it turns; it shouldn’t bind or catch.', photo:'Throttle / stepper with the cover off', opts:[['Binds or catches','e_stepper'],['Moves freely','o3']]},
+      o3: {t:'Power-up sweep', d:'Pull the stepper arm to closed (toward the idle stop), then set MANUAL and watch. Evolution: full open (both venturis), back to closed, then parks slightly open on the small venturi. Nexus: it opens. OFF, push the arm open, MANUAL again and watch it move. If it doesn’t move, reseat the 6-pin connector at the controller and try again.', read:'What it did', opts:[['Moved correctly','o4'],['Didn’t move, even after reseating','o4']]},
+      o4: {t:'Stepper coil and wiring resistance', d:'Unit OFF, fuse out. Unplug the stepper connector at the controller and read through the harness: red to orange, red to yellow, red to brown, red to black, then red to ground. Press the leads on the exposed terminals; don’t probe into the sockets. If anything reads wrong, unplug at the stepper and read the motor directly to split motor from harness.', warn:'Record every reading: the guide won’t let you finish this step without them.', opts:[['A coil out of range at the stepper itself','e_stepper'],['Wrong through the harness, right at the stepper','e_stepperwire'],['All right, but it didn’t sweep at power-up','e_stepperctl'],['All right and it sweeps','o5']]},
+      o5: {t:'Fuel setting and governing under load', d:'Confirm the controller’s fuel type matches the fuel (an NG unit set to LP or the reverse runs wrong). Run, apply and drop a large load and watch Hz: it should settle within a few seconds without overshooting past about 72 Hz.', read:'Hz no load / on load drop', opts:[['Fuel setting wrong','e_escalate'],['Overshoots on load drop','e_stepper'],['Steady','e_escalate']]}
+    }},
+    ospz: {title:'Next Gen (PowerZone 200): overspeed, throttle or mixer code', equip:'Model, serial, Field Pro code list', start:'p1', steps:{
+      p1: {t:'Codes in Field Pro', d:'Write down every code. 1200 / 1205 overspeed, 3100–3117 throttle, 4900–4917 mixer, 5100–5117 engine speed. 1208 is overspeed from DPE sensing.', read:'Codes', opts:[['1208','e_os1208'],['Any of the others','p2']]},
+      p2: {t:'Throttle and mixer sweep', d:'Watch the external throttle and mixer linkages while you pull and refit the 15 A fuse in Wire 13: both should sweep fully, then park for starting. Then move each plate by hand (unit off) for binding.', photo:'Throttle and mixer linkages', opts:[['Binds or doesn’t sweep','p3'],['Sweeps and moves freely','p3']]},
+      p3: {t:'Throttle motor wiring (ETMC)', d:'7.5 A controller fuse and 15 A Wire 13 fuse out. Unplug the ECM connector and the ETMC connector; check both sets of pins. Back-probe each wire ECM to the ETMC (ECM side): 770A, 770B, 771A, 771B. Then on the mixer side of ETMC: 770A to 771A and 770B to 771B (the motor).', opts:[['A wire over 5 Ω / OL, or damaged pins','e_pzharness'],['Motor outside about 35–45 Ω','e_pzmixer'],['All in range','p4']]},
+      p4: {t:'Mixer valve wiring', d:'Same connectors unplugged. Each wire ECM to ETMC: 605A, 605B, 605C, 605D. Mixer side: 605A to 605B and 605C to 605D.', opts:[['A wire over 5 Ω / OL','e_pzharness'],['Coil outside about 35–45 Ω','e_pzmixer'],['All in range','p5']]},
+      p5: {t:'Position sensor wiring and signals', d:'820A (5 V ref), 820G (ground) and the position signals ECM to ETMC: each under 5 Ω. Reconnect, ECM powered: 820A 5 V, 820G no voltage, signals 0.5–4.5 V.', read:'Ref / signal volts', opts:[['A wire over 5 Ω or voltage on 820G','e_pzharness'],['No 5 V reference','e_pzecm'],['Signal out of 0.5–4.5 V','e_pzmixer'],['All good','p6']]},
+      p6: {t:'Fuel pressure under load', d:'Port 1 static, Port 2 running, then full load: NG 3.5–7, LP 10–12 in. w.c., no swings over 2 in.', read:'Static / running / loaded', opts:[['Out of range or swinging','e_gas_low'],['Good','e_pzecm']]}
+    }}
+  });
+  // split: 'overspeed' asks the controller when the unit doesn't say; 'osair' is the stepper-motor test
+  F.osair = {title:'Overspeed / stepper motor (air-cooled Evolution / Nexus)', equip:F.overspeed.equip, start:'o1', steps:{}};
+  ['o1','o2','o3','o4','o5'].forEach(function(k){ F.osair.steps[k] = F.overspeed.steps[k]; delete F.overspeed.steps[k]; });
+  F.overspeed.steps.o0.opts[0][1] = 'osair:o1';
+  F.osair.steps.o4.need = true; F.ospz.steps.p3.need = true; F.ospz.steps.p4.need = true; F.ospz.steps.p5.need = true;
+  // reach the resistance tests from the old 'stepper' stopping places
+  ['rpm:s4', 'roughdeep:r3'].forEach(function(x){ var a = x.split(':'), st = F[a[0]] && F[a[0]].steps[a[1]]; if(st) st.opts.forEach(function(o){ if(o[1] === 'e_stepper') o[1] = 'osair:o2'; }); });
+
   // let the first-pass flows reach this one
   function addOpt(flow, step, label, target, first){ var s = F[flow] && F[flow].steps[step]; if(!s) return; if(s.opts.some(function(o){ return o[1] === target; })) return; if(first) s.opts.unshift([label, target]); else s.opts.push([label, target]); }
   addOpt('alt', 'a1', 'Generac air-cooled (Evolution / Nexus): run the field boost and fixed-excitation tests', 'gfield:f0', true);

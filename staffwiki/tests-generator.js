@@ -92,6 +92,14 @@ window.EA_TESTS = {
   T['pzsensor.y_ckp'] = [{k:'r', l:'Crank / timing sensor', at:'At the sensor connector', u:'Ω', gs:'ckp'}];
   T['pzsensor.y_etc'] = [{k:'m', l:'Throttle / mixer motor', at:'Mixer side of ETMC', u:'Ω', gs:'etc'}];
   T['pzsensor.y_can'] = [{k:'c', l:'CAN-H to CAN-L', at:'Fuses out, all connected', u:'Ω', gs:'can'}];
+  var coil = function(k, l){ return {k:k, l:l, at:'Stepper connector at the controller (through the harness)', u:'\u03a9', min:9.5, max:11.5, spec:'About 10\u201311 \u03a9'}; };
+  T['osair.o4'] = [coil('ro','Red to orange'), coil('ry','Red to yellow'), coil('rb','Red to brown'), coil('rk','Red to black'), {k:'rg', l:'Red to ground', at:'Harness side', type:'check', spec:'OL (infinity)'}, {k:'mot', l:'Same readings at the stepper itself (only if one was wrong)', at:'Stepper connector, motor side', type:'info'}];
+  var w5 = function(k, l){ return {k:k, l:l, at:'Back-probe ECM to ETMC (ECM side)', u:'\u03a9', max:5, spec:'Under 5 \u03a9'}; };
+  var m45 = function(k, l){ return {k:k, l:l, at:'Mixer side of ETMC', u:'\u03a9', min:35, max:45, spec:'About 35\u201345 \u03a9'}; };
+  T['ospz.p3'] = [w5('a770a','Wire 770A'), w5('a770b','Wire 770B'), w5('a771a','Wire 771A'), w5('a771b','Wire 771B'), m45('m1','Throttle motor 770A to 771A'), m45('m2','Throttle motor 770B to 771B')];
+  T['ospz.p4'] = [w5('b605a','Wire 605A'), w5('b605b','Wire 605B'), w5('b605c','Wire 605C'), w5('b605d','Wire 605D'), m45('c1','Mixer coil 605A to 605B'), m45('c2','Mixer coil 605C to 605D')];
+  T['ospz.p5'] = [w5('r820a','Wire 820A (5 V ref)'), w5('r820g','Wire 820G (ground)'), w5('rsig','Position signal wire(s)'), {k:'v5', l:'820A to battery ground, ECM powered', at:'Back-probe', u:'V DC', min:4.75, max:5.25, spec:'About 5 V'}, {k:'vs', l:'Position signal, ECM powered', at:'Back-probe', u:'V DC', min:0.5, max:4.5, spec:'0.5\u20134.5 V'}];
+  T['glcrun.r1'] = [{k:'coil', l:'Actuator coil', at:'Actuator unplugged', u:'\u03a9', min:2.38, max:3.22, spec:'About 2.8 \u03a9 \u00b115%'}, {k:'wa', l:'Actuator wire 1, controller to actuator', at:'Both ends unplugged', u:'\u03a9', max:5, spec:'Continuity (under 5 \u03a9)'}, {k:'wb', l:'Actuator wire 2, controller to actuator', at:'Both ends unplugged', u:'\u03a9', max:5, spec:'Continuity (under 5 \u03a9)'}, {k:'sup', l:'Actuator supply, unit powered', at:'At the actuator connector', u:'V DC', min:2.55, max:3.45, spec:'About 3 V DC \u00b115%'}, {k:'sw', l:'Sweeps at power-up and moves freely', at:'Watch the throttle', type:'check', spec:'Sweeps and parks'}];
 })(window.EA_TESTS);
 window.EA_PROC = {
   e_battery: ['Controller to OFF, pull the control fuse, disconnect negative then positive.','Install the battery type and CCA the manual specifies; clean terminals; connect positive then negative; apply protectant.','Reinstall the fuse, clear the alarm, set AUTO and run a manual exercise. Confirm charger voltage rises above resting voltage.'],

@@ -71,9 +71,15 @@
   var MAP = {volts:'glcv', alt:'glcv', gfield:'glcv', gpz:'glcv', rpm:'glcrun', roughdeep:'glcrun', pzsensor:'glcrun',
     overcrank:'glcstart', nostart:'glcstart', hardstart:'glcstart', crank:'glcstart', spark:'glcstart', solsig:'glcstart', battery:'glcstart',
     temp:'glccool', tempdeep:'glccool', oil:'glccool'};
+  MAP.overspeed = 'glcrun'; MAP.ospz = 'glcrun'; MAP.osair = 'glcrun';
+  var PZ_FROM_AIR = 'ospz';
+  var PZMAP = {overspeed:'ospz', osair:PZ_FROM_AIR, volts:'gpz', alt:'gpz', gfield:'gpz'};
+  var AIRMAP = {overspeed:'osair', ospz:'osair', gpz:'gfield'};
+  F.glcrun.steps.r1.need = true;
   window.EA_FLOW_BOOK = function(flow, unit){
-    if(!unit || unit.brand !== 'Generac' || !window.EA_GENSPEC || window.EA_GENSPEC.cooling(unit) !== 'liquid') return null;
-    return MAP[flow] || null;
+    if(!unit || unit.brand !== 'Generac' || !window.EA_GENSPEC) return null;
+    var c = window.EA_GENSPEC.cooling(unit);
+    return (c === 'liquid' ? MAP : c === 'pz' ? PZMAP : c === 'air' ? AIRMAP : {})[flow] || null;
   };
   window.EA_FLOW_BOOK.map = MAP;
 })(window.EA_FLOWS);

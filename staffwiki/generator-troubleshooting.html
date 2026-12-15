@@ -7,7 +7,7 @@
 <title>Generator Troubleshooting — ElectricAce Staff Wiki</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wiki.css?v=20261207d">
+<link rel="stylesheet" href="wiki.css?v=20261215e">
 <script src="gate.js?v=20261207d" data-gate></script>
 </head>
 <body data-guide="Generator troubleshooting" data-intake>
@@ -156,6 +156,15 @@
     <ul><li>Coolant level and leaks, radiator airflow and fan, real temperature vs the alarm, low-coolant sensor, oil level and a gauge test.</li></ul>
   </div></details>
 
+  <details id="overspeed"><summary>Overspeed, or throttle / mixer control problem</summary><div class="body">
+    <ul>
+      <li>Air-cooled Evolution / Nexus: throttle moves freely, power-up sweep, then <b>every stepper coil reading</b> (red to orange, yellow, brown and black about 10–11 Ω; red to ground OL), through the harness and at the motor.</li>
+      <li>Next Gen (PZ200): throttle motor wires 770A / 770B / 771A / 771B and mixer wires 605A–D under 5 Ω each, motor and mixer coils about 35–45 Ω, sensor reference and signals.</li>
+      <li>Liquid-cooled: actuator coil, actuator wiring and supply.</li>
+      <li>The resistance steps won’t let the tech move on until every reading is entered.</li>
+    </ul>
+  </div></details>
+
   <details id="nostart"><summary>Utility is out but the generator didn't start</summary><div class="body">
     <ul>
       <li>Is the controller in <b>AUTO</b>? OFF or a tripped alarm blocks automatic starts.</li>
@@ -201,17 +210,17 @@
 <footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
 <script src="flows-generator.js?v=20261207d"></script>
 <script src="flows-generator-more.js?v=20261207d"></script>
-<script src="flows-generac.js?v=20261215d"></script>
-<script src="flows-generac-lc.js?v=20261215d"></script>
+<script src="flows-generac.js?v=20261215e"></script>
+<script src="flows-generac-lc.js?v=20261215e"></script>
 <script src="../site-visit/gps.js?v=20261207d"></script>
 <script src="plates.js?v=20261207d"></script>
-<script src="tests-generator.js?v=20261215b"></script>
+<script src="tests-generator.js?v=20261215e"></script>
 <script src="generac-specs.js?v=20261215d"></script>
 <script src="plate-ocr.js?v=20261207d"></script>
 <script src="support.js?v=20261207d"></script>
 <script src="parts.js?v=20261207d"></script>
-<script src="trouble.js?v=20261215d"></script>
-<script src="codes-generator.js?v=20261215d"></script>
+<script src="trouble.js?v=20261215e"></script>
+<script src="codes-generator.js?v=20261215e"></script>
 <script src="codes.js?v=20261207d"></script>
 </body>
 </html>

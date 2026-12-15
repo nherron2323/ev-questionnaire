@@ -443,6 +443,9 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tg-opt'; b.textContent = o[0];
       b.onclick = function(){
         if(n.photo && !S.pending.length && !warned){ warned = true; $('#tgErr', host).textContent = 'No photo yet. Take the photo, or tap your answer again to go on without it.'; EA.sendH(); return; }
+        if(n.need){ var tv0 = tpVals(), miss = TL.filter(function(t){ return t.type !== 'info' && !tv0[t.k]; });
+          host.querySelectorAll('.tp').forEach(function(r){ r.classList.toggle('need', miss.some(function(t){ return t.k === r.getAttribute('data-k'); })); });
+          if(miss.length){ $('#tgErr', host).textContent = 'Enter every reading before you go on (' + miss.length + ' missing): ' + miss.map(function(t){ return t.l; }).join(', ') + '. Type OL for open.'; EA.sendH(); var r0 = host.querySelector('.tp.need'); if(r0) r0.scrollIntoView({block:'center'}); return; } }
         var tv = tpVals(), tests = TL.map(function(t){ var v = tv[t.k] || ''; return {k: t.k, raw: v, l: t.l, at: t.at || '', reading: v ? (t.type === 'check' ? '' : v + (t.u && !/[a-z]/i.test(v) ? ' ' + t.u : '')) : '', spec: t.spec || ((t.min != null ? t.min : '') + (t.max != null ? '\u2013' + t.max : '+') + ' ' + (t.u || '')), result: grade(t, v) || (v ? '' : 'Not tested')}; });
         S.log.push({id: id, flow: S.flow, step: n.t, result: o[0], reading: $('#tgRead', host) ? $('#tgRead', host).value.trim() : '', note: $('#tgNote', host).value.trim(), tests: tests, photos: S.pending.slice(), photoLabel: n.photo || '', time: now()});
         S.pending = []; S.draft = null; jump(o[1]);

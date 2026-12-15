@@ -250,3 +250,4 @@ html.embedded main{padding-bottom:16px}
 .tg-support{margin:14px 0;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#f5f9ff}
 .tg-support h3{margin-top:0}
 .tg-call{display:block;width:100%;text-align:center;text-decoration:none;margin:6px 0 4px}
+.tp.need{background:#fdeee6;border-radius:8px;padding-left:8px;padding-right:8px}.tp.need .tp-h b::after{content:" \2014 needed";color:var(--warn);font-weight:700}
