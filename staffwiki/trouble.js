@@ -383,7 +383,7 @@
   function testsFor(id){
     var n = node(S.flow, id), list = (n && n.tests) || (window.EA_TESTS && EA_TESTS[S.flow + '.' + id]) || [];
     var br = S.unit && S.unit.brand, fu = S.unit && S.unit.fuel;
-    return list.map(function(t){ var o = {}; for(var k in t) if(k !== 'brand' && k !== 'fuel') o[k] = t[k]; if(br && t.brand && t.brand[br]) for(var k2 in t.brand[br]) o[k2] = t.brand[br][k2]; if(fu && t.fuel && t.fuel[fu]) for(var k3 in t.fuel[fu]) o[k3] = t.fuel[fu][k3]; return o; });
+    return list.filter(function(t){ return !t.only || t.only === br; }).map(function(t){ var o = {}; for(var k in t) if(k !== 'brand' && k !== 'fuel' && k !== 'only') o[k] = t[k]; if(br && t.brand && t.brand[br]) for(var k2 in t.brand[br]) o[k2] = t.brand[br][k2]; if(fu && t.fuel && t.fuel[fu]) for(var k3 in t.fuel[fu]) o[k3] = t.fuel[fu][k3]; delete o.gs; if(t.gs && window.EA_GENSPEC){ var g = EA_GENSPEC.value(t.gs, S.unit); if(g){ if(g.min != null || g.max != null){ delete o.min; delete o.max; if(o.type === 'info') delete o.type; } for(var k4 in g) o[k4] = g[k4]; } } return o; });
   }
   function grade(t, v){
     v = String(v == null ? '' : v).trim(); if(!v) return '';
@@ -417,7 +417,7 @@
       '<div class="tg-step"><h2 class="tg-h">' + esc(n.t) + '</h2>' + (n.d ? '<p class="tg-d">' + n.d + '</p>' : '') +
       (function(){ var nt = noteFor(id), w = nt && nt.warn ? nt.warn : n.warn;
         return (w ? '<div class="callout stop">' + w + '</div>' : '') + (nt && nt.add ? '<p class="tg-bnote">' + esc(nt.add) + '</p>' : ''); })() +
-      unitCodes() +
+      unitCodes() + (window.EA_GENSPEC ? EA_GENSPEC.card(S.unit) : '') +
       testsHtml(testsFor(id), (S.draft && S.draft.id === id && S.draft.tp) || {}) +
       '<div class="tg-ph"></div>' +
       (n.read ? '<label class="f" for="tgRead">' + esc(n.read) + '</label><input id="tgRead" type="text" inputmode="decimal" class="tg-in">' : '') +
@@ -429,6 +429,7 @@
     function tpVals(){ var o = {}; host.querySelectorAll('.tp').forEach(function(r){ var k = r.getAttribute('data-k'), i = r.querySelector('input'), on = r.querySelector('.tp-pf .on'); o[k] = i ? i.value.trim() : (on ? on.getAttribute('data-pf') : ''); }); return o; }
     var keepDraft = function(){ S.draft = {id: id, read: $('#tgRead', host) ? $('#tgRead', host).value : '', note: $('#tgNote', host).value, tp: tpVals()}; save(); };
     host.querySelectorAll('.tg-in').forEach(function(el){ el.oninput = keepDraft; });
+    var gsc = host.querySelector('.gs-cool'); if(gsc) gsc.onchange = function(){ keepDraft(); if(gsc.value) S.unit.cool = gsc.value; else delete S.unit.cool; save(); go(id); var d = host.querySelector('.gs-card'); if(d) d.open = true; };
     host.querySelectorAll('.tp').forEach(function(r){
       var t = TL.filter(function(x){ return x.k === r.getAttribute('data-k'); })[0], badge = r.querySelector('.tp-badge');
       var paint = function(v){ var g = grade(t, v); badge.textContent = g; badge.className = 'tp-badge ' + (g ? g.toLowerCase() : ''); if(g === 'Recorded') badge.textContent = ''; };

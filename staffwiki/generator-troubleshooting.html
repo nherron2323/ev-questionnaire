@@ -113,6 +113,15 @@
     </ul>
   </div></details>
 
+  <details id="gfield"><summary>Generac undervoltage (1900s): field boost and fixed excitation test</summary><div class="body">
+    <ul>
+      <li>For air-cooled Generac Evolution and Nexus units (8–26 kW). Enter the rated kW on the unit screen and every resistance and rotor-amp reading grades itself against that size.</li>
+      <li>Order: compare the display to your meter at the MLCB, check field flash on Wire 4 (and 4A / the diode), then the fixed excitation test (Wires 2–6 and 11S–44S over 50 V, plus rotor amp draw). The result points you at the controller, the sense leads, the excitation winding, the rotor circuit or the stator.</li>
+      <li>You need a meter with MIN/MAX and Generac’s back-probe test leads (P/N 0J09460SRV). Don’t spread connector sockets.</li>
+      <li>Values come from Generac’s diagnostic repair manuals, in our own words. Get the full manual from Generac (dealer portal / GENservice) for anything this doesn’t cover.</li>
+    </ul>
+  </div></details>
+
   <details id="nostart"><summary>Utility is out but the generator didn't start</summary><div class="body">
     <ul>
       <li>Is the controller in <b>AUTO</b>? OFF or a tripped alarm blocks automatic starts.</li>
@@ -158,14 +167,16 @@
 <footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
 <script src="flows-generator.js?v=20261207d"></script>
 <script src="flows-generator-more.js?v=20261207d"></script>
+<script src="flows-generac.js?v=20261215a"></script>
 <script src="../site-visit/gps.js?v=20261207d"></script>
 <script src="plates.js?v=20261207d"></script>
-<script src="tests-generator.js?v=20261207d"></script>
+<script src="tests-generator.js?v=20261215a"></script>
+<script src="generac-specs.js?v=20261215a"></script>
 <script src="plate-ocr.js?v=20261207d"></script>
 <script src="support.js?v=20261207d"></script>
 <script src="parts.js?v=20261207d"></script>
-<script src="trouble.js?v=20261214a"></script>
-<script src="codes-generator.js?v=20261207d"></script>
+<script src="trouble.js?v=20261215a"></script>
+<script src="codes-generator.js?v=20261215a"></script>
 <script src="codes.js?v=20261207d"></script>
 </body>
 </html>

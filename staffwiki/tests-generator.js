@@ -52,6 +52,31 @@ window.EA_TESTS = {
   'tempdeep.p3': [ {k:'ir', l:'Head temperature (IR) near the sensor', at:'Running under load', u:'\u00b0F', type:'info'}, {k:'ct', l:'Controller temperature reading', at:'Controller display', u:'\u00b0F', type:'info'} ],
   'maint.m4': [ {k:'rest', l:'Battery resting voltage', at:'Battery posts', u:'V DC', min:12.4, spec:'12.4 V or more'} ]
 };
+/* Generac values (generac-specs.js): rows with gs:'key' take min/max/spec for a Generac unit of known kW;
+   rows with only:'Generac' show for Generac units only. */
+(function(T){
+  function push(id, rows){ T[id] = (T[id] || []).concat(rows); }
+  function tag(id, k, gs){ (T[id] || []).forEach(function(r){ if(r.k === k) r.gs = gs; }); }
+  tag('volts.s1', 'nl', 'outv');
+  tag('alt.a2', 'r', 'rotor');
+  push('overcrank.s2', [{k:'gps', l:'Generac: inlet pressure while cranking', at:'Manometer on the inlet port (static port is the one nearest the solenoid)', u:'in. w.c.', gs:'gas', only:'Generac'}]);
+  push('rpm.s2', [{k:'gps', l:'Generac: inlet pressure under load', at:'Inlet port, carrying load', u:'in. w.c.', gs:'gas', only:'Generac'}]);
+  push('oil.s2', [{k:'gpsi', l:'Generac: oil pressure running', at:'Gauge in place of the pressure switch', u:'psi', gs:'oilpsi', only:'Generac'}, {k:'w86', l:'Generac: Wire 86 to ground, switch disconnected', at:'Wire 86 off the switch, controller powered', u:'V DC', gs:'w86', only:'Generac'}]);
+  push('alt.a3', [{k:'g1122', l:'Generac: power winding 11–22', at:'Stator leads off the MLCB and neutral', u:'Ω', gs:'w1122', only:'Generac'}, {k:'g26', l:'Generac: excitation winding 2–6', at:'At the stator connector', u:'Ω', gs:'exc', only:'Generac'}]);
+  push('hardstart.h5', [{k:'glash', l:'Generac valve lash', at:'Cold, TDC compression', type:'check', gs:'valve', only:'Generac'}]);
+  push('hardstart.h6', [{k:'gcomp', l:'Generac compression vs spec', at:'Highest reading per cylinder', type:'check', gs:'comp', only:'Generac'}]);
+  push('crank.c6', [{k:'w18c', l:'Generac: Wire 18 signal while cranking', at:'Back-probe Wire 18, AC volts', u:'V AC', gs:'w18crank', only:'Generac'}]);
+  push('solsig.q1', [{k:'gfs', l:'Generac: fuel solenoid resistance', at:'Across the solenoid, wires off', u:'Ω', gs:'fs', only:'Generac'}]);
+  T['gfield.f0'] = [{k:'disp', l:'Controller display volts', at:'Output volts screen, MANUAL', u:'V AC', type:'info'}, {k:'mlcb', l:'Meter at the MLCB, 11 to 44', at:'Load side of the main breaker', u:'V AC', gs:'outv'}];
+  T['gfield.f1'] = [{k:'w4', l:'Field flash on Wire 4 during start', at:'Wire 4 to battery negative', u:'V DC', gs:'flash'}];
+  T['gfield.f2'] = [{k:'w4a', l:'Wire 4A during start (Evolution)', at:'Back-probed, connector plugged in', u:'V DC', type:'info'}, {k:'d1', l:'Diode, one direction', at:'Diode setting, fuse out, connectors off', u:'V', type:'info'}, {k:'d2', l:'Diode, other direction', at:'Leads swapped', type:'check', spec:'OL one way, about 0.5 V the other'}];
+  T['gfield.f4'] = [{k:'v26', l:'Wires 2 and 6, max AC', at:'Harness pins, MIN/MAX', u:'V AC', gs:'v26'}, {k:'v1144', l:'Wires 11S and 44S, max AC', at:'Harness pins, MIN/MAX', u:'V AC', gs:'v1144'}, {k:'sa', l:'Rotor amp draw, static', at:'Wire 4 to battery +, DC amps', u:'A', gs:'ramp'}, {k:'ra', l:'Rotor amp draw, running', at:'Same, in MANUAL', u:'A', gs:'ramp'}];
+  T['gfield.f_sense'] = [{k:'s11', l:'11S to neutral', at:'Harness, controller unplugged', u:'Ω', max:0.2}, {k:'s44', l:'44S to neutral', at:'Harness, controller unplugged', u:'Ω', max:0.2}];
+  T['gfield.f_exc'] = [{k:'h26', l:'2 to 6 at the harness', at:'Controller connector unplugged', u:'Ω', gs:'exc'}, {k:'s26', l:'2 to 6 at the stator connector', at:'STR / C1 unplugged, stator side', u:'Ω', gs:'exc'}];
+  T['gfield.f_rotorckt'] = [{k:'r40', l:'Wire 4 to Wire 0 (rotor through the brushes)', at:'Harness', u:'Ω', gs:'rotor'}, {k:'r4g', l:'Wire 4 to ground', at:'Harness', type:'check', spec:'OL'}, {k:'r564', l:'Wire 56 to Wire 4 (field boost path)', at:'56 off the starter relay', type:'check', spec:'A path through the diode (diode reading one way)'}];
+  T['gfield.f_rotor'] = [{k:'rr', l:'Rotor, slip ring to slip ring', at:'Brushes off the rings', u:'Ω', gs:'rotor'}, {k:'rg', l:'Positive ring to ground', at:'Brushes off', type:'check', spec:'OL'}];
+  T['gfield.f_stator'] = [{k:'w1', l:'11 to 22', at:'Leads isolated', u:'Ω', gs:'w1122'}, {k:'w2', l:'33 to 44', at:'Leads isolated', u:'Ω', gs:'w1122'}, {k:'w3', l:'2 to 6', at:'Stator connector', u:'Ω', gs:'exc'}, {k:'gnd', l:'Each lead to ground', at:'11, 44, 2 (and C1 pins)', type:'check', spec:'All OL'}, {k:'btw', l:'Between windings', at:'2–11, 2–44, 11–44', type:'check', spec:'All OL'}];
+})(window.EA_TESTS);
 window.EA_PROC = {
   e_battery: ['Controller to OFF, pull the control fuse, disconnect negative then positive.','Install the battery type and CCA the manual specifies; clean terminals; connect positive then negative; apply protectant.','Reinstall the fuse, clear the alarm, set AUTO and run a manual exercise. Confirm charger voltage rises above resting voltage.'],
   e_fuse: ['Find why the fuse blew: check the charger supply wiring for a short before replacing it.','Replace with the same rating.','Confirm 120 V at the charger input and charging voltage at the battery.'],
