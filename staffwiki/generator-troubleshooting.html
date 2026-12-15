@@ -122,6 +122,21 @@
     </ul>
   </div></details>
 
+  <details id="gpz"><summary>Generac Next Gen (PowerZone 200): undervoltage or wrong output</summary><div class="body">
+    <ul>
+      <li>For 2025+ air-cooled Next Gen units (10–28 kW) with the PowerZone 200 controller. Codes and live readings are in the Field Pro app; the unit has no screen.</li>
+      <li>Start by comparing the app’s output voltage with your meter at the MLCB. The pair of numbers points to field boost, sensing, the excitation winding or a load test.</li>
+      <li>You need the J7 breakout harness (P/N A0008081735) and back probes. One resistance table covers every Next Gen size; pick “PowerZone PZ200” as the controller (or 18 / 28 kW) and readings grade themselves.</li>
+    </ul>
+  </div></details>
+
+  <details id="pzsensor"><summary>Generac Next Gen (PowerZone 200): ECM sensor or CAN code</summary><div class="body">
+    <ul>
+      <li>Next Gen engines run from an ECM behind the controller (throttle, mixer, fuel pressure, MAP, MAT, head temp, O2, crank and timing sensors). Most ECM codes come down to pins, a wire over 5 Ω, the 5 V reference, or the sensor signal (0.5–4.5 V).</li>
+      <li>CAN bus (2670) is about 60 Ω across CAN-H and CAN-L with everything connected.</li>
+    </ul>
+  </div></details>
+
   <details id="nostart"><summary>Utility is out but the generator didn't start</summary><div class="body">
     <ul>
       <li>Is the controller in <b>AUTO</b>? OFF or a tripped alarm blocks automatic starts.</li>
@@ -167,16 +182,16 @@
 <footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
 <script src="flows-generator.js?v=20261207d"></script>
 <script src="flows-generator-more.js?v=20261207d"></script>
-<script src="flows-generac.js?v=20261215a"></script>
+<script src="flows-generac.js?v=20261215b"></script>
 <script src="../site-visit/gps.js?v=20261207d"></script>
 <script src="plates.js?v=20261207d"></script>
-<script src="tests-generator.js?v=20261215a"></script>
-<script src="generac-specs.js?v=20261215a"></script>
+<script src="tests-generator.js?v=20261215b"></script>
+<script src="generac-specs.js?v=20261215b"></script>
 <script src="plate-ocr.js?v=20261207d"></script>
 <script src="support.js?v=20261207d"></script>
 <script src="parts.js?v=20261207d"></script>
-<script src="trouble.js?v=20261215a"></script>
-<script src="codes-generator.js?v=20261215a"></script>
+<script src="trouble.js?v=20261215b"></script>
+<script src="codes-generator.js?v=20261215b"></script>
 <script src="codes.js?v=20261207d"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* Generac home-standby service values, keyed by kW, for the generator troubleshooter.
    Values were taken from Generac's diagnostic repair manuals (air-cooled Evolution/Nexus, 0H9172 Rev M;
-   liquid-cooled Nexus/Evolution 1.0) and written up in our own words. The manuals themselves are not hosted here:
+   liquid-cooled Nexus/Evolution 1.0; air-cooled PowerZone 200, A0004542981 Rev D) and written up in our own words. The manuals themselves are not hosted here:
    get them from Generac (dealer portal / GENservice). Readings are for new windings at about 68 °F; meters vary.
    A test row can carry gs:'<key>' and, for a Generac unit with a known kW, testsFor() fills min/max/spec from here. */
 (function(){
@@ -34,6 +34,29 @@
     vdrop:'Max drop while cranking: 0.1 V across a connection, 0.2 V on a ground, 0.3 V across a cable or the starter contactor, 0.5 V whole circuit.',
     ct:'CT signal back-probed at the controller: about 0.38 VAC at 25 A, 0.76 at 50 A, 1.13 at 75 A, 1.51 at 100 A.',
     fb:'Field flash: about 12 V DC on Wire 4 (and 4A on Evolution) while starting. Field boost reaches the rotor once the engine passes about 2200 rpm.'
+  };
+
+  // ---------- air-cooled Next Gen with PowerZone 200 control (2025+, A0004542981 Rev D) ----------
+  // One resistance table for every size (new windings at 68 °F, neutrals connected)
+  var PZ_R = {w:[0,0.30], w2:[0.6,1.0], ex:[0.8,1.5], rot:[4,15]};
+  var PZ = {
+    10:{mlcb:'45 A', amps:42, eng:'G-Force 400, 1 cyl, 459 cc', comp:'about 125 psi (±15%)', oil:'about 1.4 qt with filter', opsi:5},
+    14:{mlcb:'60 A', amps:58, eng:'G-Force 800, 2 cyl, 817 cc', comp:'about 161 psi (±15%)', oil:'about 2.5 qt with filter', opsi:10},
+    18:{mlcb:'80 A', amps:75, eng:'G-Force 800, 2 cyl, 817 cc', comp:'about 161 psi (±15%)', oil:'about 2.5 qt with filter', opsi:10},
+    22:{mlcb:'100 A', amps:92, eng:'G-Force 1000, 2 cyl, 997 cc', comp:'about 187 psi (±15%)', oil:'about 2.2 qt with filter', opsi:10},
+    24:{mlcb:'110 A', amps:100, eng:'G-Force 1000, 2 cyl, 997 cc', comp:'about 187 psi (±15%)', oil:'about 2.2 qt with filter', opsi:10},
+    26:{mlcb:'125 A', amps:108, eng:'G-Force 1000, 2 cyl, 997 cc', comp:'about 187 psi (±15%)', oil:'about 2.2 qt with filter', opsi:10},
+    28:{mlcb:'125 A', amps:116, eng:'G-Force 1000, 2 cyl, 997 cc', comp:'about 187 psi (±15%)', oil:'about 2.2 qt with filter', opsi:10}
+  };
+  var PZ_ALL = {
+    plug:'0.020 in (torque 18 ft-lb)', battery:'Field-supplied AGM powersport battery, Group BTX20L, 310 CCA minimum. Engine stator charges about 10 A at 13.5 V at 3600 rpm; the ECM faults outside 8.5–16.5 V.',
+    flash:'Wire 4 to battery negative while starting: about 14 V DC. About 3–4 V = check J7 pins, then the excitation winding. 0 V = J7 pins, then the controller’s internal diodes.',
+    pwm:'AVR PWM on Wire 4 to 0A (J7 breakout in line), running: about 2000 Hz. 0 Hz = controller.',
+    diode:'Controller unplugged, breakout on the controller only, diode setting: 0A→4, 2→4 and 6→4 each about 0.5 V; 2 to 6 over 1 MΩ. OL on a diode step = controller.',
+    sense:'Field Pro Output Voltage: each leg (AN, BN) about 120 V ±5%. One leg reading 120 total with 240 at the MLCB = one sense lead open; 0 in the app with up to 300 V at the MLCB = both open.',
+    gas:'NG 3.5–7 in. w.c., LP 10–12 in. w.c. at the shutoff valve inlet. Port 1 = static, Port 2 = running. Under full load it must stay above the minimum and not swing more than about 2 in.',
+    sensors:'ECM sensors: 5 V reference on 820A, ground 820G (no voltage on it), signal 0.5–4.5 V. Harness wires under 5 Ω end to end. Crank and timing sensors about 100–200 Ω. Throttle / mixer motor about 35–45 Ω. CAN bus about 60 Ω across CAN-H / CAN-L (two 120 Ω terminators); 120 Ω = one end open.',
+    cal:'Voltage, current and utility calibration are set in the Field Pro app (Calibration screen) and only need checking after a controller swap. Current needs a load bank at 20% or more.'
   };
 
   // ---------- liquid-cooled 1-phase 120/240 V ----------
@@ -80,7 +103,9 @@
     if(!u) return '';
     if(u.cool) return u.cool;
     if(/liquid/i.test(u.series || '')) return 'liquid';
+    if(/PZ200|PowerZone|Next ?Gen/i.test(u.series || '')) return 'pz';
     var m = String(u.model || '').toUpperCase().replace(/\s+/g, ''), kw = num(u.kw);
+    if(kw === 18 || kw === 28) return 'pz';
     if(/^(RG|QT|SG|MG|PG)\d/.test(m) || kw >= 25 || /diesel/i.test(u.fuel || '')) return 'liquid';
     if(kw && kw <= 26) return 'air';
     return '';
@@ -90,6 +115,7 @@
   function row(u){
     if(!u || u.brand !== 'Generac') return null;
     var kw = Math.round(num(u.kw)), c = cooling(u);
+    if(c === 'pz'){ var p = PZ[kw]; return {cool:'pz', kw:kw, r:p ? Object.assign({}, PZ_R, p) : null, all:PZ_ALL}; }
     if(c === 'air'){ var r = AC[nearestKey(AC, kw)]; return r ? {cool:'air', kw:kw, r:r, all:AC_ALL} : {cool:'air', kw:kw, r:null, all:AC_ALL}; }
     if(c === 'liquid'){ var t = LC[ctrl(u)], r2 = t[nearestKey(t, kw)] || LC.Evolution[kw] || LC.Nexus[kw]; return {cool:'liquid', kw:kw, r:r2 || null, all:LC_ALL, ctrl:ctrl(u)}; }
     return {cool:'', kw:kw, r:null};
@@ -100,6 +126,33 @@
   function value(key, u){
     var x = row(u); if(!x) return null;
     var r = x.r || {}, a = x.all || {}, fu = u.fuel, ev = ctrl(u);
+    if(x.cool === 'pz'){
+      var R = PZ_R, nm = 'Generac Next Gen (PZ200)';
+      switch(key){
+        case 'rotor': return {min:4, max:15, spec:nm + ' rotor: 4–15 Ω (all sizes); ring to ground no continuity'};
+        case 'w1122': return {min:0, max:0.30, spec:nm + ' 11–22 / 33–44: 0–0.30 Ω'};
+        case 'w1144': return {min:0.6, max:1.0, spec:nm + ' 11–44 at the stator terminal block: 0.6–1.0 Ω'};
+        case 'exc': return {min:0.8, max:1.5, spec:nm + ' excitation 2–6: 0.8–1.5 Ω'};
+        case 'outv': return {min:238, max:244, spec:'No load at the MLCB: about 238–244 VAC'};
+        case 'hz': return {min:59, max:61, spec:'59–61 Hz'};
+        case 'gas': return fu === 'LP' ? {min:10, max:12, spec:'Next Gen LP: 10–12 in. w.c. (Port 1 static, Port 2 running); no erratic swings over 2 in.'} : fu === 'NG' ? {min:3.5, max:7, spec:'Next Gen NG: 3.5–7 in. w.c. (Port 1 static, Port 2 running); no erratic swings over 2 in.'} : {spec:'Next Gen: NG 3.5–7 in. w.c., LP 10–12 in. w.c.'};
+        case 'oilpsi': var op = (x.r && x.r.opsi) || 10; return {min:op, spec:'Next Gen: above ' + op + ' psi running (' + (op === 5 ? '459 cc' : '817 / 997 cc') + '). Below that, shut down and call Generac tech support'};
+        case 'flash': return {min:12, max:16, spec:'Wire 4 to battery negative while starting: about 14 V DC (3–4 V = J7 pins / excitation winding; 0 V = internal diodes)'};
+        case 'pwm': return {min:1500, max:2500, spec:'About 2000 Hz on Wire 4 to 0A while running; 0 Hz = controller'};
+        case 'diode': return {min:0.3, max:0.8, spec:'About 0.5 V forward on the diode setting; OL = controller'};
+        case 'sense120': return {min:114, max:126, spec:'Each leg in Field Pro: 120 V ±5%'};
+        case 'wire5': return {max:5, spec:'Under 5 Ω end to end'};
+        case 'ref5': return {min:4.75, max:5.25, spec:'5 V reference with the ECM powered'};
+        case 'sig': return {min:0.5, max:4.5, spec:'Signal 0.5–4.5 V DC with the ECM powered'};
+        case 'can': return {min:50, max:70, spec:'About 60 Ω across CAN-H / CAN-L; about 120 Ω = one terminator / module end open'};
+        case 'ckp': return {min:100, max:200, spec:'Crank / timing sensor: about 100–200 Ω'};
+        case 'etc': return {min:35, max:45, spec:'Throttle / mixer motor: about 35–45 Ω'};
+        case 'gap': return {spec:'Plug gap 0.020 in, 18 ft-lb'};
+        case 'comp': return r.comp ? {spec:nm + ' ' + x.kw + ' kW compression: ' + r.comp} : null;
+        case 'charge': return {min:13, max:14.8, spec:'Running battery voltage about 13.5 V (stator charger about 10 A at 3600 rpm)'};
+      }
+      return null;
+    }
     switch(key){
       case 'rotor': return r.rot ? {min:+(r.rot[0] * 0.9).toFixed(2), max:+(r.rot[1] * 1.1).toFixed(2), spec:'Generac ' + x.kw + ' kW rotor: ' + rng(r.rot, 'Ω') + ' (pass band widened 10% for meter and temperature); to ground = OL'} : null;
       case 'w1122': return r.w ? {min:0, max:+(r.w[1] * 1.5).toFixed(4), spec:'Generac ' + x.kw + ' kW power winding 11–22 / 33–44: ' + rng(r.w, 'Ω') + '. Most meters just show continuity this low; open (OL) = bad'} : null;
@@ -134,7 +187,16 @@
     var r = x.r, a = x.all, L = [];
     function li(k, v){ if(v) L.push('<li><b>' + k + ':</b> ' + v + '</li>'); }
     if(!x.cool){ return '<details class="tg-codes gs-card"><summary>Generac service values</summary><p class="hint">Enter the unit’s rated kW (and the model number) to see the resistance, rotor-amp, fuel and engine values for it.</p></details>'; }
-    if(x.cool === 'air'){
+    if(x.cool === 'pz'){
+      li('Unit', 'Air-cooled Next Gen ' + (x.kw ? x.kw + ' kW' : '') + ', PowerZone 200 controller (Field Pro app)');
+      li('Rotor (all sizes)', '4–15 Ω; ring to ground: no continuity');
+      li('Power winding 11–22 and 33–44', '0–0.30 Ω'); li('11–44 at the stator terminal block', '0.6–1.0 Ω'); li('Excitation 2–6', '0.8–1.5 Ω');
+      if(r){ li('Main breaker', r.mlcb); li('Rated amps (LP)', r.amps + ' A'); li('Engine', r.eng); li('Compression', r.comp); li('Oil with filter', r.oil); li('Oil pressure', 'above ' + r.opsi + ' psi running'); }
+      else L.push('<li>Next Gen sizes: 10, 14, 18, 22, 24, 26, 28 kW.</li>');
+      li('Plug gap', a.plug); li('Output, no load at MLCB', '238–244 VAC, 59–61 Hz; full load about 240 V at 60 Hz');
+      li('Field boost', a.flash); li('AVR PWM', a.pwm); li('Internal diodes', a.diode); li('Sensing', a.sense);
+      li('Gas', a.gas); li('Battery and charging', a.battery); li('ECM sensors and CAN', a.sensors); li('Calibration', a.cal);
+    } else if(x.cool === 'air'){
       li('Unit', 'Air-cooled ' + (x.kw ? x.kw + ' kW' : '') + ' (' + ctrl(u) + ')');
       if(r){
         li('Rotor (slip rings, or Wires 4–0)', rng(r.rot, 'Ω'));
@@ -164,8 +226,8 @@
       li('Temperature', a.hiTemp); li('Battery', a.lowBatt); li('Field flash', a.flash); li('Fixed excitation', a.test4);
     }
     return '<details class="tg-codes gs-card"><summary>Generac service values for this unit</summary><ul>' + L.join('') + '</ul>' +
-      '<p class="hint">Cooling: <select class="gs-cool"><option value="">auto (' + (x.cool === 'air' ? 'air-cooled' : 'liquid-cooled') + ')</option><option value="air"' + (u.cool === 'air' ? ' selected' : '') + '>air-cooled</option><option value="liquid"' + (u.cool === 'liquid' ? ' selected' : '') + '>liquid-cooled</option></select> · From Generac’s diagnostic repair manuals, our wording. New windings at about 68 °F; meters vary. The manual for the exact model wins.</p></details>';
+      '<p class="hint">Unit type: <select class="gs-cool"><option value="">auto (' + ({air:'air-cooled Evolution / Nexus', pz:'Next Gen PZ200', liquid:'liquid-cooled'})[x.cool] + ')</option><option value="air"' + (u.cool === 'air' ? ' selected' : '') + '>air-cooled Evolution / Nexus</option><option value="pz"' + (u.cool === 'pz' ? ' selected' : '') + '>air-cooled Next Gen (PowerZone 200)</option><option value="liquid"' + (u.cool === 'liquid' ? ' selected' : '') + '>liquid-cooled</option></select> · From Generac’s diagnostic repair manuals, our wording. New windings at about 68 °F; meters vary. The manual for the exact model wins.</p></details>';
   }
 
-  window.EA_GENSPEC = {AC:AC, AC_ALL:AC_ALL, LC:LC, LC_ALL:LC_ALL, cooling:cooling, row:row, value:value, card:card};
+  window.EA_GENSPEC = {PZ:PZ, PZ_R:PZ_R, PZ_ALL:PZ_ALL, AC:AC, AC_ALL:AC_ALL, LC:LC, LC_ALL:LC_ALL, cooling:cooling, row:row, value:value, card:card};
 })();

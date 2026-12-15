@@ -391,6 +391,7 @@
     if(t.type === 'info') return 'Recorded';
     var x = /^OL\b|^O\.L|open/i.test(v) ? Infinity : parseFloat(v.replace(/[^0-9.\-]/g, ''));
     if(isNaN(x)) return '';
+    if(t.min == null && t.max == null) return 'Recorded';
     return (t.min == null || x >= t.min) && (t.max == null || x <= t.max) ? 'PASS' : 'FAIL';
   }
   function testsHtml(list, vals){
@@ -399,7 +400,7 @@
       var v = vals[t.k] || '', g = grade(t, v);
       return '<div class="tp" data-k="' + esc(t.k) + '"><div class="tp-h"><b>' + esc(t.l) + '</b><span class="tp-badge ' + (g ? g.toLowerCase() : '') + '">' + (g || '') + '</span></div>' +
         (t.at ? '<div class="tp-at">' + esc(t.at) + '</div>' : '') +
-        (t.type === 'info' && !t.spec ? '' : '<div class="tp-spec">' + (t.type === 'info' ? '' : 'Expected: ') + esc(t.spec || ((t.min != null ? t.min : '') + (t.max != null ? '\u2013' + t.max : '+') + ' ' + (t.u || ''))) + '</div>') +
+        ((t.type === 'info' || (t.type !== 'check' && t.min == null && t.max == null)) && !t.spec ? '' : '<div class="tp-spec">' + (t.type === 'info' ? '' : 'Expected: ') + esc(t.spec || ((t.min != null ? t.min : '') + (t.max != null ? '\u2013' + t.max : '+') + ' ' + (t.u || ''))) + '</div>') +
         (t.type === 'check' ? '<div class="tp-pf"><button type="button" data-pf="PASS" class="' + (v === 'PASS' ? 'on' : '') + '">Pass</button><button type="button" data-pf="FAIL" class="' + (v === 'FAIL' ? 'on' : '') + '">Fail</button></div>' :
           '<div class="tp-in"><input type="text" inputmode="decimal" value="' + esc(v) + '" placeholder="Reading"><span>' + esc(t.u || '') + '</span></div>') + '</div>';
     }).join('') + '<p class="hint">Type OL for an open reading.</p></div>';
