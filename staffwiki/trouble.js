@@ -175,7 +175,7 @@
     $('#tgGo', host).onclick = function(){
       if(!S.job.tech.trim() || !S.job.address.trim()){ $('#tgErr', host).textContent = 'Add your name and the service address.'; return; }
       try{ localStorage.setItem('ea-staff-name', S.job.tech.trim()); }catch(e){}
-      if(INTAKE && !S.intakeDone) intakeScreen(); else go(FLOWS[S.flow].start);
+      if(INTAKE && !S.intakeDone) intakeScreen(); else go(enterBook());
     };
     showGuide(true);
   }
@@ -362,7 +362,7 @@
       S.intakeDone = true;
       P.intake = JSON.parse(JSON.stringify(S.intake)); P.unit = S.unit ? JSON.parse(JSON.stringify(S.unit)) : P.unit; saveP();
       var us = document.querySelector('.tg-unitsec'); if(us) us.replaceWith(unitSection());
-      go(FLOWS[S.flow].start);
+      go(enterBook());
     };
     EA.sendH(); EA.toTop();
   }
@@ -414,6 +414,7 @@
     var num = S.log.length + 1, warned = false;
     host.innerHTML =
       '<div class="tg-top"><button type="button" class="btn quiet" data-back>' + (S.log.length ? '← Previous step' : INTAKE ? '← Equipment photos' : '← Job details') + '</button><span class="tg-tag">Step ' + num + '</span></div>' +
+      (/^glc/.test(S.flow) ? '<p class="tg-codebar">Generac <b>liquid-cooled</b> book: ' + esc(FLOWS[S.flow].title) + '</p>' : '') +
       (S.code ? '<p class="tg-codebar">Chasing <b>' + esc(S.code.brand) + ' code ' + esc(S.code.code) + '</b>: ' + esc(S.code.name) + '</p>' : '') +
       '<div class="tg-step"><h2 class="tg-h">' + esc(n.t) + '</h2>' + (n.d ? '<p class="tg-d">' + n.d + '</p>' : '') +
       (function(){ var nt = noteFor(id), w = nt && nt.warn ? nt.warn : n.warn;
@@ -494,7 +495,7 @@
     $('[data-back]', host).onclick = back;
     if(n.next) $('[data-next]', host).onclick = function(){
       S.log.push({id: S.cur, flow: S.flow, step: 'Finding', result: n.t, reading:'', note:'', photos: [], time: now()});
-      S.flow = n.next; S.chain.push(n.next); S.finding = null; go(FLOWS[n.next].start);
+      S.flow = n.next; S.chain.push(n.next); S.finding = null; go(enterBook());
     };
     $('#tgSend', host).onclick = submit;
     EA.sendH(); EA.toTop();
@@ -563,10 +564,13 @@
       .map(function(x){ return x.l + (x.reading ? ' ' + x.reading : '') + ' (' + x.result.toLowerCase() + ')'; });
     return lead + (ev.length ? 'Testing found: ' + ev.join('; ') + '. ' : '') + 'Conclusion: ' + f.t + '.';
   }
+  // a unit-specific service book can replace a flow (Generac liquid-cooled -> its own tests)
+  function book(fl){ var b = window.EA_FLOW_BOOK && EA_FLOW_BOOK(fl, S && S.unit); return b && FLOWS[b] && b !== fl ? b : null; }
+  function enterBook(){ var b = book(S.flow); if(b){ S.flow = b; if(S.chain[S.chain.length - 1] !== b) S.chain.push(b); } return FLOWS[S.flow].start; }
   // an option can point into another flow as 'flow:step'
   function jump(t){
     var i = String(t).indexOf(':');
-    if(i > 0){ var fl = t.slice(0, i), st = t.slice(i + 1); if(FLOWS[fl]){ S.flow = fl; if(S.chain[S.chain.length - 1] !== fl) S.chain.push(fl); return go(st); } }
+    if(i > 0){ var fl = t.slice(0, i), st = t.slice(i + 1); if(FLOWS[fl]){ var b = book(fl); if(b){ fl = b; st = FLOWS[b].start; } S.flow = fl; if(S.chain[S.chain.length - 1] !== fl) S.chain.push(fl); return go(st); } }
     go(t);
   }
   function back(){

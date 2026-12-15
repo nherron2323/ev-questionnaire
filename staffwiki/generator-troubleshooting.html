@@ -137,6 +137,25 @@
     </ul>
   </div></details>
 
+  <details id="glcv"><summary>Generac liquid-cooled: undervoltage, low or high output</summary><div class="body">
+    <ul>
+      <li>Liquid-cooled Generac (Nexus or Evolution, 22 kW and up). Pick a liquid-cooled controller on the unit screen and every generator test on this page uses the liquid-cooled book: these four tests replace the air-cooled ones automatically.</li>
+      <li>Order: main breaker, fixed excitation reading (display vs meter at TB1), then field flash / DB1 / DB2 / R4, DPE breaker and winding, sensing leads, regulator output, rotor (brushed or brushless), stator, and output under load.</li>
+    </ul>
+  </div></details>
+
+  <details id="glcrun"><summary>Generac liquid-cooled: rough running, overspeed or underspeed</summary><div class="body">
+    <ul><li>Fuel pressure (5–14 in. w.c., under 1 in. change to full load), throttle actuator and mixer, flywheel pickup, ignition and compression.</li></ul>
+  </div></details>
+
+  <details id="glcstart"><summary>Generac liquid-cooled: won’t crank or won’t start</summary><div class="body">
+    <ul><li>Battery and voltage drop, fuses, starter circuit; or fuel supply, Wire 14 run circuit, fuel solenoid, spark.</li></ul>
+  </div></details>
+
+  <details id="glccool"><summary>Generac liquid-cooled: high temperature, low coolant, low oil pressure</summary><div class="body">
+    <ul><li>Coolant level and leaks, radiator airflow and fan, real temperature vs the alarm, low-coolant sensor, oil level and a gauge test.</li></ul>
+  </div></details>
+
   <details id="nostart"><summary>Utility is out but the generator didn't start</summary><div class="body">
     <ul>
       <li>Is the controller in <b>AUTO</b>? OFF or a tripped alarm blocks automatic starts.</li>
@@ -182,16 +201,17 @@
 <footer class="contacts"><span><b>Main</b> · <a href="tel:+18452322135">845.232.2135</a></span></footer>
 <script src="flows-generator.js?v=20261207d"></script>
 <script src="flows-generator-more.js?v=20261207d"></script>
-<script src="flows-generac.js?v=20261215b"></script>
+<script src="flows-generac.js?v=20261215d"></script>
+<script src="flows-generac-lc.js?v=20261215d"></script>
 <script src="../site-visit/gps.js?v=20261207d"></script>
 <script src="plates.js?v=20261207d"></script>
 <script src="tests-generator.js?v=20261215b"></script>
-<script src="generac-specs.js?v=20261215c"></script>
+<script src="generac-specs.js?v=20261215d"></script>
 <script src="plate-ocr.js?v=20261207d"></script>
 <script src="support.js?v=20261207d"></script>
 <script src="parts.js?v=20261207d"></script>
-<script src="trouble.js?v=20261215b"></script>
-<script src="codes-generator.js?v=20261215b"></script>
+<script src="trouble.js?v=20261215d"></script>
+<script src="codes-generator.js?v=20261215d"></script>
 <script src="codes.js?v=20261207d"></script>
 </body>
 </html>

@@ -95,7 +95,12 @@
     hiTemp:'High-temperature alarm (1400) above about 246 °F coolant for 1 s',
     lowBatt:'Low battery warning under 12.1 V for 60 s; Very Low Battery alarm (2751) under 9 V for 60 s',
     flash:'Field flash circuit: about 10 V DC at the flash point during start; 0 V points to the flash wiring / diodes',
-    test4:'Fixed excitation: if the output reads about 60–160 VAC with fixed excitation applied, the rotor and stator are making power and the regulator side is suspect'
+    test4:'Fixed excitation (MLCB open, MANUAL): compare the controller display with the meter on 11/SA\u201344/SB at TB1. Both near zero = field flash; display low with 60\u2013160 V on the meter = DPE circuit; starts high then falls = sensing; both 60\u2013160 V = regulator output (Wires 4\u20131).',
+    r4:'Field flash resistor R4: gaseous 1.6 L / 2.4 L 15 \u03a9, 4.2 L 25 \u03a9, 4.6 L 50 \u03a9, 6.8 L 25 \u03a9 (150 kW 3-phase 50 \u03a9); diesel 10 \u03a9 (\u00b110%). Diodes DB1 / DB2 about 0.4\u20130.5 V forward, OL reverse.',
+    oil:'Oil pressure about 58\u201390 psi running. Switch output 0 V cranking, about 5 V at speed above 10 psi.',
+    comp:'Compression standard about 160 psi, minimum about 120 psi at 350 rpm; cylinders within 15 psi.',
+    mpu:'Flywheel pickup 700\u20131100 \u03a9. AC output: 1.5 / 1.6 L about 7 V (3600 rpm); 2.4 L about 3 V (1800) or 7 V (3600); 4.2 L about 6 V; 4.6 / 6.8 L and diesel about 5 V (\u00b10.3 V).',
+    parts:'Actuator about 3 V DC supply, coil about 2.8 \u03a9 (\u00b115%). Main fuel solenoid about 15 \u03a9, cold-start about 6.7 \u03a9, air/fuel solenoid about 27 \u03a9, starter contactor about 4.6 \u03a9, transfer relay about 110 \u03a9, O2 heater about 5.4 \u03a9. DC charge current to the battery 50 mA\u20132.5 A.'
   };
 
   function num(v){ var m = String(v == null ? '' : v).match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; }
@@ -169,7 +174,7 @@
         if(fu === 'LP') return {min:10, max:12, spec:'Generac air-cooled LP: 10–12 in. w.c. at the inlet, cranking and under load'};
         if(fu === 'NG') return ev === 'Nexus' ? {min:5, max:7, spec:'Generac Nexus NG: 5–7 in. w.c. at the inlet, cranking and under load'} : {min:3.5, max:7, spec:'Generac Evolution NG: 3.5–7 in. w.c. at the inlet, cranking and under load'};
         return {spec:'Generac air-cooled: NG 3.5–7 in. w.c. (Evolution) or 5–7 (Nexus); LP 10–12 in. w.c. Set the fuel on the unit screen to grade it.'};
-      case 'oilpsi': return x.cool === 'air' ? {min:30, max:45, spec:'Generac air-cooled: about 35–40 psi running. Under about 4.5 psi, shut it down: lubrication problem'} : {min:10, spec:'Liquid-cooled: well above 10 psi at rated speed (low-oil alarm trips near 8 psi); see the engine manual'};
+      case 'oilpsi': return x.cool === 'air' ? {min:30, max:45, spec:'Generac air-cooled: about 35–40 psi running. Under about 4.5 psi, shut it down: lubrication problem'} : {min:58, max:90, spec:'Liquid-cooled: about 58\u201390 psi running (switch closes the alarm below about 10 psi)'};
       case 'w86': return x.cool === 'air' ? {min:2.8, max:3.8, spec:'About 3.3 V DC from Wire 86 to ground with Wire 86 off the switch'} : null;
       case 'fs': return x.cool === 'air' ? {min:13, max:31, spec:'Generac fuel solenoid: FS1 about 15–16 Ω, FS2 about 29 Ω'} : null;
       case 'stepper': return x.cool === 'air' ? {min:9, max:12, spec:'Evolution stepper, red to orange: about 10–11 Ω; red to ground OL'} : null;
@@ -226,7 +231,7 @@
         if(r.exf) li('Brushless exciter field / armature', rng(r.exf, 'Ω') + ' / ' + rng(r.exa, 'Ω'));
       } else L.push('<li>No winding table for ' + (x.kw || '?') + ' kW in our list (3-phase values are in the manual).</li>');
       li('Gas at the regulator inlet', '5–14 in. w.c. ' + a.gasDev);
-      li('Temperature', a.hiTemp); li('Battery', a.lowBatt); li('Field flash', a.flash); li('Fixed excitation', a.test4);
+      li('Temperature', a.hiTemp); li('Battery', a.lowBatt); li('Field flash', a.flash); li('Fixed excitation', a.test4); li('Flash resistor and diodes', a.r4); li('Oil', a.oil); li('Compression', a.comp); li('Magnetic pickup', a.mpu); li('Engine parts', a.parts); L.push('<li><b>Step-by-step:</b> on this unit the guide uses the liquid-cooled tests automatically.</li>');
     }
     return '<details class="tg-codes gs-card"><summary>Generac service values for this unit</summary><ul>' + L.join('') + '</ul>' +
       '<p class="hint">Unit type: <select class="gs-cool"><option value="">' + (u.series ? 'from the controller' : 'auto') + ' (' + ({air:'air-cooled Evolution / Nexus', pz:'Next Gen PZ200', liquid:'liquid-cooled'})[x.cool] + ')</option><option value="air"' + (u.cool === 'air' ? ' selected' : '') + '>air-cooled Evolution / Nexus</option><option value="pz"' + (u.cool === 'pz' ? ' selected' : '') + '>air-cooled Next Gen (PowerZone 200)</option><option value="liquid"' + (u.cool === 'liquid' ? ' selected' : '') + '>liquid-cooled</option></select> · From Generac’s diagnostic repair manuals, our wording. New windings at about 68 °F; meters vary. The manual for the exact model wins.</p></details>';
