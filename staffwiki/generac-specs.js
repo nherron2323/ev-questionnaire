@@ -99,15 +99,18 @@
   };
 
   function num(v){ var m = String(v == null ? '' : v).match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; }
+  // The controller decides the value set; kW alone never does (Next Gen and Evolution share 10–26 kW sizes).
   function cooling(u){
     if(!u) return '';
     if(u.cool) return u.cool;
-    if(/liquid/i.test(u.series || '')) return 'liquid';
-    if(/PZ200|PowerZone|Next ?Gen/i.test(u.series || '')) return 'pz';
+    var sr = String(u.series || '');
+    if(/liquid/i.test(sr)) return 'liquid';
+    if(/PZ200|PowerZone|Next ?Gen/i.test(sr)) return 'pz';
+    if(/Evolution|Nexus/i.test(sr)) return 'air';
+    if(/Gen ?[123]/i.test(sr)) return '';   // pre-Nexus: not covered by these manuals
+    // no controller picked: only clear-cut cases
     var m = String(u.model || '').toUpperCase().replace(/\s+/g, ''), kw = num(u.kw);
-    if(kw === 18 || kw === 28) return 'pz';
-    if(/^(RG|QT|SG|MG|PG)\d/.test(m) || kw >= 25 || /diesel/i.test(u.fuel || '')) return 'liquid';
-    if(kw && kw <= 26) return 'air';
+    if(/^(RG|QT|SG|MG|PG)\d/.test(m) || kw >= 30 || /diesel/i.test(u.fuel || '')) return 'liquid';
     return '';
   }
   function ctrl(u){ var s = String((u && (u.series || u.controller)) || '') + ' ' + String((u && u.model) || ''); return /nexus/i.test(s) ? 'Nexus' : 'Evolution'; }
@@ -186,7 +189,7 @@
     var x = row(u); if(!x) return '';
     var r = x.r, a = x.all, L = [];
     function li(k, v){ if(v) L.push('<li><b>' + k + ':</b> ' + v + '</li>'); }
-    if(!x.cool){ return '<details class="tg-codes gs-card"><summary>Generac service values</summary><p class="hint">Enter the unit’s rated kW (and the model number) to see the resistance, rotor-amp, fuel and engine values for it.</p></details>'; }
+    if(!x.cool){ var pre = /Gen ?[123]/i.test(u.series || ''); return '<details class="tg-codes gs-card"' + (pre ? '' : ' open') + '><summary>Generac service values</summary><p class="hint">' + (pre ? 'Pre-Nexus (Gen 1\u20133) controllers aren\u2019t covered by the manuals we have. Use the unit\u2019s own manual.' : '<b>Pick the controller on the unit screen</b> (Evolution, Nexus, PowerZone PZ200 or liquid-cooled). Next Gen and Evolution come in the same kW sizes but have different values, so kW alone isn\u2019t enough. Or choose here:') + '</p>' + (pre ? '' : '<p class="hint"><select class="gs-cool"><option value="">pick the unit type</option><option value="air">air-cooled Evolution / Nexus</option><option value="pz">air-cooled Next Gen (PowerZone 200)</option><option value="liquid">liquid-cooled</option></select></p>') + '</details>'; }
     if(x.cool === 'pz'){
       li('Unit', 'Air-cooled Next Gen ' + (x.kw ? x.kw + ' kW' : '') + ', PowerZone 200 controller (Field Pro app)');
       li('Rotor (all sizes)', '4–15 Ω; ring to ground: no continuity');
@@ -226,7 +229,7 @@
       li('Temperature', a.hiTemp); li('Battery', a.lowBatt); li('Field flash', a.flash); li('Fixed excitation', a.test4);
     }
     return '<details class="tg-codes gs-card"><summary>Generac service values for this unit</summary><ul>' + L.join('') + '</ul>' +
-      '<p class="hint">Unit type: <select class="gs-cool"><option value="">auto (' + ({air:'air-cooled Evolution / Nexus', pz:'Next Gen PZ200', liquid:'liquid-cooled'})[x.cool] + ')</option><option value="air"' + (u.cool === 'air' ? ' selected' : '') + '>air-cooled Evolution / Nexus</option><option value="pz"' + (u.cool === 'pz' ? ' selected' : '') + '>air-cooled Next Gen (PowerZone 200)</option><option value="liquid"' + (u.cool === 'liquid' ? ' selected' : '') + '>liquid-cooled</option></select> · From Generac’s diagnostic repair manuals, our wording. New windings at about 68 °F; meters vary. The manual for the exact model wins.</p></details>';
+      '<p class="hint">Unit type: <select class="gs-cool"><option value="">' + (u.series ? 'from the controller' : 'auto') + ' (' + ({air:'air-cooled Evolution / Nexus', pz:'Next Gen PZ200', liquid:'liquid-cooled'})[x.cool] + ')</option><option value="air"' + (u.cool === 'air' ? ' selected' : '') + '>air-cooled Evolution / Nexus</option><option value="pz"' + (u.cool === 'pz' ? ' selected' : '') + '>air-cooled Next Gen (PowerZone 200)</option><option value="liquid"' + (u.cool === 'liquid' ? ' selected' : '') + '>liquid-cooled</option></select> · From Generac’s diagnostic repair manuals, our wording. New windings at about 68 °F; meters vary. The manual for the exact model wins.</p></details>';
   }
 
   window.EA_GENSPEC = {PZ:PZ, PZ_R:PZ_R, PZ_ALL:PZ_ALL, AC:AC, AC_ALL:AC_ALL, LC:LC, LC_ALL:LC_ALL, cooling:cooling, row:row, value:value, card:card};
