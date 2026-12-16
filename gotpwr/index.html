@@ -209,7 +209,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 const PRICE = {
   air:    {label:'Air-cooled',    start:99,  month:34.99, year:312},    // year: annual plan, one visit. null hides the annual plan
   liquid: {label:'Liquid-cooled', start:150, month:55.99, year:null},
-  hardware:500,     // monitoring hardware without the 5-year term
+  hardware:500,     // monitoring hardware, one-time: monthly plan without the 5-year term, or yearly plan (there it includes the first year of monitoring)
   yearCompare:'Typical national cost: $200 to $600 a year (Modernize)',   // shown in the yearly box; source: modernize.com/generators/standby-generator-maintenance-cost, checked 12/16/2026. '' hides it
   monYear:129,      // annual plan: optional remote monitoring, per year (not included in the plan price)
   yearDeposit:50,   // annual plan: deposit, applied to the first visit
@@ -352,13 +352,19 @@ function calc() {
       `After ${yrs} years it continues month to month until you or we cancel in writing at least 10 days before the next billing date.`);
     return {L, K, name:'Monthly plan', yrs, sum:`${money(due)} to start, then ${money(p.month)}/month (${yrs}-year plan), plus tax`};
   }
-  const tot = p.year + (mon === 'wifi' ? PRICE.monYear : 0);
+  const buy = mon === 'ybuy', mo = mon === 'yhave' || buy;
+  const later = p.year + (mo ? PRICE.monYear : 0), first = p.year + (buy ? PRICE.hardware : mo ? PRICE.monYear : 0);
+  const dep = `Includes a ${money(PRICE.yearDeposit)} deposit toward your first visit`;
   L.push(['Yearly maintenance', 'One visit a year', money(p.year)]);
-  if (mon === 'wifi') L.push(['Remote monitoring', 'Optional add-on, per year', money(PRICE.monYear)]);
-  L.push(['Total per year', `Includes a ${money(PRICE.yearDeposit)} deposit toward your first visit`, money(tot) + ' + tax', 1]);
-  K.push(`This is a yearly plan: ${money(tot)} a year, plus tax. A ${money(PRICE.yearDeposit)} deposit is due to start and goes toward your first visit.`,
-    `It renews automatically every year at this rate until you or we cancel in writing at least 10 days before the next billing date.`);
-  return {L, K, name:'Yearly plan', yrs:1, sum:`${money(tot)} per year, plus tax (${money(PRICE.yearDeposit)} deposit)`};
+  if (buy) L.push(['Monitoring hardware, installed', 'One-time. Includes your first year of monitoring', money(PRICE.hardware)]);
+  else if (mo) L.push(['Remote monitoring', 'Optional add-on, per year. Uses your existing hardware', money(PRICE.monYear)]);
+  if (buy) L.push(['First year', dep, money(first) + ' + tax', 1], ['Each year after', `Maintenance ${money(p.year)} + monitoring ${money(PRICE.monYear)}`, money(later) + ' + tax', 1]);
+  else L.push(['Total per year', dep, money(later) + ' + tax', 1]);
+  const price = buy ? `${money(first)} the first year, then ${money(later)} a year` : `${money(later)} a year`;
+  K.push(`This is a yearly plan: ${price}, plus tax. A ${money(PRICE.yearDeposit)} deposit is due to start and goes toward your first visit.`,
+    `It renews automatically every year at ${money(later)} plus tax until you or we cancel in writing at least 10 days before the next billing date.`);
+  if (mo && !buy) K.push(`The ${money(PRICE.monYear)} a year doesn't include monitoring hardware. If your generator turns out to need it, it's ${money(PRICE.hardware)}, which covers the first year of monitoring.`);
+  return {L, K, name:'Yearly plan', yrs:1, sum:`${price}, plus tax (${money(PRICE.yearDeposit)} deposit)`};
 }
 function commonTerms() { return ['Nothing is charged today. We check your photos, then send you a secure link for payment. Your plan starts once that is done.',
   'The price is for the type of generator shown above. If yours turns out to be different, we send you a new quote to approve first.',
@@ -369,7 +375,8 @@ function draw() {
   const monL = plan === 'month'
     ? [{v:'free', h:`<b>Free monitoring hardware</b><small>With a ${PRICE.termFree}-year plan. A ${money(PRICE.hardware)} value.</small>`}, {v:'have', h:`<b>I already have monitoring</b><small>We connect it to our team. ${PRICE.termStd}-year plan.</small>`},
        {v:'buy', h:`<b>Buy the hardware for ${money(PRICE.hardware)}</b><small>${PRICE.termStd}-year plan.</small>`}, {v:'none', h:`<b>No monitoring</b><small>${PRICE.termStd}-year plan.</small>`}]
-    : [{v:'wifi', h:`<b>Add remote monitoring, ${money(PRICE.monYear)} a year</b><small>Optional. Not included in the yearly plan price.</small>`}, {v:'none', h:'<b>No monitoring</b>'}];
+    : [{v:'none', h:'<b>No monitoring</b>'}, {v:'yhave', h:`<b>Monitoring only, ${money(PRICE.monYear)} a year</b><small>My generator already has monitoring hardware.</small>`},
+       {v:'ybuy', h:`<b>Hardware and monitoring, ${money(PRICE.hardware)}</b><small>My generator needs the hardware. Includes the first year of monitoring, then ${money(PRICE.monYear)} a year.</small>`}];
   if (!monL.some(m => m.v === mon)) mon = plan === 'month' ? 'free' : 'none';
   $('plans').innerHTML = radios('plan', [{v:'month', h:`<small>Monthly plan</small><b class="p">${money(p.month)} a month</b><small>${money(p.start)} to start, which covers your first visit. ${PRICE.termStd}- or ${PRICE.termFree}-year plan, monitoring service included.</small>`}]
     .concat(p.year ? [{v:'year', h:`<small>Yearly plan</small><b class="p">${money(p.year)} a year</b><small>One visit a year. No multi-year commitment. Monitoring is optional and costs extra.</small>${PRICE.yearCompare ? `<small style="margin-top:6px;color:var(--ink)">${PRICE.yearCompare}</small>` : ''}`}] : []), plan, 'plan');
@@ -449,7 +456,7 @@ $('approve').addEventListener('click', async () => {
   if (!ok1 || !ok2) return;
   const b = $('approve'); b.disabled = true; b.textContent = 'Sending your approval…';
   const c = calc(), when = new Date().toLocaleString('en-US', {dateStyle:'long', timeStyle:'short', timeZone:'America/New_York'}) + ' ET';
-  const monName = {free:`Free hardware, ${PRICE.termFree}-year plan`, have:'Already has monitoring: connect it', buy:`Buying hardware, ${money(PRICE.hardware)}`, wifi:`Added to yearly plan, ${money(PRICE.monYear)}/year`, none:'Declined'}[mon];
+  const monName = {free:`Free hardware, ${PRICE.termFree}-year plan`, have:'Already has monitoring: connect it', buy:`Buying hardware, ${money(PRICE.hardware)}`, yhave:`Monitoring only, ${money(PRICE.monYear)}/year (customer says hardware is already installed: verify)`, ybuy:`Hardware ${money(PRICE.hardware)} incl. first year of monitoring, then ${money(PRICE.monYear)}/year`, none:'Declined'}[mon];
   approved = {...c, when, sign:val('sign'), monName, unit:unitText(), type:pick('size') === 'unsure' ? 'Air-cooled price, type to be confirmed' : P().label, d:details(), terms:c.K.concat(commonTerms())};
   let file = []; try { const pdf = makePdf(); if (pdf) file = [['approved_quote', pdf.output('blob'), REF+'-approved-quote.pdf']]; } catch(e) {}
   await leadSent;
