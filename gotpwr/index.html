@@ -168,9 +168,10 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
   </div>
   <fieldset><legend>What kind of generator is it?</legend><div class="opts" id="size">
     <label class="opt"><input type="radio" name="size" value="air"><span><b>Air-cooled, up to 28 kW</b><small>Most homes. No radiator and no coolant.</small></span></label>
-    <label class="opt"><input type="radio" name="size" value="liquid"><span><b>Liquid-cooled, up to 48 kW</b><small>Natural gas or propane. A larger cabinet with a radiator and coolant, like a car.</small></span></label>
-    <label class="opt"><input type="radio" name="size" value="diesel"><span><b>Diesel, up to 48 kW</b><small>Runs on diesel fuel from a tank.</small></span></label>
-    <label class="opt"><input type="radio" name="size" value="custom"><span><b>Over 48 kW, any fuel</b><small>We'll price this one for you.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="liquid"><span><b>Liquid-cooled, up to 60 kW</b><small>Natural gas or propane. A larger cabinet with a radiator and coolant, like a car.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="diesel"><span><b>Diesel, up to 150 kW</b><small>Runs on diesel fuel from a tank.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="large"><span><b>Liquid-cooled, 61 to 150 kW</b><small>Natural gas or propane. Very large homes, farms and businesses.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="custom"><span><b>Over 150 kW, any fuel</b><small>We'll price this one for you.</small></span></label>
     <label class="opt"><input type="radio" name="size" value="unsure"><span><b>Not sure</b><small>We'll show the air-cooled price and confirm it from your photos.</small></span></label>
   </div><p class="hint" id="sizeMsg" role="status"></p></fieldset>
   <fieldset><legend>When was it last serviced?</legend><div class="opts two">
@@ -229,7 +230,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 const PRICE = {
   air:    {label:'Air-cooled',    start:99,  month:34.99, year:312},    // year: annual plan, one visit. null hides the annual plan
   liquid: {label:'Liquid-cooled', start:150, month:55.99, year:null},
-  dieselAdd:0.40,   // diesel = liquid-cooled plan prices + 40% (monitoring hardware is not marked up)
+  dieselAdd:0.40,   // diesel (any size) and gas units over 60 kW = liquid-cooled plan prices + 40% (monitoring hardware is not marked up). Size limits are in type() in models.js
   hardware:500,     // monitoring hardware, one-time: monthly plan without the 5-year term, or yearly plan (there it includes the first year of monitoring)
   yearCompare:'Typical national cost: $200 to $600 a year (Modernize)',   // shown in the yearly box; source: modernize.com/generators/standby-generator-maintenance-cost, checked 12/16/2026. '' hides it
   monYear:129,      // annual plan: optional remote monitoring, per year (not included in the plan price)
@@ -306,7 +307,7 @@ const touched = new Set(); ['brand','model','serial'].forEach(i => $(i).addEvent
 document.querySelectorAll('input[name=size]').forEach(r => r.addEventListener('click', () => touched.add('size')));
 let plate = {}, readNo = 0, quoted = false, gps = '';
 function say(t, ok) { ['plateStatus','plateStatus2'].forEach(i => { $(i).hidden = !t; $(i).textContent = t; $(i).classList.toggle('ok', !!ok); }); }
-const TYPE = {air:'air-cooled', liquid:'liquid-cooled', diesel:'diesel', custom:'over 48 kW'};
+const TYPE = {air:'air-cooled', liquid:'liquid-cooled', diesel:'diesel', large:'liquid-cooled over 60 kW', custom:'over 150 kW'};
 const monthYear = d => d ? new Date(+d.slice(0,4), +d.slice(5,7)-1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'}) : '';
 function known() {   // what the model number in the box is, from the makers' model lists
   const v = val('model'), M = window.GP_MODELS; if (!M || !v) return null;
@@ -387,7 +388,8 @@ document.querySelectorAll('#s3 input[type=radio]').forEach(r => r.addEventListen
 let plan = 'month', mon = 'free';
 const up40 = x => Math.round(x * (1 + PRICE.dieselAdd) * 100) / 100;
 const DIESEL = {label:'Diesel', start:up40(PRICE.liquid.start), month:up40(PRICE.liquid.month), year:null};
-const P = () => ({liquid:PRICE.liquid, diesel:DIESEL})[pick('size')] || PRICE.air;
+const LARGE = {...DIESEL, label:'Liquid-cooled, over 60 kW'};
+const P = () => ({liquid:PRICE.liquid, diesel:DIESEL, large:LARGE})[pick('size')] || PRICE.air;
 const radios = (name, list, cur, cls) => list.map(o => `<label class="opt ${cls||''}"><input type="radio" name="${name}" value="${o.v}"${o.v===cur?' checked':''}><span>${o.h}</span></label>`).join('');
 function calc() {
   const p = P(), L = [], K = [];
@@ -470,7 +472,7 @@ $('n3').addEventListener('click', () => {
   $('priced').hidden = custom; $('customBox').hidden = !custom;
   $('qTitle').textContent = custom ? "We'll send you a quote" : 'Your maintenance quote';
   $('qLead').textContent = custom ? '' : s === 'unsure' ? 'This is our air-cooled price, which fits most homes. We will confirm it from your photos.' : 'Good for the generator below.';
-  $('unitBox').innerHTML = `<b>${esc(unitText())}</b><small>${custom ? 'Over 48 kW' : s === 'unsure' ? 'Type to be confirmed' : P().label}${val('serial') ? ' · Serial '+esc(val('serial')) : ''}</small><small>${esc(val('addr'))}, ${esc(val('town'))} ${esc(val('zip'))}</small>${billing() ? `<small>Bill to: ${esc(billing())}</small>` : ''}`;
+  $('unitBox').innerHTML = `<b>${esc(unitText())}</b><small>${custom ? 'Over 150 kW' : s === 'unsure' ? 'Type to be confirmed' : P().label}${val('serial') ? ' · Serial '+esc(val('serial')) : ''}</small><small>${esc(val('addr'))}, ${esc(val('town'))} ${esc(val('zip'))}</small>${billing() ? `<small>Bill to: ${esc(billing())}</small>` : ''}`;
   if (!custom) draw();
   show(4); sendLead(custom);
   if (!window.jspdf) script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(() => {});
@@ -490,7 +492,7 @@ function scanReport() {   // for the office: what the photo said, and anything t
 }
 function details() { return {
   Reference:REF, Name:val('name'), Phone:val('phone'), 'OK to text':$('sms').checked ? 'Yes' : 'No', 'Customer email':val('email'), Address:`${val('addr')}, ${val('town')} ${val('zip')}`, 'Billing address':billing() || 'Same as the generator address',
-  Brand:val('brand') || '-', Model:val('model') || '-', 'Serial number':val('serial') || '-', 'Generator type':{air:'Air-cooled, up to 28 kW',liquid:'Liquid-cooled, up to 48 kW',diesel:'Diesel, up to 48 kW',custom:'Over 48 kW: NEEDS A CUSTOM QUOTE',unsure:'NOT SURE: check photos'}[pick('size')],
+  Brand:val('brand') || '-', Model:val('model') || '-', 'Serial number':val('serial') || '-', 'Generator type':{air:'Air-cooled, up to 28 kW',liquid:'Liquid-cooled, up to 60 kW',diesel:'Diesel, up to 150 kW',large:'Liquid-cooled, 61 to 150 kW',custom:'Over 150 kW: NEEDS A CUSTOM QUOTE',unsure:'NOT SURE: check photos'}[pick('size')],
   'Size':kwNow() ? kwNow() + ' kW' : '-', ...scanReport(), ...(gps ? {'GPS point':gps} : {}),
   'Last serviced':pick('last'), 'Working normally':pick('works') + (pick('works').startsWith('NO') && val('prob') ? ': ' + val('prob') : ''), Photos:noPhotos && !photos.plate ? 'NONE: ask the customer for photos' : 'Attached to the first email for this reference', Source:SRC }; }
 async function post(subject, fields, files) {

@@ -21,7 +21,7 @@ window.GP_MODELS = (function(){
   var BS_LIQ = {25:'076107 076180'};
   function flip(t){ var o = {}; Object.keys(t).forEach(function(k){ t[k].split(' ').forEach(function(m){ o[m] = +k; }); }); return o; }
   var G = flip(GEN), B = flip(BS), BL = flip(BS_LIQ);
-  function type(kw, cool, fuel){ return kw > 48 ? 'custom' : fuel === 'Diesel' ? 'diesel' : cool === 'liquid' ? 'liquid' : 'air'; }
+  function type(kw, cool, fuel){ return kw > 150 ? 'custom' : fuel === 'Diesel' ? 'diesel' : kw > 60 ? 'large' : cool === 'liquid' ? 'liquid' : 'air'; }
   function out(o){ o.type = type(o.kw, o.cool, o.fuel); o.known = true; return o; }
   var DIG = {O:'0', Q:'0', D:'0', I:'1', L:'1', Z:'2', S:'5', B:'8', T:'7', A:'4'};
   function digits(s){ return s.replace(/[OQDILZSBTA]/g, function(c){ return DIG[c]; }); }
@@ -42,6 +42,7 @@ window.GP_MODELS = (function(){
     if(c && (G[c.core] || AIR.indexOf(' ' + c.core + ' ') >= 0)) return out({brand:'Generac', model:(c.old ? '0' + c.core + (c.rev ? '-' + c.rev : '') : +c.core < 6000 ? '00' + c.core + (c.rev ? '-' + c.rev : '') : 'G00' + c.core + (c.rev.length === 2 ? '-' : '') + c.rev), kw:G[c.core] || 0, cool:'air', fuel:'NG / LP', line:NEXT.indexOf(' ' + c.core + ' ') >= 0 ? 'Next Generation' : ''});
     if((m = s.match(/^([RQSHMP][GTD])(0\d{2}|1\d{2})(\d{2,3})?[A-Z]{0,6}(?:-\w+)?$/)) && (kw = +m[2]) >= 15) return out({brand:'Generac', model:s, kw:kw, cool:'liquid', fuel:m[1] === 'RD' ? 'Diesel' : 'NG / LP', line:'Protector / liquid-cooled'});
     if((m = s.match(/^(\d{1,3}(?:\.5)?)(RESV|RESCL|RESC|RESAL|RESA|RESL|RES|RCAL|RCA|RCL[A-C]?)(?:-\w+)*$/)) && (kw = +m[1]) >= 6 && kw <= 150) return out({brand:'Kohler', model:s, kw:kw, cool:/RCL/.test(m[2]) || kw > 26 ? 'liquid' : 'air', fuel:'NG / LP', line:''});
+    if((m = s.match(/^(?:KG(\d{2,3})R|(\d{2,3})ERESC)\w*$/))) return out({brand:'Kohler', model:s, kw:+(m[1] || m[2]), cool:'liquid', fuel:'NG / LP', line:''});
     if((m = s.match(/^(\d{2,3})(REOZ|ROZ)\w*$/))) return out({brand:'Kohler', model:s, kw:+m[1], cool:'liquid', fuel:'Diesel', line:''});
     if((m = s.match(/^RS(\d{2,3})(A|AC|AE|ACE)?$/)) && (kw = +m[1]) >= 12) return out({brand:'Cummins', model:s, kw:kw, cool:m[2] || kw <= 20 ? 'air' : 'liquid', fuel:'NG / LP', line:'QuietConnect'});
     if((m = s.match(/^C(\d{2,3})N6(H?)C?$/))) return out({brand:'Cummins', model:s, kw:+m[1], cool:m[2] ? 'air' : 'liquid', fuel:'NG / LP', line:'QuietConnect'});

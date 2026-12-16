@@ -99,10 +99,10 @@ window.GPScan = (function(){
     if(best) R.model = best.v;
     if(hit){ R.kw = hit.kw || aKw; R.cool = hit.cool; R.fuel = hit.fuel; R.line = hit.line; R.matched = true; }
     else {
-      var pk = +top(P.map(function(p){ return p.kw; })) || 0, k = pk >= 6 && pk <= 150 ? pk : aKw;
+      var pk = +top(P.map(function(p){ return p.kw; })) || 0, k = pk >= 6 && pk <= 600 ? pk : aKw;
       if(k){ R.kw = k; R.fuel = P.some(function(p){ return p.diesel; }) ? 'Diesel' : ''; R.cool = R.fuel === 'Diesel' || k > 28 ? 'liquid' : best && best.x.core || k <= 20 ? 'air' : ''; }
     }
-    if(hit || R.kw && (R.cool || R.kw > 48)) R.type = M.type(R.kw, R.cool, R.fuel);
+    if(hit || R.kw && (R.cool || R.kw > 60)) R.type = M.type(R.kw, R.cool, R.fuel);
     var second = known[1]; R.sureModel = !!hit && (best.n >= 2 || best.w >= 40) && (!second || best.w >= second.w*2);
     R.ampsAgree = !!(hit && hit.kw && aKw && Math.abs(hit.kw - aKw) <= 1);
     if(st[0]){ R.serial = st[0].v; R.sureSerial = st[0].w >= 40 || st[0].n >= 2 && (!st[1] || st[0].w >= st[1].w*2); R.altSerials = st.slice(1, 3).filter(function(e){ return e.w >= st[0].w*.25; }).map(function(e){ return e.v; }); }
