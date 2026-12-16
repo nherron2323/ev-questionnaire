@@ -149,8 +149,9 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
   </div>
   <fieldset><legend>What kind of generator is it?</legend><div class="opts" id="size">
     <label class="opt"><input type="radio" name="size" value="air"><span><b>Air-cooled, up to 28 kW</b><small>Most homes. No radiator and no coolant.</small></span></label>
-    <label class="opt"><input type="radio" name="size" value="liquid"><span><b>Liquid-cooled, up to 48 kW</b><small>A larger cabinet with a radiator and coolant, like a car.</small></span></label>
-    <label class="opt"><input type="radio" name="size" value="custom"><span><b>Over 48 kW, or diesel</b><small>We'll price this one for you.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="liquid"><span><b>Liquid-cooled, up to 48 kW</b><small>Natural gas or propane. A larger cabinet with a radiator and coolant, like a car.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="diesel"><span><b>Diesel, up to 48 kW</b><small>Runs on diesel fuel from a tank.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="custom"><span><b>Over 48 kW, any fuel</b><small>We'll price this one for you.</small></span></label>
     <label class="opt"><input type="radio" name="size" value="unsure"><span><b>Not sure</b><small>We'll show the air-cooled price and confirm it from your photos.</small></span></label>
   </div></fieldset>
   <fieldset><legend>When was it last serviced?</legend><div class="opts two">
@@ -189,7 +190,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
     <button class="go big" type="button" id="approve">Approve my quote</button>
     <p class="hint" style="text-align:center">You won't be charged now.</p>
   </div>
-  <div id="customBox" hidden><p>Larger and diesel units vary too much for a standard price. We'll look at your details and send you a written quote.</p></div>
+  <div id="customBox" hidden><p>Larger units vary too much for a standard price. We'll look at your details and send you a written quote.</p></div>
   <div class="nav"><button class="alt" type="button" data-back="3">Back</button><a class="btn alt" href="tel:+18452322135">Call 845.232.2135</a></div>
 </section>
 
@@ -209,6 +210,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 const PRICE = {
   air:    {label:'Air-cooled',    start:99,  month:34.99, year:312},    // year: annual plan, one visit. null hides the annual plan
   liquid: {label:'Liquid-cooled', start:150, month:55.99, year:null},
+  dieselAdd:0.40,   // diesel = liquid-cooled plan prices + 40% (monitoring hardware is not marked up)
   hardware:500,     // monitoring hardware, one-time: monthly plan without the 5-year term, or yearly plan (there it includes the first year of monitoring)
   yearCompare:'Typical national cost: $200 to $600 a year (Modernize)',   // shown in the yearly box; source: modernize.com/generators/standby-generator-maintenance-cost, checked 12/16/2026. '' hides it
   monYear:129,      // annual plan: optional remote monitoring, per year (not included in the plan price)
@@ -291,7 +293,8 @@ function kwOf(r) {
 }
 function sizeOf(r) {
   const kw = kwOf(r);
-  if (r.fuel === 'Diesel' || kw > 48) return 'custom';
+  if (kw > 48) return 'custom';
+  if (r.fuel === 'Diesel') return 'diesel';
   if (/^(RG|QT|SG|MG|PG)\d/i.test(r.model || '') || kw > 28) return 'liquid';
   return kw >= 6 ? 'air' : '';
 }
@@ -335,7 +338,9 @@ document.querySelectorAll('#s3 input[type=radio]').forEach(r => r.addEventListen
 
 /* ---------- the quote ---------- */
 let plan = 'month', mon = 'free';
-const P = () => pick('size') === 'liquid' ? PRICE.liquid : PRICE.air;
+const up40 = x => Math.round(x * (1 + PRICE.dieselAdd) * 100) / 100;
+const DIESEL = {label:'Diesel', start:up40(PRICE.liquid.start), month:up40(PRICE.liquid.month), year:null};
+const P = () => ({liquid:PRICE.liquid, diesel:DIESEL})[pick('size')] || PRICE.air;
 const radios = (name, list, cur, cls) => list.map(o => `<label class="opt ${cls||''}"><input type="radio" name="${name}" value="${o.v}"${o.v===cur?' checked':''}><span>${o.h}</span></label>`).join('');
 function calc() {
   const p = P(), L = [], K = [];
@@ -393,7 +398,7 @@ function draw() {
 }
 function redraw(n) { $('agree').checked = false; draw(); document.querySelector(`input[name=${n}]:checked`).focus({preventScroll:true}); }   // new choice, new consent
 
-const VISIT = [['Engine', ['Change the oil and oil filter','Check spark plugs and ignition wires','Tighten valve covers, lubricate governor linkage','Look for oil leaks']],
+const VISIT = [['Engine', ['Change the oil and oil filter','Check spark plugs and ignition wires (not on diesel units)','Tighten valve covers, lubricate governor linkage','Look for oil leaks']],
   ['Running tests', ['Start the generator and test its safety shutdowns','Check voltage and frequency','Check the battery charger','Check the exercise clock and time delays','Record engine hours, listen for unusual noise and vibration']],
   ['Before we leave', ['Confirm the breaker is on and the unit is in automatic','Check the area for debris and obstructions']]];
 $('visit').innerHTML = VISIT.map(v => `<p style="margin:8px 0 2px"><b>${v[0]}</b></p><ul>${v[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join('') + '<p class="hint">Where accessible and applicable to your unit.</p>';
@@ -417,7 +422,7 @@ $('n3').addEventListener('click', () => {
   $('priced').hidden = custom; $('customBox').hidden = !custom;
   $('qTitle').textContent = custom ? "We'll send you a quote" : 'Your maintenance quote';
   $('qLead').textContent = custom ? '' : s === 'unsure' ? 'This is our air-cooled price, which fits most homes. We will confirm it from your photos.' : 'Good for the generator below.';
-  $('unitBox').innerHTML = `<b>${esc(unitText())}</b><small>${custom ? 'Over 48 kW or diesel' : s === 'unsure' ? 'Type to be confirmed' : P().label}${val('serial') ? ' · Serial '+esc(val('serial')) : ''}</small><small>${esc(val('addr'))}, ${esc(val('town'))} ${esc(val('zip'))}</small>`;
+  $('unitBox').innerHTML = `<b>${esc(unitText())}</b><small>${custom ? 'Over 48 kW' : s === 'unsure' ? 'Type to be confirmed' : P().label}${val('serial') ? ' · Serial '+esc(val('serial')) : ''}</small><small>${esc(val('addr'))}, ${esc(val('town'))} ${esc(val('zip'))}</small>`;
   if (!custom) draw();
   show(4); sendLead(custom);
   if (!window.jspdf) script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(() => {});
@@ -426,7 +431,7 @@ $('n3').addEventListener('click', () => {
 /* ---------- email to the office ---------- */
 function details() { return {
   Reference:REF, Name:val('name'), Phone:val('phone'), 'OK to text':$('sms').checked ? 'Yes' : 'No', 'Customer email':val('email'), Address:`${val('addr')}, ${val('town')} ${val('zip')}`,
-  Brand:val('brand') || '-', Model:val('model') || '-', 'Serial number':val('serial') || '-', 'Generator type':{air:'Air-cooled, up to 28 kW',liquid:'Liquid-cooled, up to 48 kW',custom:'Over 48 kW or diesel: NEEDS A CUSTOM QUOTE',unsure:'NOT SURE: check photos'}[pick('size')],
+  Brand:val('brand') || '-', Model:val('model') || '-', 'Serial number':val('serial') || '-', 'Generator type':{air:'Air-cooled, up to 28 kW',liquid:'Liquid-cooled, up to 48 kW',diesel:'Diesel, up to 48 kW',custom:'Over 48 kW: NEEDS A CUSTOM QUOTE',unsure:'NOT SURE: check photos'}[pick('size')],
   'Read from plate photo':[plate.brand, plate.model, plate.serial, kwOf(plate) ? kwOf(plate)+' kW' : '', plate.fuel].filter(Boolean).join(' / ') || '-',
   'Last serviced':pick('last'), 'Working normally':pick('works') + (pick('works').startsWith('NO') && val('prob') ? ': ' + val('prob') : ''), Photos:noPhotos && !photos.plate ? 'NONE: ask the customer for photos' : 'Attached to the first email for this reference', Source:SRC }; }
 async function post(subject, fields, files) {
@@ -445,7 +450,7 @@ function sendLead(custom) {
   const d = details(), key = JSON.stringify(d) + photoFiles().map(f => f[1].size); if (key === leadKey) return; leadKey = key;
   leadSent = post(`${custom ? 'CUSTOM QUOTE NEEDED' : 'Quote viewed'}: generator maintenance, ${val('name')}, ${val('town')} (${REF})`,
     {Status:custom ? 'Needs a custom quote' : 'Saw the instant price. A separate email comes if they approve.', ...d}, photoFiles())
-    .then(() => { photosSent = true; if (custom) $('customBox').innerHTML = '<p>Larger and diesel units vary too much for a standard price. We have your details and will send you a written quote.</p>'; return true; })
+    .then(() => { photosSent = true; if (custom) $('customBox').innerHTML = '<p>Larger units vary too much for a standard price. We have your details and will send you a written quote.</p>'; return true; })
     .catch(() => { leadKey = ''; if (custom) $('customBox').innerHTML = "<p><b>Your details didn't go through.</b> Please call or text us at 845.232.2135 and we'll quote it for you.</p>"; return false; });
 }
 

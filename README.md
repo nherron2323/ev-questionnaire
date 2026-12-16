@@ -86,7 +86,7 @@ Internal questionnaire Nick sends to staff (Mary, Luke, Rich). Page 1: who handl
 
 The page the prospecting postcard's QR code opens. Customer flow: photos (data plate and whole unit), contact details, unit details, instant price, typed-name approval, owner tips.
 
-- **Prices and terms:** `PRICE` at the top of the script (start-up price, monthly, yearly, monitoring, commitment years). Full terms are in `FULL`, from the Jobber maintenance agreement. Over 48 kW and diesel get no instant price.
+- **Prices and terms:** `PRICE` at the top of the script (start-up price, monthly, yearly, monitoring, commitment years). Full terms are in `FULL`, from the Jobber maintenance agreement. Diesel up to 48 kW is the liquid-cooled price + `dieselAdd` (40%). Over 48 kW gets no instant price.
 - **Email:** Web3Forms office key (QuoteThis@). One email with the photos when the customer sees the price ("Quote viewed" or "CUSTOM QUOTE NEEDED"), a second when they approve ("APPROVED", with the approved quote PDF). Both carry the same `GM-` reference. Nothing is created in Jobber and no payment is taken.
 - **Preview:** on any host other than github.io or electricace.com the page shows a preview bar and sends nothing.
 - **Plate reading:** uses `staffwiki/plates.js` and `staffwiki/plate-ocr.js`, so keep those files where they are.
