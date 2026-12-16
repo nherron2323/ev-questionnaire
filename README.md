@@ -8,6 +8,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 | `generator/` | Generator sizing questionnaire | `https://nherron2323.github.io/ev-questionnaire/generator/` | `embed/generator.html` |
 | `site-visit/` | ElectricAce Site Visit worksheet (crew tool: residential, generator, EV, heat pump, battery storage) | `https://nherron2323.github.io/ev-questionnaire/site-visit/` | `embed/site-visit.html` (link button) |
 | `generator-spotter/` | Generator Spotter: drive-by LEFT/RIGHT (or ODD/EVEN) tap app that maps standby generators for mailers (internal tool, not embedded) | `https://nherron2323.github.io/ev-questionnaire/generator-spotter/` | `embed/generator-spotter.html` (link button) |
+| `gotpwr/` | Generator maintenance instant quote for the postcard QR code: photos, plan price, approval, owner tips | `https://nherron2323.github.io/ev-questionnaire/gotpwr/` | `embed/gotpwr.html` (on electricace.com/generator-maintenance) |
 | `staffwiki/` | Staff Wiki: password-protected staff menu (installation worksheet, generator sizer, EV load calc, NEC reference, troubleshooting guides, time off request) | `https://nherron2323.github.io/ev-questionnaire/staffwiki/` | `embed/staffwiki.html` (on electricace.com/staffwiki) |
 | `charge/` | Forwards to the evcsPLUS charger locator at go.evcsplus.com | `https://go.evcsplus.com/` | `embed/charge.html` (on evcsplus.com/ev-charging-locations) |
 | `team-roles/` | Who owns what: internal two-page staff questionnaire (who handles each responsibility today, who's best for it), password-protected, emails answers to Nick | `https://nherron2323.github.io/ev-questionnaire/team-roles/` | none (send the link directly) |
@@ -80,6 +81,16 @@ Internal questionnaire Nick sends to staff (Mary, Luke, Rich). Page 1: who handl
 - **Save or share PDF:** on page 2 (once every row is answered) and on the sent screen. Builds a two-page letter PDF of their answers in the browser with jsPDF (cdnjs 2.5.1, needs signal), checked boxes ticked, name, date and notes filled in. Phones open the share menu; computers download it.
 - **Email format:** a readable list (`NN. Responsibility: today | best fit`), any notes, then a `DATA {...}` line with the raw answers as JSON so responses can be compared.
 - **Responsibilities:** edit the `G` array. Answers are keyed by position (`r0`, `r1`, …), so add new rows at the end of a group only after everyone has sent, or saved drafts will shift.
+
+## Generator maintenance quote (`gotpwr/`)
+
+The page the prospecting postcard's QR code opens. Customer flow: photos (data plate and whole unit), contact details, unit details, instant price, typed-name approval, owner tips.
+
+- **Prices and terms:** `PRICE` at the top of the script (start-up price, monthly, yearly, monitoring, commitment years). Full terms are in `FULL`, from the Jobber maintenance agreement. Over 48 kW and diesel get no instant price.
+- **Email:** Web3Forms office key (QuoteThis@). One email with the photos when the customer sees the price ("Quote viewed" or "CUSTOM QUOTE NEEDED"), a second when they approve ("APPROVED", with the approved quote PDF). Both carry the same `GM-` reference. Nothing is created in Jobber and no payment is taken.
+- **Preview:** on any host other than github.io or electricace.com the page shows a preview bar and sends nothing.
+- **Plate reading:** uses `staffwiki/plates.js` and `staffwiki/plate-ocr.js`, so keep those files where they are.
+- **Mailer tracking:** `?src=postcard` on the address is passed through the embed and shown as Source in the emails. Use a new word for each mailing.
 
 ## Generator pricing (`eklund/`)
 

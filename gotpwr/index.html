@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Generator maintenance quote | ElectricAce</title>
+<meta name="claude:search" content="A phone-first sign-up page for home generator maintenance. The owner adds photos of the generator and its data plate, enters contact details, sees an instant plan price, approves it with a typed name, and then gets owner tips. Navy, gold and white, in short steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f1f33;--navy2:#17304f;--gold:#eeb500;--ink:#1b2430;--muted:#556273;--line:#d5dce5;--bg:#f4f6f9;--ok:#1a7f57;--warn:#b23c0c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.logobar{background:#fff;border-bottom:4px solid var(--gold);padding:10px 0}
+.logobar .wrap{display:flex;justify-content:space-between;align-items:center}
+.logobar img{height:56px;display:block}
+.logobar a{color:var(--navy);font-weight:800;text-decoration:none;font-size:18px;padding:10px 0}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:26px 0 66px}
+h1{font-size:30px;line-height:1.12;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:#d3deea;max-width:54ch}
+main{margin-top:-44px;padding-bottom:40px}
+.card{background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(15,31,51,.1);padding:24px}
+h2{font-size:22px;margin:0 0 4px;line-height:1.25}
+h3{font-size:17px;margin:24px 0 8px}
+.lead{color:var(--muted);margin:0 0 18px}
+.bar{height:8px;background:#e8edf3;border-radius:9px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;background:var(--gold);width:25%;transition:width .3s}
+section[hidden],[hidden]{display:none!important}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 20px;min-height:48px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.go{background:var(--gold);color:#1b1404}.go:hover{background:#d9a500}
+.alt{background:#eaeff5;color:var(--ink)}.alt:hover{background:#dde5ee}
+button:disabled{opacity:.6;cursor:default}
+.link{background:none;color:var(--navy2);text-decoration:underline;padding:8px 0;font-weight:600}
+:focus-visible{outline:3px solid #4a7fd1;outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+label.f{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;font:inherit;padding:12px;border:1.5px solid #b9c4d1;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+.bad{border-color:var(--warn)!important;background:#fff6f2}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0;font-weight:400}
+.err{color:var(--warn);font-weight:600;font-size:15px;margin:14px 0 0}
+.err:empty{display:none}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shot{position:relative;border:2px dashed #aab7c6;border-radius:12px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer;background:#f9fbfd center/cover no-repeat;overflow:hidden}
+.shot:focus-within{outline:3px solid #4a7fd1}
+.shot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.shot svg{width:54px;height:44px;margin-bottom:6px}
+.shot b{font-size:16px}.shot span{font-size:14px;color:var(--muted)}
+.shot.has{border-style:solid;border-color:var(--ok);justify-content:flex-end;padding:0}
+.shot.has svg,.shot.has span{display:none}
+.shot.has b{background:rgba(15,31,51,.86);color:#fff;width:100%;padding:8px;font-size:14px}
+.status{margin:14px 0 0;background:#eef4fc;border-radius:10px;padding:11px 14px;font-size:15px;color:#1d3a5f}
+.status.ok{background:#e8f6ef;color:#145c40}
+fieldset{border:0;padding:0;margin:22px 0 0}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.opts{display:grid;gap:10px}.opts.two{grid-template-columns:1fr 1fr}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.opt>span{display:block;border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;height:100%}
+.opt b{display:block}.opt small{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.opt input:checked+span{border-color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy);background:#fff9e6}
+.opt input:focus-visible+span{outline:3px solid #4a7fd1}
+.plan b.p{font-size:26px;font-weight:800;line-height:1.15;color:var(--navy)}
+.plan .tag{display:inline-block;background:var(--navy);color:#fff;border-radius:99px;font-size:13px;font-weight:700;padding:2px 10px;margin-bottom:6px}
+.unit{background:var(--navy);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:6px}
+.unit small{color:#c3d0de;display:block;font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:14px;font-variant-numeric:tabular-nums}
+td small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+tr.tot td{border-bottom:0;font-weight:800;font-size:19px}
+.terms{background:#fff9e6;border:1.5px solid var(--gold);border-radius:12px;padding:14px 16px;margin-top:20px}
+.terms ul{margin:6px 0 0;padding-left:20px}.terms li{margin:4px 0}
+details{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#fff}
+summary{cursor:pointer;font-weight:700;padding:14px 16px;min-height:48px}
+details>div{padding:0 16px 14px}details p{margin:0 0 10px}details li{margin:5px 0}details ul,details ol{margin:0;padding-left:22px}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:16px;cursor:pointer}
+.chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--navy)}
+.big{width:100%;font-size:18px;margin-top:18px;padding:16px}
+.done{background:#e8f6ef;border-radius:12px;padding:16px;color:#145c40}
+.done h2{color:#0f4a33}.failed{background:#fff1ea;color:#7c2a08}.failed h2{color:#7c2a08}
+.light{display:flex;gap:12px;margin:10px 0}.light i{flex:none;width:18px;height:18px;border-radius:50%;margin-top:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.preview{background:#4a1d75;color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}footer a{color:inherit}
+html.embedded .logobar,html.embedded footer{display:none}
+html.embedded body{background:transparent}html.embedded header{border-radius:14px 14px 0 0}
+@media(max-width:560px){h1{font-size:27px}.card{padding:20px 16px}.grid,.opts.two{grid-template-columns:1fr}.logobar img{height:46px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="preview" id="previewBar" hidden>Preview copy. Nothing you enter is sent to anyone.</div>
+<div class="logobar"><div class="wrap"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><a href="tel:+18452322135">845.232.2135</a></div></div>
+<header><div class="wrap">
+  <h1>Your generator maintenance price, in about two minutes</h1>
+  <p>Take two photos, see your price and approve it right here. No payment is taken on this page.</p>
+</div></header>
+<main><div class="wrap"><div class="card" id="card">
+<div class="bar" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><i></i></div>
+
+<section id="s1">
+  <h2 tabindex="-1">Photograph your generator</h2>
+  <p class="lead">We read the size, model and serial number from the data plate so you don't have to type them.</p>
+  <div class="shots">
+    <label class="shot" id="shot-plate"><input type="file" accept="image/*" id="ph-plate" aria-label="Photo of the data plate">
+      <svg viewBox="0 0 54 44" fill="none" stroke="#0f1f33" stroke-width="2.5"><rect x="3" y="5" width="48" height="34" rx="4" fill="#fff"/><path d="M10 14h20M10 21h34M10 28h26" stroke="#eeb500" stroke-width="3.5"/></svg>
+      <b>Data plate</b><span>The sticker with the serial number</span></label>
+    <label class="shot" id="shot-unit"><input type="file" accept="image/*" id="ph-unit" aria-label="Photo of the whole generator">
+      <svg viewBox="0 0 54 44" fill="none" stroke="#0f1f33" stroke-width="2.5"><path d="M5 14l4-8h36l4 8z" fill="#fff"/><rect x="5" y="14" width="44" height="22" fill="#fff"/><path d="M11 20h12M11 25h12M11 30h12" stroke="#eeb500" stroke-width="3"/><path d="M2 40h50"/></svg>
+      <b>Whole generator</b><span>Step back to fit all of it in</span></label>
+  </div>
+  <p class="hint">Look for the data plate on the outside of the cabinet or under the lid. Get close enough to read the small print, and tilt the phone to avoid glare.</p>
+  <label class="f" for="ph-more" style="margin-top:18px">More photos <span class="hint">optional: control panel, lights, anything that worries you (up to 3)</span></label>
+  <input type="file" accept="image/*" multiple id="ph-more">
+  <p class="hint" id="moreN"></p>
+  <div id="plateStatus" class="status" role="status" hidden></div>
+  <p class="err" id="e1" role="alert"></p>
+  <div class="nav"><button class="link" id="skip" type="button">I can't take photos right now</button><button class="go" type="button" id="n1">Next</button></div>
+</section>
+
+<section id="s2" hidden>
+  <h2 tabindex="-1">Where is the generator?</h2>
+  <p class="lead">This goes on your quote.</p>
+  <div class="grid">
+    <div><label class="f" for="name">Your name</label><input type="text" id="name" autocomplete="name"></div>
+    <div><label class="f" for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
+    <div class="full"><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email"></div>
+    <div class="full"><label class="f" for="addr">Street address of the generator</label><input type="text" id="addr" autocomplete="street-address"></div>
+    <div><label class="f" for="town">Town</label><input type="text" id="town" autocomplete="address-level2"></div>
+    <div><label class="f" for="zip">ZIP code</label><input type="text" id="zip" autocomplete="postal-code" inputmode="numeric" maxlength="5"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="sms"><span>It's OK to text me about this quote and scheduling. <span class="hint">Optional</span></span></label>
+  <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
+  <p class="err" id="e2" role="alert"></p>
+  <div class="nav"><button class="alt" type="button" data-back="1">Back</button><button class="go" type="button" id="n2">Next</button></div>
+</section>
+
+<section id="s3" hidden>
+  <h2 tabindex="-1">Check the details</h2>
+  <p class="lead">Fix anything that doesn't match the data plate.</p>
+  <div id="plateStatus2" class="status" role="status" hidden style="margin:0 0 16px"></div>
+  <div class="grid">
+    <div><label class="f" for="brand">Brand</label><select id="brand"><option value="">Choose one</option><option>Generac</option><option>Kohler</option><option>Cummins</option><option>Briggs &amp; Stratton</option><option>GE (built by Briggs &amp; Stratton)</option><option>Other</option><option>Not sure</option></select></div>
+    <div><label class="f" for="model">Model <span class="hint">if you can see it</span></label><input type="text" id="model" autocapitalize="characters" autocomplete="off"></div>
+    <div class="full"><label class="f" for="serial">Serial number <span class="hint">if you can read it</span></label><input type="text" id="serial" autocapitalize="characters" autocomplete="off"></div>
+  </div>
+  <fieldset><legend>What kind of generator is it?</legend><div class="opts" id="size">
+    <label class="opt"><input type="radio" name="size" value="air"><span><b>Air-cooled, up to 28 kW</b><small>Most homes. No radiator and no coolant.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="liquid"><span><b>Liquid-cooled, up to 48 kW</b><small>A larger cabinet with a radiator and coolant, like a car.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="custom"><span><b>Over 48 kW, or diesel</b><small>We'll price this one for you.</small></span></label>
+    <label class="opt"><input type="radio" name="size" value="unsure"><span><b>Not sure</b><small>We'll show the air-cooled price and confirm it from your photos.</small></span></label>
+  </div></fieldset>
+  <fieldset><legend>When was it last serviced?</legend><div class="opts two">
+    <label class="opt"><input type="radio" name="last" value="Within a year"><span><b>Within a year</b></span></label>
+    <label class="opt"><input type="radio" name="last" value="1 to 2 years ago"><span><b>1 to 2 years ago</b></span></label>
+    <label class="opt"><input type="radio" name="last" value="Over 2 years ago"><span><b>Over 2 years ago</b></span></label>
+    <label class="opt"><input type="radio" name="last" value="Never / not sure"><span><b>Never, or not sure</b></span></label>
+  </div></fieldset>
+  <fieldset><legend>Is it working normally?</legend><div class="opts two">
+    <label class="opt"><input type="radio" name="works" value="Yes, as far as I know"><span><b>As far as I know</b></span></label>
+    <label class="opt"><input type="radio" name="works" value="NO - has a problem"><span><b>No, something's wrong</b><small>Red or yellow light, won't start</small></span></label>
+  </div></fieldset>
+  <div id="probBox" hidden style="margin-top:12px"><label class="f" for="prob">What is it doing?</label><textarea id="prob" rows="2"></textarea><p class="hint">Maintenance doesn't include repairs. We'll call you about this first.</p></div>
+  <p class="err" id="e3" role="alert"></p>
+  <div class="nav"><button class="alt" type="button" data-back="2">Back</button><button class="go" type="button" id="n3">See my price</button></div>
+  <p class="hint">This sends your details and photos to ElectricAce so we can check the quote and follow up with you about it.</p>
+</section>
+
+<section id="s4" hidden>
+  <h2 tabindex="-1" id="qTitle">Your quote</h2>
+  <p class="lead" id="qLead"></p>
+  <div class="unit" id="unitBox"></div>
+  <div id="priced">
+    <fieldset><legend>Choose how you'd like to pay</legend><div class="opts" id="plans"></div></fieldset>
+    <fieldset><legend>Remote monitoring</legend><p class="hint" style="margin:0 0 10px">Tells you and us when the generator needs attention.</p><div class="opts" id="mons"></div></fieldset>
+    <h3>Your price</h3>
+    <table><tbody id="lines"></tbody></table>
+    <p class="hint">Sales tax is added for your county.</p>
+    <details><summary>What we do on a maintenance visit</summary><div id="visit"></div></details>
+    <div class="terms"><b>Before you approve</b><ul id="keyTerms"></ul></div>
+    <details><summary>Full service terms</summary><div id="fullTerms"></div></details>
+    <h3>Approve this quote</h3>
+    <label class="f" for="sign">Type your full name as your signature</label><input type="text" id="sign" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="agree"><span id="agreeTxt"></span></label>
+    <p class="err" id="e4" role="alert"></p>
+    <button class="go big" type="button" id="approve">Approve my quote</button>
+    <p class="hint" style="text-align:center">You won't be charged now.</p>
+  </div>
+  <div id="customBox" hidden><p>Larger and diesel units vary too much for a standard price. We'll look at your details and send you a written quote.</p></div>
+  <div class="nav"><button class="alt" type="button" data-back="3">Back</button><a class="btn alt" href="tel:+18452322135">Call 845.232.2135</a></div>
+</section>
+
+<section id="s5" hidden>
+  <div class="done" id="doneBox"><h2 tabindex="-1" id="dTitle"></h2><div id="dBody"></div></div>
+  <p id="pdfRow" style="margin:14px 0 0"><button class="alt" type="button" id="pdf">Download my approved quote</button> <span class="hint" id="pdfMsg" role="status"></span></p>
+  <h3 style="font-size:20px;margin-top:28px">Looking after your generator</h3>
+  <p class="lead">Bookmark or screenshot these for the next outage.</p>
+  <div id="tips"></div>
+</section>
+</div></div></main>
+<footer>ElectricAce Operations LLC · <a href="tel:+18452322135">845.232.2135</a> · <a href="mailto:hello@electricace.com">hello@electricace.com</a></footer>
+
+<script>
+{
+/* ===================== EDIT HERE: prices, terms, inbox ===================== */
+const PRICE = {
+  air:    {label:'Air-cooled',    start:99,  month:34.99, year:312},    // year: annual plan, one visit. null hides the annual plan
+  liquid: {label:'Liquid-cooled', start:150, month:55.99, year:null},
+  hardware:500,     // monitoring hardware without the 5-year term
+  wifiYear:69,      // annual plan: Mobile Link WiFi monitoring, per year
+  yearDeposit:50,   // annual plan: deposit, applied to the first visit
+  termStd:2,        // years needed for the discounted first visit
+  termFree:5        // years needed for free monitoring hardware
+};
+const FORMS_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';   // Web3Forms office key: emails QuoteThis@electricace.com
+const LIVE_HOSTS = /(^|\.)(nherron2323\.github\.io|electricace\.com)$/;   // anywhere else is a preview and sends nothing
+/* =========================================================================== */
+
+const $ = id => document.getElementById(id), val = id => $(id).value.trim();
+const pick = n => (document.querySelector('input[name="'+n+'"]:checked') || {}).value || '';
+const money = x => '$' + (x % 1 ? x.toFixed(2) : x.toLocaleString('en-US'));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LIVE = LIVE_HOSTS.test(location.hostname);
+const SRC = (new URLSearchParams(location.search).get('src') || 'direct').replace(/[^\w-]/g,'').slice(0,40);
+const REF = 'GM-' + Date.now().toString(36).toUpperCase().slice(-6);
+$('previewBar').hidden = LIVE;
+
+/* ---------- embedded on electricace.com ---------- */
+let EMBED = false; try { EMBED = window.self !== window.top; } catch(e) { EMBED = true; }
+const up = m => { try { window.parent.postMessage(m, '*'); } catch(e) {} };
+if (EMBED && LIVE) {
+  document.documentElement.classList.add('embedded');
+  const sendH = () => up({type:'ea-form-height', height:Math.ceil(document.body.getBoundingClientRect().height)});
+  new ResizeObserver(sendH).observe(document.body); window.addEventListener('load', sendH);
+}
+
+/* ---------- steps ---------- */
+function show(n) {
+  for (let i = 1; i <= 5; i++) $('s'+i).hidden = i !== n;
+  $('bar').hidden = n === 5; $('bar').firstElementChild.style.width = n*25 + '%'; $('bar').setAttribute('aria-valuenow', Math.min(n,4));
+  const h = $('s'+n).querySelector('h2'); h.focus({preventScroll:true});
+  if (EMBED && LIVE) up({type:'ea-form-top'}); else window.scrollTo(0, n === 1 ? 0 : $('card').getBoundingClientRect().top + scrollY - 12);
+}
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => show(+b.dataset.back)));
+
+/* ---------- photos ---------- */
+const photos = {plate:null, unit:null, more:[]};
+const EXTRA_MAX = 3;
+async function shrink(file, max) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); await new Promise((r,j) => { im.onload = r; im.onerror = j; im.src = url; });
+    const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    let q = .8, b; do { b = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); q -= .12; } while (b && b.size > 8e5 && q > .3);
+    if (!b) throw new Error('photo');
+    return b;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function single(kind, file) {
+  if (!file) return;
+  $('e1').textContent = '';
+  try { photos[kind] = await shrink(file, kind === 'plate' ? 2000 : 1500); }
+  catch(e) { $('e1').textContent = "That photo couldn't be opened. Please try another one."; return; }
+  const s = $('shot-'+kind); s.classList.add('has'); s.style.backgroundImage = 'url('+URL.createObjectURL(photos[kind])+')';
+  s.querySelector('b').textContent = (kind === 'plate' ? 'Data plate' : 'Whole generator') + ' added. Tap to change';
+  if (kind === 'plate') readPlate(file);
+}
+$('ph-plate').addEventListener('change', e => single('plate', e.target.files[0]));
+$('ph-unit').addEventListener('change', e => single('unit', e.target.files[0]));
+$('ph-more').addEventListener('change', async e => {
+  const fs = [...e.target.files]; photos.more = [];
+  for (const f of fs.slice(0, EXTRA_MAX)) try { photos.more.push(await shrink(f, 1400)); } catch(x) {}
+  $('moreN').textContent = photos.more.length + ' extra photo' + (photos.more.length === 1 ? '' : 's') + ' added' + (fs.length > EXTRA_MAX ? ' (the first '+EXTRA_MAX+')' : '') + '.';
+});
+
+/* ---------- read the data plate (shared reader in staffwiki/) ---------- */
+const script = src => new Promise((r,j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = j; document.head.appendChild(s); });
+const touched = new Set(); ['brand','model','serial'].forEach(i => $(i).addEventListener('input', () => touched.add(i)));
+document.querySelectorAll('input[name=size]').forEach(r => r.addEventListener('click', () => touched.add('size')));
+let plate = {}, readNo = 0;
+function say(t, ok) { ['plateStatus','plateStatus2'].forEach(i => { $(i).hidden = !t; $(i).textContent = t; $(i).classList.toggle('ok', !!ok); }); }
+function kwOf(r) {
+  const m = (r.model || '').toUpperCase(), k = m.match(/^(\d{1,2})R(?:C|ES)/) || m.match(/^RS(\d{2})/) || m.match(/^(?:RG|QT|SG|MG)0?(\d{2,3})/);
+  return parseFloat(r.kw || r.kwLP || r.kwNG || '') || (k ? +k[1] : 0);
+}
+function sizeOf(r) {
+  const kw = kwOf(r);
+  if (r.fuel === 'Diesel' || kw > 48) return 'custom';
+  if (/^(RG|QT|SG|MG|PG)\d/i.test(r.model || '') || kw > 28) return 'liquid';
+  return kw >= 6 ? 'air' : '';
+}
+async function readPlate(file) {
+  const me = ++readNo; say('Reading your data plate. You can keep going while it works.');
+  try {
+    if (!window.EA_PLATES) await script('../staffwiki/plates.js');
+    if (!window.EAPlateOCR) await script('../staffwiki/plate-ocr.js');
+    const r = await Promise.race([window.EAPlateOCR(window.EA_PLATES.gen).readImage(file, null, () => {}, ''), new Promise((_, j) => setTimeout(() => j(new Error('slow')), 120000))]);
+    if (me !== readNo) return;
+    plate = r; const got = [];
+    for (const k of ['brand','model','serial']) {
+      if (touched.has(k)) continue;
+      $(k).value = r[k] || '';
+      if (r[k] && $(k).value) got.push(k);
+    }
+    const s = sizeOf(r);
+    if (!touched.has('size')) document.querySelectorAll('input[name=size]').forEach(i => i.checked = i.value === s);
+    if (s) got.push('size');
+    say(got.length ? 'We read the ' + got.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' from your photo. Please check ' + (got.length > 1 ? 'them.' : 'it.')
+                   : "We couldn't read that photo clearly. Fill in what you can; we'll read the plate ourselves.", got.length > 0);
+  } catch(e) { if (me === readNo) say("We couldn't read that photo automatically. Fill in what you can; we'll read the plate ourselves."); }
+}
+
+/* ---------- step checks ---------- */
+let noPhotos = false;
+$('n1').addEventListener('click', () => {
+  if (!photos.plate || !photos.unit) { $('e1').textContent = 'Please add ' + (!photos.plate && !photos.unit ? 'both photos' : !photos.plate ? 'the data plate photo' : 'a photo of the whole generator') + ", or tap “I can't take photos right now.”"; return; }
+  noPhotos = false; $('e1').textContent = ''; show(2);
+});
+$('skip').addEventListener('click', () => { noPhotos = true; $('e1').textContent = ''; show(2); });
+$('n2').addEventListener('click', () => {
+  const bad = [['name', val('name').length > 1], ['phone', val('phone').replace(/\D/g,'').length >= 10], ['email', /^\S+@\S+\.\S+$/.test(val('email'))], ['addr', val('addr').length > 4], ['town', val('town').length > 1], ['zip', /^\d{5}$/.test(val('zip'))]].filter(x => { $(x[0]).classList.toggle('bad', !x[1]); return !x[1]; });
+  $('e2').textContent = bad.length ? 'Please check: ' + bad.map(x => document.querySelector('label[for='+x[0]+']').textContent.toLowerCase()).join(', ') + '.' : '';
+  if (bad.length) return $(bad[0][0]).focus();
+  show(3);
+});
+document.querySelectorAll('input[name=works]').forEach(r => r.addEventListener('change', () => $('probBox').hidden = !pick('works').startsWith('NO')));
+
+document.querySelectorAll('#s3 input[type=radio]').forEach(r => r.addEventListener('change', () => $('e3').textContent = ''));
+
+/* ---------- the quote ---------- */
+let plan = 'month', mon = 'free';
+const P = () => pick('size') === 'liquid' ? PRICE.liquid : PRICE.air;
+const radios = (name, list, cur, cls) => list.map(o => `<label class="opt ${cls||''}"><input type="radio" name="${name}" value="${o.v}"${o.v===cur?' checked':''}><span>${o.h}</span></label>`).join('');
+function calc() {
+  const p = P(), L = [], K = [];
+  if (plan === 'month') {
+    const yrs = mon === 'free' ? PRICE.termFree : PRICE.termStd;
+    L.push(['First maintenance visit', 'Discounted start-up price', money(p.start)]);
+    if (mon === 'free') L.push(['Monitoring hardware, installed', 'Free with the '+PRICE.termFree+'-year plan', '$0']);
+    if (mon === 'buy') L.push(['Monitoring hardware, installed', 'One-time', money(PRICE.hardware)]);
+    if (mon === 'have') L.push(['Connect your existing monitoring', 'Included', '$0']);
+    const due = p.start + (mon === 'buy' ? PRICE.hardware : 0);
+    L.push(['To start', '', money(due) + ' + tax', 1], ['Then, every month', '', money(p.month) + ' + tax', 1]);
+    K.push(`This is a ${yrs}-year plan: ${money(due)} to start, then ${money(p.month)} a month, plus tax.`,
+      `It needs a credit or debit card on file and is billed automatically.`,
+      `After ${yrs} years it continues month to month until you or we cancel in writing at least 10 days before the next billing date.`);
+    return {L, K, name:'Monthly plan', yrs, sum:`${money(due)} to start, then ${money(p.month)}/month (${yrs}-year plan), plus tax`};
+  }
+  const tot = p.year + (mon === 'wifi' ? PRICE.wifiYear : 0);
+  L.push(['Yearly maintenance', 'One visit a year', money(p.year)]);
+  if (mon === 'wifi') L.push(['Mobile Link WiFi monitoring', 'Per year. Needs your WiFi at the generator', money(PRICE.wifiYear)]);
+  L.push(['Total per year', `Includes a ${money(PRICE.yearDeposit)} deposit toward your first visit`, money(tot) + ' + tax', 1]);
+  K.push(`This is a yearly plan: ${money(tot)} a year, plus tax. A ${money(PRICE.yearDeposit)} deposit is due to start and goes toward your first visit.`,
+    `It renews automatically every year at this rate until you or we cancel in writing at least 10 days before the next billing date.`);
+  return {L, K, name:'Yearly plan', yrs:1, sum:`${money(tot)} per year, plus tax (${money(PRICE.yearDeposit)} deposit)`};
+}
+function commonTerms() { return ['Nothing is charged today. We check your photos, then send you a secure link for payment. Your plan starts once that is done.',
+  'The price is for the type of generator shown above. If yours turns out to be different, we send you a new quote to approve first.',
+  'Repairs, and parts beyond the standard maintenance items, cost extra.']; }
+function draw() {
+  const p = P();
+  if (!p.year) plan = 'month';
+  const monL = plan === 'month'
+    ? [{v:'free', h:`<b>Free monitoring hardware</b><small>With a ${PRICE.termFree}-year plan. A ${money(PRICE.hardware)} value.</small>`}, {v:'have', h:`<b>I already have monitoring</b><small>We connect it to our team. ${PRICE.termStd}-year plan.</small>`},
+       {v:'buy', h:`<b>Buy the hardware for ${money(PRICE.hardware)}</b><small>${PRICE.termStd}-year plan.</small>`}, {v:'none', h:`<b>No monitoring</b><small>${PRICE.termStd}-year plan.</small>`}]
+    : [{v:'wifi', h:`<b>Add WiFi monitoring, ${money(PRICE.wifiYear)} a year</b><small>For Generac units. Needs your WiFi at the generator.</small>`}, {v:'none', h:'<b>No monitoring</b>'}];
+  if (!monL.some(m => m.v === mon)) mon = plan === 'month' ? 'free' : 'none';
+  $('plans').innerHTML = radios('plan', [{v:'month', h:`<small>Monthly plan</small><b class="p">${money(p.month)} a month</b><small>${money(p.start)} to start, which covers your first visit. ${PRICE.termStd}- or ${PRICE.termFree}-year plan, monitoring service included.</small>`}]
+    .concat(p.year ? [{v:'year', h:`<small>Yearly plan</small><b class="p">${money(p.year)} a year</b><small>One visit a year. No multi-year commitment.</small>`}] : []), plan, 'plan');
+  $('mons').innerHTML = radios('mon', monL, mon);
+  const c = calc();
+  $('lines').innerHTML = c.L.map(l => `<tr${l[3]?' class="tot"':''}><td>${l[0]}${l[1]?`<small>${l[1]}</small>`:''}</td><td>${l[2]}</td></tr>`).join('');
+  $('keyTerms').innerHTML = c.K.concat(commonTerms()).map(t => `<li>${t}</li>`).join('');
+  $('agreeTxt').textContent = plan === 'month'
+    ? `I approve this quote and the full service terms, including the ${c.yrs}-year commitment and automatic monthly billing.`
+    : 'I approve this quote and the full service terms, including automatic yearly renewal.';
+  document.querySelectorAll('input[name=plan]').forEach(r => r.addEventListener('change', () => { plan = r.value; redraw('plan'); }));
+  document.querySelectorAll('input[name=mon]').forEach(r => r.addEventListener('change', () => { mon = r.value; redraw('mon'); }));
+}
+function redraw(n) { $('agree').checked = false; draw(); document.querySelector(`input[name=${n}]:checked`).focus({preventScroll:true}); }   // new choice, new consent
+
+const VISIT = [['Engine', ['Change the oil and oil filter','Check spark plugs and ignition wires','Tighten valve covers, lubricate governor linkage','Look for oil leaks']],
+  ['Running tests', ['Start the generator and test its safety shutdowns','Check voltage and frequency','Check the battery charger','Check the exercise clock and time delays','Record engine hours, listen for unusual noise and vibration']],
+  ['Before we leave', ['Confirm the breaker is on and the unit is in automatic','Check the area for debris and obstructions']]];
+$('visit').innerHTML = VISIT.map(v => `<p style="margin:8px 0 2px"><b>${v[0]}</b></p><ul>${v[1].map(x => `<li>${x}</li>`).join('')}</ul>`).join('') + '<p class="hint">Where accessible and applicable to your unit.</p>';
+const FULL = [
+  'The owner authorizes ElectricAce Operations LLC, doing business as GOTPWR.com (“the company”), to perform scheduled preventative maintenance on the equipment described in this quote.',
+  'You don’t need to be home for a maintenance visit. The technician takes photos and completes a written report, which we email on request and keep on file.',
+  'Service beyond scheduled maintenance that is not covered by a warranty is charged for time and materials at a discounted hourly rate during business hours, 8 am to 4:30 pm, including one-way travel. After-hours service is charged port to port. Manufacturer warranties don’t cover the additional cost of after-hours service.',
+  'Standard maintenance items are included: lubricants, coolants, oil and air filter elements, spark plugs (not on diesel units), cleaning supplies, and disposal of used fluids. The customer pays for any other parts.',
+  'Some monitoring depends on WiFi at the generator. If your WiFi password or internet provider changes, a paid visit may be needed to reconnect it.',
+  'If you decline monitoring, the company is not responsible for a fault it was not told about, and emergency repairs during an outage are charged at undiscounted rates if the generator already needed repair.',
+  'The company is not responsible for a generator failing to run because of lightning, physical strikes, fire, flood or causes beyond its control. The owner holds the company harmless from liability for physical damage, personal injury or losses due to equipment or system failure or operation.',
+  'This agreement is the entire contract for the maintenance service. Enrollment is complete when the company has this signed approval and the starting payment or deposit. Monthly plans require a card on file; cash and checks are not accepted for them.'];
+$('fullTerms').innerHTML = FULL.map(t => `<p>${t}</p>`).join('');
+
+function unitText() { const b = val('brand'); return [b && b !== 'Not sure' ? b : 'Standby generator', kwOf(plate) && sizeOf(plate) === pick('size') ? kwOf(plate)+' kW' : '', val('model') ? 'model '+val('model') : ''].filter(Boolean).join(', '); }
+$('n3').addEventListener('click', () => {
+  const miss = [['size','what kind of generator it is'],['last','when it was last serviced'],['works','whether it works normally']].filter(x => !pick(x[0]));
+  $('e3').textContent = miss.length ? 'Please tell us ' + miss.map(x => x[1]).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.' : '';
+  if (miss.length) return;
+  const s = pick('size'), custom = s === 'custom';
+  $('priced').hidden = custom; $('customBox').hidden = !custom;
+  $('qTitle').textContent = custom ? "We'll send you a quote" : 'Your maintenance quote';
+  $('qLead').textContent = custom ? '' : s === 'unsure' ? 'This is our air-cooled price, which fits most homes. We will confirm it from your photos.' : 'Good for the generator below.';
+  $('unitBox').innerHTML = `<b>${esc(unitText())}</b><small>${custom ? 'Over 48 kW or diesel' : s === 'unsure' ? 'Type to be confirmed' : P().label}${val('serial') ? ' · Serial '+esc(val('serial')) : ''}</small><small>${esc(val('addr'))}, ${esc(val('town'))} ${esc(val('zip'))}</small>`;
+  if (!custom) draw();
+  show(4); sendLead(custom);
+  if (!window.jspdf) script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(() => {});
+});
+
+/* ---------- email to the office ---------- */
+function details() { return {
+  Reference:REF, Name:val('name'), Phone:val('phone'), 'OK to text':$('sms').checked ? 'Yes' : 'No', 'Customer email':val('email'), Address:`${val('addr')}, ${val('town')} ${val('zip')}`,
+  Brand:val('brand') || '-', Model:val('model') || '-', 'Serial number':val('serial') || '-', 'Generator type':{air:'Air-cooled, up to 28 kW',liquid:'Liquid-cooled, up to 48 kW',custom:'Over 48 kW or diesel: NEEDS A CUSTOM QUOTE',unsure:'NOT SURE: check photos'}[pick('size')],
+  'Read from plate photo':[plate.brand, plate.model, plate.serial, kwOf(plate) ? kwOf(plate)+' kW' : '', plate.fuel].filter(Boolean).join(' / ') || '-',
+  'Last serviced':pick('last'), 'Working normally':pick('works') + (pick('works').startsWith('NO') && val('prob') ? ': ' + val('prob') : ''), Photos:noPhotos && !photos.plate ? 'NONE: ask the customer for photos' : 'Attached to the first email for this reference', Source:SRC }; }
+async function post(subject, fields, files) {
+  if ($('hp').value) return true;          // bots fill the hidden box
+  if (!LIVE) { await new Promise(r => setTimeout(r, 500)); return true; }
+  const fd = new FormData();
+  Object.entries({access_key:FORMS_KEY, subject, from_name:'Generator maintenance page', email:val('email'), replyto:val('email'), botcheck:'', ...fields}).forEach(([k,v]) => fd.append(k, v));
+  files.forEach(f => fd.append(f[0], f[1], f[2]));
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 60000);
+  try { const r = await fetch('https://api.web3forms.com/submit', {method:'POST', body:fd, signal:ac.signal}), j = await r.json().catch(() => ({})); if (!r.ok || j.success === false) throw new Error(j.message || r.status); return true; }
+  finally { clearTimeout(t); }
+}
+const photoFiles = () => [['data_plate',photos.plate,REF+'-data-plate.jpg'],['generator',photos.unit,REF+'-generator.jpg'],...photos.more.map((b,i) => ['extra_'+(i+1),b,`${REF}-extra-${i+1}.jpg`])].filter(f => f[1]);
+let leadKey = '', leadSent = Promise.resolve(true), photosSent = false;
+function sendLead(custom) {
+  const d = details(), key = JSON.stringify(d) + photoFiles().map(f => f[1].size); if (key === leadKey) return; leadKey = key;
+  leadSent = post(`${custom ? 'CUSTOM QUOTE NEEDED' : 'Quote viewed'}: generator maintenance, ${val('name')}, ${val('town')} (${REF})`,
+    {Status:custom ? 'Needs a custom quote' : 'Saw the instant price. A separate email comes if they approve.', ...d}, photoFiles())
+    .then(() => { photosSent = true; if (custom) $('customBox').innerHTML = '<p>Larger and diesel units vary too much for a standard price. We have your details and will send you a written quote.</p>'; return true; })
+    .catch(() => { leadKey = ''; if (custom) $('customBox').innerHTML = "<p><b>Your details didn't go through.</b> Please call or text us at 845.232.2135 and we'll quote it for you.</p>"; return false; });
+}
+
+/* ---------- approve ---------- */
+let approved = null;
+$('approve').addEventListener('click', async () => {
+  const ok1 = val('sign').length > 3, ok2 = $('agree').checked; $('sign').classList.toggle('bad', !ok1);
+  $('e4').textContent = !ok1 ? 'Please type your full name.' : !ok2 ? 'Please tick the box to approve the quote and terms.' : '';
+  if (!ok1 || !ok2) return;
+  const b = $('approve'); b.disabled = true; b.textContent = 'Sending your approval…';
+  const c = calc(), when = new Date().toLocaleString('en-US', {dateStyle:'long', timeStyle:'short', timeZone:'America/New_York'}) + ' ET';
+  const monName = {free:`Free hardware, ${PRICE.termFree}-year plan`, have:'Already has monitoring: connect it', buy:`Buying hardware, ${money(PRICE.hardware)}`, wifi:`WiFi monitoring, ${money(PRICE.wifiYear)}/year`, none:'Declined'}[mon];
+  approved = {...c, when, sign:val('sign'), monName, unit:unitText(), type:pick('size') === 'unsure' ? 'Air-cooled price, type to be confirmed' : P().label, d:details(), terms:c.K.concat(commonTerms())};
+  let file = []; try { const pdf = makePdf(); if (pdf) file = [['approved_quote', pdf.output('blob'), REF+'-approved-quote.pdf']]; } catch(e) {}
+  await leadSent;
+  let ok = false, files = file.concat(photosSent ? [] : photoFiles());
+  for (let i = 0; i < 2 && !ok; i++) try {
+    ok = await post(`APPROVED: generator maintenance ${c.name.toLowerCase()}, ${val('name')}, ${val('town')} (${REF})`,
+      {Status:'APPROVED by the customer. Next: check photos, send the Jobber agreement and payment link.', Plan:c.name, Price:c.sum, Monitoring:monName, 'Signed by':approved.sign, 'Signed at':when, ...approved.d, 'Terms shown':approved.terms.join(' | ')}, i ? [] : files);
+    if (ok && i && files.length) approved.noFiles = true;
+  } catch(e) {}
+  b.disabled = false; b.textContent = 'Approve my quote';
+  $('doneBox').classList.toggle('failed', !ok); $('pdfRow').hidden = !file.length;
+  $('dTitle').textContent = ok ? `Thank you, ${val('name').split(' ')[0]}. Your quote is approved.` : "Your approval didn't reach us";
+  const fix = pick('works').startsWith('NO') ? ' You told us something is wrong with the generator, so we will call you about that first.' : '';
+  $('dBody').innerHTML = ok
+    ? `<p><b>${c.sum}.</b></p><p>Next, we check your ${noPhotos ? 'details and ask you for photos' : 'photos'}, then send a secure link to set up payment and schedule your first visit.${fix}</p><p style="margin-bottom:0">Your reference is <b>${REF}</b>.${LIVE ? '' : ' (Preview: nothing was sent.)'}</p>`
+    : `<p style="margin-bottom:0">Please call or text <b>845.232.2135</b> and give us reference <b>${REF}</b>. We'll set up your plan from there.</p>`;
+  show(5);
+});
+
+function makePdf() {
+  if (!window.jspdf || !approved) return null;
+  const a = approved, d = new window.jspdf.jsPDF({unit:'pt', format:'letter'}), W = 612, M = 54; let y = 0;
+  const cl = s => String(s).replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/·/g,'-').replace(/[^\x20-\x7E]/g,'');
+  const text = (s, size, bold, gap) => { d.setFont('helvetica', bold ? 'bold' : 'normal'); d.setFontSize(size); d.splitTextToSize(cl(s), W-2*M).forEach(l => { if (y > 735) { d.addPage(); y = 60; } d.text(l, M, y); y += size*1.35; }); y += gap || 0; };
+  d.setFillColor(15,31,51); d.rect(0,0,W,78,'F'); d.setFillColor(238,181,0); d.rect(0,78,W,4,'F'); d.setTextColor(255);
+  d.setFont('helvetica','bold'); d.setFontSize(19); d.text('Generator Maintenance Quote - Approved', M, 38); d.setFont('helvetica','normal'); d.setFontSize(10.5); d.text('ElectricAce Operations LLC   845.232.2135   hello@electricace.com   Ref '+REF, M, 58);
+  d.setTextColor(27,36,48); y = 112;
+  text(a.d.Name, 13, 1); text(a.d.Address, 11); text(a.d.Phone+'   '+a.d['Customer email'], 11, 0, 8);
+  text('Generator', 12, 1); text(a.unit + '. ' + a.type + (val('serial') ? '. Serial '+val('serial') : ''), 11, 0, 8);
+  text(a.name, 12, 1, 2);
+  a.L.forEach(l => { d.setFont('helvetica', l[3] ? 'bold' : 'normal'); d.setFontSize(11); d.text(cl(l[0]+(l[1] ? ' ('+l[1]+')' : '')), M, y); d.text(cl(l[2]), W-M, y, {align:'right'}); d.setDrawColor(213,220,229); d.line(M, y+6, W-M, y+6); y += 21; });
+  y += 4; text('Monitoring: '+a.monName+'. Sales tax is added for your county.', 10.5, 0, 8);
+  text('Key terms', 12, 1); a.terms.forEach(t => text('-  '+t, 10.5)); y += 8;
+  text('Approved by: '+a.sign, 12, 1); text('Signed electronically '+a.when, 10.5, 0, 10);
+  text('Full service terms', 12, 1); FULL.forEach(t => text(t, 10, 0, 4));
+  return d;
+}
+$('pdf').addEventListener('click', () => { try { makePdf().save(REF+'-approved-quote.pdf'); $('pdfMsg').textContent = LIVE ? 'Check your downloads.' : 'Saves on the live page. This preview may block downloads.'; } catch(e) { $('pdfMsg').textContent = "This browser can't save files. Take a screenshot instead."; } });
+
+/* ---------- owner tips (Generac owner support pages; other brands: see the manual) ---------- */
+const TIPS = [
+ ['What the lights mean', `<div class="light"><i style="background:#2fa84f"></i><span><b>Green:</b> in automatic and ready.</span></div><div class="light"><i style="background:#f2c200"></i><span><b>Yellow:</b> maintenance is due or something needs attention. Let us know.</span></div><div class="light"><i style="background:#d62f2f"></i><span><b>Red:</b> a critical alarm. It may not start in an outage. Call us.</span></div><p class="hint">For Generac units. Other brands show this on the control panel.</p>`],
+ ['A quick look once a month', `<ul><li>The status light is green.</li><li>It's set to <b>AUTO</b>. If it's OFF, it won't start by itself.</li><li>You've heard it run its scheduled exercise.</li><li>Three feet of clear space on all sides. Trim plants and clear leaves.</li><li>No oil or fuel smell, and no nests in the vents.</li></ul>`],
+ ['During a long outage', `<p>After every 24 hours of running, shut it down for at least 30 minutes and check the oil. Only do this when it's safe to be outside. You will lose power while it's off.</p><p><b>To shut down a Generac air-cooled unit, in this order:</b></p><ol><li>Turn the generator's own breaker OFF.</li><li>Turn the utility main breaker OFF.</li><li>Let it run with nothing connected for five minutes.</li><li>Press OFF on the controller, then wait five minutes before touching it.</li></ol><p style="margin-top:10px"><b>To restart:</b></p><ol><li>Check the generator's breaker is still OFF, then press AUTO.</li><li>Let it warm up for a couple of minutes.</li><li>Turn the generator's breaker ON.</li><li>Turn the utility main breaker ON.</li></ol><p class="hint">Other brands: follow your manual. If you're unsure, call us before you touch anything.</p>`],
+ ['Snow and storms', `<ul><li>Before a storm, check the light is green and, on propane, check the tank level.</li><li>Clear snow and ice from around the unit and its vents, three feet on every side.</li><li>Keep intake and exhaust openings clear as snow builds up.</li></ul>`],
+ ['Stay safe', `<ul><li>Generator exhaust contains carbon monoxide, which you can't see or smell. Keep working CO alarms on every floor and keep nearby windows and doors closed while it runs.</li><li>If a CO alarm sounds, get everyone outside and call 911.</li><li>If you smell gas, leave the area, then call 911 or your gas supplier.</li><li>It can start without warning in AUTO. Keep hands, tools and children clear.</li></ul>`]];
+$('tips').innerHTML = TIPS.map((t,i) => `<details${i ? '' : ' open'}><summary>${t[0]}</summary><div>${t[1]}</div></details>`).join('');
+}
+</script>
+</body>
+</html>
