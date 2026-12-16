@@ -629,7 +629,7 @@
 
   // ---------- List ----------
   function qualityLabel(p){
-    return p.status === 'pending' ? 'looking up' : p.quality === 'matched' ? 'address match' : p.quality === 'estimate' ? 'estimated #' : 'street only';
+    return p.status === 'pending' ? 'looking up' : p.confirmed && p.quality === 'matched' ? 'confirmed' : p.quality === 'matched' ? 'address match' : p.quality === 'estimate' ? 'estimated #' : 'street only';
   }
   function qualityClass(p){ return p.status === 'pending' ? 'pending' : p.quality === 'matched' ? 'matched' : p.quality === 'estimate' ? 'estimate' : 'street'; }
   function renderAll(){ $('count').textContent = pins.length; updateQueueChip(); if ($('sheet').classList.contains('open')) renderList(); }
@@ -669,11 +669,12 @@
         <div class="top"><span class="badge ${p.side}">${esc(sideText(p))}</span>
           <div class="addr">${esc(addressLine(p))}</div>
           <span class="q ${qualityClass(p)}">${qualityLabel(p)}</span></div>
-        <div class="meta">${esc([p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.city || p.zip ? ' · ' : ''}${when}${p.who ? ' · ' + esc(p.who) : ''} · GPS ±${p.acc} m${view === 'phone' && p.submitted ? ' · <span class="sent">✓ submitted</span>' : ''}</div>
+        <div class="meta">${esc([p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '))}${p.city || p.zip ? ' · ' : ''}${when}${p.who ? ' · ' + esc(p.who) : ''} · GPS ±${p.acc} m${view === 'phone' && p.submitted ? ' · <span class="sent">✓ submitted</span>' : ''}${view === 'master' && p.mailStatus ? ' · <b>' + esc(p.mailStatus) + '</b>' : ''}</div>
         ${p.notes ? `<div class="notes">${esc(p.notes)}</div>` : ''}
         <div class="acts">
           <button data-a="map" data-id="${p.id}">Map</button>
           <a href="${streetView(p)}" target="_blank" rel="noopener">Street View</a>
+          ${view === 'phone' && p.status === 'done' && p.quality !== 'matched' && p.num ? `<button data-a="ok" data-id="${p.id}" style="background:#1f3b2a;color:#9fe3b9">✓ Looks right</button>` : ''}
           ${view === 'phone' ? `<button data-a="edit" data-id="${p.id}">Edit</button>` : ''}
           <button class="mailed ${p.mailed ? 'on' : ''}" data-a="mailed" data-id="${p.id}">${p.mailed ? '✓ Mailed' : 'Mark mailed'}</button>
           ${view === 'phone' ? `<button class="del" data-a="del" data-id="${p.id}">Delete</button>` : ''}
@@ -708,6 +709,7 @@
       $('list').scrollTop = 0; $('sheet').scrollTop = 0;
     }
     if (b.dataset.a === 'edit') openEdit(p.id);
+    if (b.dataset.a === 'ok') { p.quality = 'matched'; p.confirmed = true; if (p.submitted) p.submitted = ''; save(); refreshMarker(p); renderList(); toast('Confirmed — goes to the mailing list on your next Submit day'); }
     if (b.dataset.a === 'mailed') { p.mailed = !p.mailed; save(); renderList(); }
     if (b.dataset.a === 'del') { if (confirm('Delete this pin?')) deletePin(p.id); }
   });
@@ -741,7 +743,7 @@
     const changedAddr = p.num !== $('fNum').value.trim() || p.street !== $('fStreet').value.trim();
     Object.assign(p, { side:p.dir && !editTouched ? (parity($('fNum').value) === 1 ? 'odd' : parity($('fNum').value) === 0 ? 'even' : p.side) : editSide, num:$('fNum').value.trim(), street:$('fStreet').value.trim(), city:$('fCity').value.trim(),
       state:$('fState').value.trim(), zip:$('fZip').value.trim(), notes:$('fNotes').value.trim() });
-    if (changedAddr && p.status === 'done') p.quality = 'matched';   // you confirmed it by hand
+    if (p.status === 'done' && p.num && p.street) { p.quality = 'matched'; p.confirmed = true; if (p.submitted) p.submitted = ''; }   // you checked it by hand; resubmit sends the fix
     save(); refreshMarker(p); renderAll(); closeEdit();
   };
   $('btnRelookup').onclick = () => {
@@ -893,7 +895,8 @@
     const rows = list.slice().sort((a, b) => a.time.localeCompare(b.time)).map(p => ({
       id:p.id, time:p.time, date:dayKey(p.time), clock:new Date(p.time).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }),
       who:p.who || who || '', side:p.side, num:p.num, street:p.street, city:p.city, state:p.state, zip:p.zip, full:fullAddress(p),
-      lat:p.lat, lon:p.lon, acc:p.acc, quality:p.status === 'pending' ? 'looking up' : qualityLabel(p), notes:p.notes, mailed:!!p.mailed, streetView:streetView(p) }));
+      lat:p.lat, lon:p.lon, acc:p.acc, quality:p.status === 'pending' ? 'looking up' : p.confirmed ? 'confirmed' : qualityLabel(p), notes:p.notes, mailed:!!p.mailed, streetView:streetView(p),
+      dir:p.dir || '', heading:p.heading == null ? null : p.heading }));
     try {
       const d = await api('POST', { action:'submit', pins:rows });
       const now = new Date().toISOString();
@@ -945,7 +948,7 @@
     const need = ['Latitude','Longitude'];
     if (need.some(n => col(n) < 0)) { closeMenu(); return toast("That file isn't a Generator Spotter export"); }
     const get = (r, n) => col(n) < 0 ? '' : (r[col(n)] || '').trim();
-    const qmap = { 'address match':'matched', 'estimated #':'estimate', 'street only':'street' };
+    const qmap = { 'address match':'matched', 'confirmed':'matched', 'estimated #':'estimate', 'street only':'street' };
     let added = 0, dup = 0;
     rows.forEach(r => {
       const lat = parseFloat(get(r, 'Latitude')), lon = parseFloat(get(r, 'Longitude'));
