@@ -210,6 +210,7 @@ const PRICE = {
   air:    {label:'Air-cooled',    start:99,  month:34.99, year:312},    // year: annual plan, one visit. null hides the annual plan
   liquid: {label:'Liquid-cooled', start:150, month:55.99, year:null},
   hardware:500,     // monitoring hardware without the 5-year term
+  yearCompare:'Typical national cost: $200 to $600 a year (Modernize)',   // shown in the yearly box; source: modernize.com/generators/standby-generator-maintenance-cost, checked 12/16/2026. '' hides it
   wifiYear:69,      // annual plan: Mobile Link WiFi monitoring, per year
   yearDeposit:50,   // annual plan: deposit, applied to the first visit
   termStd:2,        // years needed for the discounted first visit
@@ -371,7 +372,7 @@ function draw() {
     : [{v:'wifi', h:`<b>Add WiFi monitoring, ${money(PRICE.wifiYear)} a year</b><small>For Generac units. Needs your WiFi at the generator.</small>`}, {v:'none', h:'<b>No monitoring</b>'}];
   if (!monL.some(m => m.v === mon)) mon = plan === 'month' ? 'free' : 'none';
   $('plans').innerHTML = radios('plan', [{v:'month', h:`<small>Monthly plan</small><b class="p">${money(p.month)} a month</b><small>${money(p.start)} to start, which covers your first visit. ${PRICE.termStd}- or ${PRICE.termFree}-year plan, monitoring service included.</small>`}]
-    .concat(p.year ? [{v:'year', h:`<small>Yearly plan</small><b class="p">${money(p.year)} a year</b><small>One visit a year. No multi-year commitment.</small>`}] : []), plan, 'plan');
+    .concat(p.year ? [{v:'year', h:`<small>Yearly plan</small><b class="p">${money(p.year)} a year</b><small>One visit a year. No multi-year commitment.</small>${PRICE.yearCompare ? `<small style="margin-top:6px;color:var(--ink)">${PRICE.yearCompare}</small>` : ''}`}] : []), plan, 'plan');
   $('mons').innerHTML = radios('mon', monL, mon);
   const c = calc();
   $('lines').innerHTML = c.L.map(l => `<tr${l[3]?' class="tot"':''}><td>${l[0]}${l[1]?`<small>${l[1]}</small>`:''}</td><td>${l[2]}</td></tr>`).join('');
