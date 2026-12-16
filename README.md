@@ -84,12 +84,13 @@ Internal questionnaire Nick sends to staff (Mary, Luke, Rich). Page 1: who handl
 
 ## Generator maintenance quote (`gotpwr/`)
 
-The page the prospecting postcard's QR code opens. Customer flow: photos (data plate and whole unit), contact details, unit details, instant price, typed-name approval, owner tips.
+The page the prospecting postcard's QR code opens. Customer flow: photos (data plate and whole unit), contact details (address by GPS, optional separate billing address), unit details, instant price, typed-name approval, owner tips.
 
 - **Prices and terms:** `PRICE` at the top of the script (start-up price, monthly, yearly, monitoring, commitment years). Full terms are in `FULL`, from the Jobber maintenance agreement. Diesel up to 48 kW is the liquid-cooled price + `dieselAdd` (40%). Over 48 kW gets no instant price.
 - **Email:** Web3Forms office key (QuoteThis@). One email with the photos when the customer sees the price ("Quote viewed" or "CUSTOM QUOTE NEEDED"), a second when they approve ("APPROVED", with the approved quote PDF). Both carry the same `GM-` reference. Nothing is created in Jobber and no payment is taken.
 - **Preview:** on any host other than github.io or electricace.com the page shows a preview bar and sends nothing.
-- **Plate reading:** uses `staffwiki/plates.js` and `staffwiki/plate-ocr.js`, so keep those files where they are.
+- **Plate reading:** `gotpwr/scan.js` checks the photo, reads barcodes, runs the shared text reader (`staffwiki/plates.js`, `staffwiki/plate-ocr.js`) over the photo and enlarged crops, and votes. `gotpwr/models.js` turns the model number into brand, kW, cooling and fuel (Generac plates list amps, not kW). New model: add its middle four digits there. Typed models use the same lookup. The office email lists what was read and a CHECK THIS line.
+- **Address by GPS:** `site-visit/gps.js`. The website's iframe needs `allow="geolocation"` (it's in the embed file).
 - **Mailer tracking:** `?src=postcard` on the address is passed through the embed and shown as Source in the emails. Use a new word for each mailing.
 
 ## Generator pricing (`eklund/`)

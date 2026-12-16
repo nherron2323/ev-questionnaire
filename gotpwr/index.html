@@ -87,6 +87,9 @@ details>div{padding:0 16px 14px}details p{margin:0 0 10px}details li{margin:5px 
 footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}footer a{color:inherit}
 html.embedded .logobar,html.embedded footer{display:none}
 html.embedded body{background:transparent}html.embedded header{border-radius:14px 14px 0 0}
+#s2 .gpsrow{flex-wrap:wrap}#s2 .gpsrow>input{flex:1 1 220px}#s2 .gpsbtn{min-height:48px;font-size:15px;flex:1 0 auto;justify-content:center}#s2 .gpsbtn .gl{display:inline}#s2 .gpsmsg{font-size:14px}
+.thumb{display:block;width:100%;height:150px;padding:0;margin:0 0 14px;background:#0f1f33 center/cover no-repeat;border-radius:12px}.thumb.big{height:min(70vh,520px);background-size:contain}
+.chip{background:#eaeff5;padding:8px 14px;min-height:44px;margin:8px 8px 0 0;font-size:15px}.warnmsg{color:var(--warn)!important;font-weight:600}
 @media(max-width:560px){h1{font-size:27px}.card{padding:20px 16px}.grid,.opts.two{grid-template-columns:1fr}.logobar img{height:46px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -112,7 +115,14 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
       <svg viewBox="0 0 54 44" fill="none" stroke="#0f1f33" stroke-width="2.5"><path d="M5 14l4-8h36l4 8z" fill="#fff"/><rect x="5" y="14" width="44" height="22" fill="#fff"/><path d="M11 20h12M11 25h12M11 30h12" stroke="#eeb500" stroke-width="3"/><path d="M2 40h50"/></svg>
       <b>Whole generator</b><span>Step back to fit all of it in</span></label>
   </div>
-  <p class="hint">Look for the data plate on the outside of the cabinet or under the lid. Get close enough to read the small print, and tilt the phone to avoid glare.</p>
+  <details style="margin-top:12px"><summary>Where do I find the data plate?</summary><div><ul>
+    <li><b>Most Generac home units:</b> unlock and lift the lid. It's on the panel just left of the controls.</li>
+    <li><b>Newest Generac units (2025 on):</b> on the back of the cabinet.</li>
+    <li><b>Kohler:</b> under the roof.</li>
+    <li><b>Larger units with a radiator:</b> it's often behind a side panel. Please don't remove panels; photograph any label you can see.</li></ul>
+    <p class="hint">You want the label with the <b>model</b> number. A small tag by the gas pipe shows only the serial number. Wait until the generator has stopped and cooled before you lift the lid.</p></div></details>
+  <p class="hint">Fill the screen with the label, hold still, and tilt the phone to avoid glare.</p>
+  <p class="err" id="photoTip" role="status"></p>
   <label class="f" for="ph-more" style="margin-top:18px">More photos <span class="hint">optional: control panel, lights, anything that worries you (up to 3)</span></label>
   <input type="file" accept="image/*" multiple id="ph-more">
   <p class="hint" id="moreN"></p>
@@ -128,10 +138,18 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
     <div><label class="f" for="name">Your name</label><input type="text" id="name" autocomplete="name"></div>
     <div><label class="f" for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
     <div class="full"><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email"></div>
-    <div class="full"><label class="f" for="addr">Street address of the generator</label><input type="text" id="addr" autocomplete="street-address"></div>
+    <div class="full" id="addrBox"><label class="f" for="addr">Street address of the generator</label><input type="text" id="addr" autocomplete="street-address"><p class="hint">At the property now? Tap the button and we'll fill in the address.</p></div>
     <div><label class="f" for="town">Town</label><input type="text" id="town" autocomplete="address-level2"></div>
     <div><label class="f" for="zip">ZIP code</label><input type="text" id="zip" autocomplete="postal-code" inputmode="numeric" maxlength="5"></div>
   </div>
+  <label class="chk"><input type="checkbox" id="billDiff" aria-controls="billBox"><span><b>My billing address is different</b> <span class="hint">For a second home, a rental, or if someone else pays</span></span></label>
+  <div id="billBox" hidden style="margin-top:14px"><div class="grid">
+    <div class="full"><label class="f" for="bname">Name on the bill <span class="hint">if different</span></label><input type="text" id="bname" autocomplete="billing name"></div>
+    <div class="full"><label class="f" for="baddr">Billing street address or PO box</label><input type="text" id="baddr" autocomplete="billing street-address"></div>
+    <div><label class="f" for="btown">Billing city or town</label><input type="text" id="btown" autocomplete="billing address-level2"></div>
+    <div class="grid" style="gap:12px;grid-template-columns:1fr 1.4fr"><div><label class="f" for="bstate">State</label><input type="text" id="bstate" autocomplete="billing address-level1" autocapitalize="characters" maxlength="2" value="NY"></div>
+    <div><label class="f" for="bzip">Billing ZIP</label><input type="text" id="bzip" autocomplete="billing postal-code" inputmode="numeric" maxlength="10"></div></div>
+  </div></div>
   <label class="chk"><input type="checkbox" id="sms"><span>It's OK to text me about this quote and scheduling. <span class="hint">Optional</span></span></label>
   <div class="hp" aria-hidden="true"><label>Leave empty<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
   <p class="err" id="e2" role="alert"></p>
@@ -141,11 +159,12 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 <section id="s3" hidden>
   <h2 tabindex="-1">Check the details</h2>
   <p class="lead">Fix anything that doesn't match the data plate.</p>
+  <button type="button" id="plateThumb" class="thumb" hidden aria-label="Enlarge your data plate photo"></button>
   <div id="plateStatus2" class="status" role="status" hidden style="margin:0 0 16px"></div>
   <div class="grid">
     <div><label class="f" for="brand">Brand</label><select id="brand"><option value="">Choose one</option><option>Generac</option><option>Kohler</option><option>Cummins</option><option>Briggs &amp; Stratton</option><option>GE (built by Briggs &amp; Stratton)</option><option>Other</option><option>Not sure</option></select></div>
-    <div><label class="f" for="model">Model <span class="hint">if you can see it</span></label><input type="text" id="model" autocapitalize="characters" autocomplete="off"></div>
-    <div class="full"><label class="f" for="serial">Serial number <span class="hint">if you can read it</span></label><input type="text" id="serial" autocapitalize="characters" autocomplete="off"></div>
+    <div><label class="f" for="model">Model <span class="hint">if you can see it</span></label><input type="text" id="model" autocapitalize="characters" autocomplete="off"><p class="hint" id="modelMsg" role="status"></p></div>
+    <div class="full"><label class="f" for="serial">Serial number <span class="hint">if you can read it</span></label><input type="text" id="serial" autocapitalize="characters" autocomplete="off"><div id="serAlt"></div></div>
   </div>
   <fieldset><legend>What kind of generator is it?</legend><div class="opts" id="size">
     <label class="opt"><input type="radio" name="size" value="air"><span><b>Air-cooled, up to 28 kW</b><small>Most homes. No radiator and no coolant.</small></span></label>
@@ -153,7 +172,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
     <label class="opt"><input type="radio" name="size" value="diesel"><span><b>Diesel, up to 48 kW</b><small>Runs on diesel fuel from a tank.</small></span></label>
     <label class="opt"><input type="radio" name="size" value="custom"><span><b>Over 48 kW, any fuel</b><small>We'll price this one for you.</small></span></label>
     <label class="opt"><input type="radio" name="size" value="unsure"><span><b>Not sure</b><small>We'll show the air-cooled price and confirm it from your photos.</small></span></label>
-  </div></fieldset>
+  </div><p class="hint" id="sizeMsg" role="status"></p></fieldset>
   <fieldset><legend>When was it last serviced?</legend><div class="opts two">
     <label class="opt"><input type="radio" name="last" value="Within a year"><span><b>Within a year</b></span></label>
     <label class="opt"><input type="radio" name="last" value="1 to 2 years ago"><span><b>1 to 2 years ago</b></span></label>
@@ -247,7 +266,7 @@ function show(n) {
   const h = $('s'+n).querySelector('h2'); h.focus({preventScroll:true});
   if (EMBED && LIVE) up({type:'ea-form-top'}); else window.scrollTo(0, n === 1 ? 0 : $('card').getBoundingClientRect().top + scrollY - 12);
 }
-document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => show(+b.dataset.back)));
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { quoted = false; show(+b.dataset.back); }));
 
 /* ---------- photos ---------- */
 const photos = {plate:null, unit:null, more:[]};
@@ -276,7 +295,7 @@ async function single(kind, file) {
 $('ph-plate').addEventListener('change', e => single('plate', e.target.files[0]));
 $('ph-unit').addEventListener('change', e => single('unit', e.target.files[0]));
 $('ph-more').addEventListener('change', async e => {
-  const fs = [...e.target.files]; photos.more = [];
+  const fs = [...e.target.files]; photos.more = []; photos.moreRaw = fs.slice(0, EXTRA_MAX);
   for (const f of fs.slice(0, EXTRA_MAX)) try { photos.more.push(await shrink(f, 1400)); } catch(x) {}
   $('moreN').textContent = photos.more.length + ' extra photo' + (photos.more.length === 1 ? '' : 's') + ' added' + (fs.length > EXTRA_MAX ? ' (the first '+EXTRA_MAX+')' : '') + '.';
 });
@@ -285,39 +304,63 @@ $('ph-more').addEventListener('change', async e => {
 const script = src => new Promise((r,j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = j; document.head.appendChild(s); });
 const touched = new Set(); ['brand','model','serial'].forEach(i => $(i).addEventListener('input', () => touched.add(i)));
 document.querySelectorAll('input[name=size]').forEach(r => r.addEventListener('click', () => touched.add('size')));
-let plate = {}, readNo = 0;
+let plate = {}, readNo = 0, quoted = false, gps = '';
 function say(t, ok) { ['plateStatus','plateStatus2'].forEach(i => { $(i).hidden = !t; $(i).textContent = t; $(i).classList.toggle('ok', !!ok); }); }
-function kwOf(r) {
-  const m = (r.model || '').toUpperCase(), k = m.match(/^(\d{1,2})R(?:C|ES)/) || m.match(/^RS(\d{2})/) || m.match(/^(?:RG|QT|SG|MG)0?(\d{2,3})/);
-  return parseFloat(r.kw || r.kwLP || r.kwNG || '') || (k ? +k[1] : 0);
+const TYPE = {air:'air-cooled', liquid:'liquid-cooled', diesel:'diesel', custom:'over 48 kW'};
+const monthYear = d => d ? new Date(+d.slice(0,4), +d.slice(5,7)-1, 1).toLocaleDateString('en-US', {month:'long', year:'numeric'}) : '';
+function known() {   // what the model number in the box is, from the makers' model lists
+  const v = val('model'), M = window.GP_MODELS; if (!M || !v) return null;
+  return M.lookup(v) || (/^\d{4}$/.test(v) && /^(Generac|)$/.test(val('brand')) ? M.lookup('G00' + v + '0') : null);
 }
-function sizeOf(r) {
-  const kw = kwOf(r);
-  if (kw > 48) return 'custom';
-  if (r.fuel === 'Diesel') return 'diesel';
-  if (/^(RG|QT|SG|MG|PG)\d/i.test(r.model || '') || kw > 28) return 'liquid';
-  return kw >= 6 ? 'air' : '';
+const kwNow = () => { const k = known(); return k ? k.kw || (plate.model === val('model') ? plate.kw : 0) : !val('model') || val('model') === plate.model ? plate.kw || 0 : 0; };
+function setSize(v) { document.querySelectorAll('input[name=size]').forEach(i => i.checked = i.value === v); }
+function checkModel() {   // runs for scanned and typed models alike
+  const k = known(), kw = kwNow(), s = pick('size');
+  if (k) { if (!touched.has('brand')) $('brand').value = k.brand; if (!touched.has('size')) setSize(k.type); }
+  $('modelMsg').textContent = k ? `Found it: ${k.brand}${kw ? ' ' + kw + ' kW' : ''}, ${TYPE[k.type]}.` : '';
+  const t = k ? k.type : '', now = pick('size'), clash = t && now && now !== t && now !== 'unsure';
+  $('sizeMsg').textContent = clash ? `The model number says ${TYPE[t]}. Please check your choice.` : ''; $('sizeMsg').classList.toggle('warnmsg', !!clash);
+}
+$('model').addEventListener('input', checkModel);
+document.querySelectorAll('input[name=size]').forEach(r => r.addEventListener('change', checkModel));
+function fill(r) {
+  plate = r; if (quoted) return;      // never change a quote the customer is already looking at
+  for (const k of ['brand','model','serial']) if (!touched.has(k)) $(k).value = r[k] || '';
+  if (!touched.has('size')) setSize(r.type);
+  $('serAlt').innerHTML = touched.has('serial') || !r.altSerials.length ? '' : '<p class="hint">Not quite right? It could also be:</p>' + r.altSerials.map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('');
+  $('serAlt').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const old = val('serial'); $('serial').value = b.textContent; b.textContent = old; touched.add('serial'); }));
+  checkModel();
 }
 async function readPlate(file) {
-  const me = ++readNo; say('Reading your data plate. You can keep going while it works.');
+  const me = ++readNo, wait = 'Reading your data plate. You can keep going while it works.'; say(wait); $('photoTip').textContent = '';
+  $('plateThumb').hidden = false; $('plateThumb').style.backgroundImage = 'url(' + URL.createObjectURL(photos.plate) + ')';
   try {
-    if (!window.EA_PLATES) await script('../staffwiki/plates.js');
-    if (!window.EAPlateOCR) await script('../staffwiki/plate-ocr.js');
-    const r = await Promise.race([window.EAPlateOCR(window.EA_PLATES.gen).readImage(file, null, () => {}, ''), new Promise((_, j) => setTimeout(() => j(new Error('slow')), 120000))]);
+    if (!window.GP_MODELS) await script('models.js');
+    if (!window.GPScan) await script('scan.js');
+    const r = await window.GPScan.run({plate:file, get more() { return photos.moreRaw || []; }, base:'../staffwiki/',
+      onQuality:q => { if (me === readNo) $('photoTip').textContent = q.tip; },
+      onStep:t => { if (me === readNo) say(t + '… You can keep going while it works.'); },
+      onResult:x => { if (me === readNo) fill(x); }});
     if (me !== readNo) return;
-    plate = r; const got = [];
-    for (const k of ['brand','model','serial']) {
-      if (touched.has(k)) continue;
-      $(k).value = r[k] || '';
-      if (r[k] && $(k).value) got.push(k);
-    }
-    const s = sizeOf(r);
-    if (!touched.has('size')) document.querySelectorAll('input[name=size]').forEach(i => i.checked = i.value === s);
-    if (s) got.push('size');
-    say(got.length ? 'We read the ' + got.join(', ').replace(/, ([^,]*)$/, ' and $1') + ' from your photo. Please check ' + (got.length > 1 ? 'them.' : 'it.')
-                   : "We couldn't read that photo clearly. Fill in what you can; we'll read the plate ourselves.", got.length > 0);
+    fill(r); const got = ['brand','model','serial'].filter(k => r[k]); if (r.type) got.push('size');
+    if (r.matched) $('photoTip').textContent = '';
+    const made = r.made ? ` Made ${monthYear(r.made)}.` : '', list = got.join(', ').replace(/, ([^,]*)$/, ' and $1');
+    if (r.note === 'switch' && !r.model) say('That looks like the label from the transfer switch. Please photograph the one on the generator, or fill in what you can.');
+    else if (r.note === 'fuel' && !r.model) say(`That's the fuel tag${r.serial ? ', so we got the serial number' : ''}. The model number is on the other label, usually under the lid.`);
+    else if (r.matched) say(`${r.brand}${r.kw ? ' ' + r.kw + ' kW' : ''}, ${TYPE[r.type]}.${made} ${r.sureModel && r.sureSerial ? 'Please check the numbers against your photo.' : 'We weren\'t certain of every character, so please check the ' + (r.sureModel ? 'serial number' : 'model number') + ' against your photo.'}`, true);
+    else if (got.length) say(`We read the ${list} from your photo.${made} Please check ${got.length > 1 ? 'them' : 'it'}, and fill in the rest.`, true);
+    else say("We couldn't read that photo clearly. Fill in what you can; we'll read the plate ourselves.");
   } catch(e) { if (me === readNo) say("We couldn't read that photo automatically. Fill in what you can; we'll read the plate ourselves."); }
 }
+$('plateThumb').addEventListener('click', () => $('plateThumb').classList.toggle('big'));
+
+script('models.js').then(checkModel).catch(() => {});   // so a typed model is recognized even without a photo
+
+/* ---------- find the address by GPS (shared with the site-visit tool) ---------- */
+script('../site-visit/gps.js').then(() => window.EAGps.attach($('addr'), {onFound:(_, i) => {
+  $('addr').value = i.street || $('addr').value; if (i.town) $('town').value = i.town; if (i.zip) $('zip').value = i.zip;
+  gps = i.lat.toFixed(6) + ', ' + i.lon.toFixed(6); ['addr','town','zip'].forEach(x => $(x).classList.remove('bad'));
+}})).catch(() => { $('addrBox').querySelector('.hint').hidden = true; });
 
 /* ---------- step checks ---------- */
 let noPhotos = false;
@@ -326,12 +369,16 @@ $('n1').addEventListener('click', () => {
   noPhotos = false; $('e1').textContent = ''; show(2);
 });
 $('skip').addEventListener('click', () => { noPhotos = true; $('e1').textContent = ''; show(2); });
+const billing = () => $('billDiff').checked ? `${val('bname') ? val('bname') + ', ' : ''}${val('baddr')}, ${val('btown')}, ${val('bstate').toUpperCase()} ${val('bzip')}` : '';
+$('billDiff').addEventListener('change', () => { $('billBox').hidden = !$('billDiff').checked; if ($('billDiff').checked) $('baddr').focus(); });
 $('n2').addEventListener('click', () => {
-  const bad = [['name', val('name').length > 1], ['phone', val('phone').replace(/\D/g,'').length >= 10], ['email', /^\S+@\S+\.\S+$/.test(val('email'))], ['addr', val('addr').length > 4], ['town', val('town').length > 1], ['zip', /^\d{5}$/.test(val('zip'))]].filter(x => { $(x[0]).classList.toggle('bad', !x[1]); return !x[1]; });
+  const bad = [['name', val('name').length > 1], ['phone', val('phone').replace(/\D/g,'').length >= 10], ['email', /^\S+@\S+\.\S+$/.test(val('email'))], ['addr', val('addr').length > 4], ['town', val('town').length > 1], ['zip', /^\d{5}$/.test(val('zip'))],
+    ...($('billDiff').checked ? [['baddr', val('baddr').length > 4], ['btown', val('btown').length > 1], ['bstate', /^[A-Za-z]{2}$/.test(val('bstate'))], ['bzip', /^\d{5}(-\d{4})?$/.test(val('bzip'))]] : [])].filter(x => { $(x[0]).classList.toggle('bad', !x[1]); return !x[1]; });
   $('e2').textContent = bad.length ? 'Please check: ' + bad.map(x => document.querySelector('label[for='+x[0]+']').textContent.toLowerCase()).join(', ') + '.' : '';
   if (bad.length) return $(bad[0][0]).focus();
   show(3);
 });
+document.querySelectorAll('#s2 input').forEach(i => i.addEventListener('input', () => { i.classList.remove('bad'); if (!document.querySelector('#s2 .bad')) $('e2').textContent = ''; }));
 document.querySelectorAll('input[name=works]').forEach(r => r.addEventListener('change', () => $('probBox').hidden = !pick('works').startsWith('NO')));
 
 document.querySelectorAll('#s3 input[type=radio]').forEach(r => r.addEventListener('change', () => $('e3').textContent = ''));
@@ -413,26 +460,38 @@ const FULL = [
   'This agreement is the entire contract for the maintenance service. Enrollment is complete when the company has this signed approval and the starting payment or deposit. Monthly plans require a card on file; cash and checks are not accepted for them.'];
 $('fullTerms').innerHTML = FULL.map(t => `<p>${t}</p>`).join('');
 
-function unitText() { const b = val('brand'); return [b && b !== 'Not sure' ? b : 'Standby generator', kwOf(plate) && sizeOf(plate) === pick('size') ? kwOf(plate)+' kW' : '', val('model') ? 'model '+val('model') : ''].filter(Boolean).join(', '); }
+function unitText() { const b = val('brand'), k = known(), t = k ? k.type : plate.type; return [b && b !== 'Not sure' ? b : 'Standby generator', kwNow() && t === pick('size') ? kwNow()+' kW' : '', val('model') ? 'model '+val('model') : ''].filter(Boolean).join(', '); }
 $('n3').addEventListener('click', () => {
   const miss = [['size','what kind of generator it is'],['last','when it was last serviced'],['works','whether it works normally']].filter(x => !pick(x[0]));
   $('e3').textContent = miss.length ? 'Please tell us ' + miss.map(x => x[1]).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.' : '';
   if (miss.length) return;
+  quoted = true;
   const s = pick('size'), custom = s === 'custom';
   $('priced').hidden = custom; $('customBox').hidden = !custom;
   $('qTitle').textContent = custom ? "We'll send you a quote" : 'Your maintenance quote';
   $('qLead').textContent = custom ? '' : s === 'unsure' ? 'This is our air-cooled price, which fits most homes. We will confirm it from your photos.' : 'Good for the generator below.';
-  $('unitBox').innerHTML = `<b>${esc(unitText())}</b><small>${custom ? 'Over 48 kW' : s === 'unsure' ? 'Type to be confirmed' : P().label}${val('serial') ? ' · Serial '+esc(val('serial')) : ''}</small><small>${esc(val('addr'))}, ${esc(val('town'))} ${esc(val('zip'))}</small>`;
+  $('unitBox').innerHTML = `<b>${esc(unitText())}</b><small>${custom ? 'Over 48 kW' : s === 'unsure' ? 'Type to be confirmed' : P().label}${val('serial') ? ' · Serial '+esc(val('serial')) : ''}</small><small>${esc(val('addr'))}, ${esc(val('town'))} ${esc(val('zip'))}</small>${billing() ? `<small>Bill to: ${esc(billing())}</small>` : ''}`;
   if (!custom) draw();
   show(4); sendLead(custom);
   if (!window.jspdf) script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(() => {});
 });
 
 /* ---------- email to the office ---------- */
+function scanReport() {   // for the office: what the photo said, and anything that doesn't add up
+  if (!plate.readings && !(plate.codes || []).length) return {'Plate scan':photos.plate ? 'Not read: check the photo' : 'No photo'};
+  const k = known(), w = [];
+  if (k && pick('size') !== 'unsure' && k.type !== pick('size')) w.push(`model is ${TYPE[k.type]} but the customer chose ${TYPE[pick('size')] || '-'}: PRICE MAY BE WRONG`);
+  if (plate.model && val('model') !== plate.model) w.push(`customer changed the model (scan read ${plate.model})`);
+  if (plate.serial && val('serial') !== plate.serial) w.push(`customer changed the serial (scan read ${plate.serial})`);
+  if (val('model') && !k) w.push("model isn't in our list");
+  if (plate.matched && !plate.sureModel) w.push('model reading uncertain'); if (plate.serial && !plate.sureSerial) w.push('serial reading uncertain');
+  return {'Plate scan':[plate.brand, plate.model, plate.serial && 'S/N ' + plate.serial, plate.kw && plate.kw + ' kW', plate.cool && plate.cool + '-cooled', plate.fuel, plate.line, plate.made && 'made ' + plate.made, plate.amps.LP && `LP ${plate.amps.LP} A`, plate.amps.NG && `NG ${plate.amps.NG} A`].filter(Boolean).join(' / ') || 'Nothing readable',
+    'Plate checks':[k ? 'model matched to the maker\'s list' : '', plate.ampsAgree ? 'amps agree with the model' : '', (plate.codes || []).length ? 'barcode read: ' + plate.codes.join(', ') : ''].filter(Boolean).join('; ') || '-', 'CHECK THIS':w.join('; ') || 'Nothing flagged'};
+}
 function details() { return {
-  Reference:REF, Name:val('name'), Phone:val('phone'), 'OK to text':$('sms').checked ? 'Yes' : 'No', 'Customer email':val('email'), Address:`${val('addr')}, ${val('town')} ${val('zip')}`,
+  Reference:REF, Name:val('name'), Phone:val('phone'), 'OK to text':$('sms').checked ? 'Yes' : 'No', 'Customer email':val('email'), Address:`${val('addr')}, ${val('town')} ${val('zip')}`, 'Billing address':billing() || 'Same as the generator address',
   Brand:val('brand') || '-', Model:val('model') || '-', 'Serial number':val('serial') || '-', 'Generator type':{air:'Air-cooled, up to 28 kW',liquid:'Liquid-cooled, up to 48 kW',diesel:'Diesel, up to 48 kW',custom:'Over 48 kW: NEEDS A CUSTOM QUOTE',unsure:'NOT SURE: check photos'}[pick('size')],
-  'Read from plate photo':[plate.brand, plate.model, plate.serial, kwOf(plate) ? kwOf(plate)+' kW' : '', plate.fuel].filter(Boolean).join(' / ') || '-',
+  'Size':kwNow() ? kwNow() + ' kW' : '-', ...scanReport(), ...(gps ? {'GPS point':gps} : {}),
   'Last serviced':pick('last'), 'Working normally':pick('works') + (pick('works').startsWith('NO') && val('prob') ? ': ' + val('prob') : ''), Photos:noPhotos && !photos.plate ? 'NONE: ask the customer for photos' : 'Attached to the first email for this reference', Source:SRC }; }
 async function post(subject, fields, files) {
   if ($('hp').value) return true;          // bots fill the hidden box
@@ -490,7 +549,7 @@ function makePdf() {
   d.setFillColor(15,31,51); d.rect(0,0,W,78,'F'); d.setFillColor(238,181,0); d.rect(0,78,W,4,'F'); d.setTextColor(255);
   d.setFont('helvetica','bold'); d.setFontSize(19); d.text('Generator Maintenance Quote - Approved', M, 38); d.setFont('helvetica','normal'); d.setFontSize(10.5); d.text('ElectricAce Operations LLC   845.232.2135   hello@electricace.com   Ref '+REF, M, 58);
   d.setTextColor(27,36,48); y = 112;
-  text(a.d.Name, 13, 1); text(a.d.Address, 11); text(a.d.Phone+'   '+a.d['Customer email'], 11, 0, 8);
+  text(a.d.Name, 13, 1); text(a.d.Address, 11); if (billing()) text('Bill to: '+billing(), 11); text(a.d.Phone+'   '+a.d['Customer email'], 11, 0, 8);
   text('Generator', 12, 1); text(a.unit + '. ' + a.type + (val('serial') ? '. Serial '+val('serial') : ''), 11, 0, 8);
   text(a.name, 12, 1, 2);
   a.L.forEach(l => { d.setFont('helvetica', l[3] ? 'bold' : 'normal'); d.setFontSize(11); d.text(cl(l[0]+(l[1] ? ' ('+l[1]+')' : '')), M, y); d.text(cl(l[2]), W-M, y, {align:'right'}); d.setDrawColor(213,220,229); d.line(M, y+6, W-M, y+6); y += 21; });
