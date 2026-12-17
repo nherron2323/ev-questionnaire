@@ -142,6 +142,9 @@
   .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
   .or span{text-align:center}
   .pdf-row{display:none}
+  .accuracy{display:flex;gap:10px;align-items:flex-start;background:#fff8ea;border:1px solid #f3d27a;border-left:4px solid var(--amber);color:var(--ink);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+  .accuracy svg{flex:none;margin-top:1px;color:var(--amber-d)}
+  .accuracy b{color:var(--navy)}
   .privacy{display:flex;gap:10px;align-items:flex-start;background:#eef5ff;border:1px solid #cfe0f7;color:#1d3a5f;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
   .privacy svg{flex:none;margin-top:1px;color:#2f6fbf}
   .diag{margin-top:8px;font-size:11.5px;color:#4b6b5c;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
@@ -225,6 +228,7 @@ if(EK_MODE){
       <li><span class="num">2</span><div><b>Your heating & cooling equipment</b><br><span class="hint">AC/heat pump tonnage is usually on the outdoor unit's label (e.g., "36" in the model number ≈ 3 tons).</span></div></li>
       <li><span class="num">3</span><div><b>A mental list of what matters most</b><br><span class="hint">Well pump, sump pump, medical equipment, freezer, home office — whatever you can't go without.</span></div></li>
     </ul>
+    <div class="accuracy" style="margin-top:16px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg><div><b>The more you tell us, the faster we can quote.</b> Complete, accurate answers let us prepare your estimate quickly, often without a site visit. If the questionnaire is clicked through without real information and we need to visit the property to estimate, a service fee for that visit may apply. If you move forward with the proposal from that visit, the fee is credited toward your project.</div></div>
   </section>
 
   <!-- STEP 1: Contact & property -->
