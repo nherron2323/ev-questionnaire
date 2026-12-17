@@ -130,6 +130,9 @@
   .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
   .or span{text-align:center}
   .pdf-row{display:none}
+  .accuracy{display:flex;gap:10px;align-items:flex-start;background:#fff8ea;border:1px solid #f3d27a;border-left:4px solid var(--amber);color:var(--ink);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5}
+  .accuracy svg{flex:none;margin-top:1px;color:var(--amber-d)}
+  .accuracy b{color:var(--navy)}
   .privacy{display:flex;gap:10px;align-items:flex-start;background:#eef5ff;border:1px solid #cfe0f7;color:#1d3a5f;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
   .privacy svg{flex:none;margin-top:1px;color:#2f6fbf}
   .fine{font-size:12px;color:var(--muted)}
@@ -281,7 +284,8 @@
       <li><span class="num">3</span><div><b>A recent electric bill (optional)</b><br><span class="hint">Your supply and delivery rates let us estimate your real charging cost.</span></div></li>
       <li><span class="num">4</span><div><b>Where you'd like to charge</b><br><span class="hint">Garage, outside wall, or a pedestal by the driveway. A photo of the spot helps a lot.</span></div></li>
     </ul>
-    <div class="privacy" style="margin-top:16px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm-1.5 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z" fill="currentColor"/></svg><div><b>Your privacy is protected.</b> The information and photos you share here are used only to plan and quote your EV charging project. We will never sell your information, and we don't share it with any other party for any purpose outside of your EV charging project.</div></div>
+    <div class="accuracy" style="margin-top:16px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg><div><b>The more you tell us, the faster we can quote.</b> Complete, accurate answers and photos let us prepare your estimate quickly, often without a site visit. If the questionnaire is clicked through without real information and we need to visit the property to estimate, a service fee for that visit may apply. If you move forward with the proposal from that visit, the fee is credited toward your project.</div></div>
+    <div class="privacy" style="margin-top:12px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm-1.5 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4z" fill="currentColor"/></svg><div><b>Your privacy is protected.</b> The information and photos you share here are used only to plan and quote your EV charging project. We will never sell your information, and we don't share it with any other party for any purpose outside of your EV charging project.</div></div>
   </section>
 
   <!-- STEP 1: Property -->
