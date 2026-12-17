@@ -151,9 +151,10 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 <script>
 {
 /* ---------- settings ---------- */
-// Where tests go. Best: a Web3Forms access key made for the inbox that handles hiring. Paste it here.
+// Where tests go: hello@electricace.com. Paste a Web3Forms access key registered to that address here and tests go only there.
 const APPLY_KEY = '';
-// Used while APPLY_KEY is blank: the office key, which emails QuoteThis@electricace.com
+const APPLY_TO = 'hello@electricace.com';
+// Used while APPLY_KEY is blank: the office key, which emails QuoteThis@ with APPLY_TO as a CC (Web3Forms Pro)
 const OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
 // false: the test asks only whether they hold a valid license, and the photo is collected after a job offer at apply/?license
 // true:  every applicant must add a license photo before submitting, and it is the last page of the PDF
@@ -382,6 +383,7 @@ $('lic').onchange = async e => {
 /* ---------- send ---------- */
 async function post(fields, blob, name) {
   const fd = new FormData(); Object.entries({access_key: APPLY_KEY || OFFICE_KEY, from_name: 'ElectricAce applicant test', ...fields}).forEach(([k, v]) => fd.append(k, v));
+  if (!APPLY_KEY) fd.append('ccemail', APPLY_TO);
   if ($('botcheck').checked) fd.append('botcheck', 'true');
   fd.append('attachment', blob, name);
   if (!LIVE) { await new Promise(r => setTimeout(r, 400)); return; }
