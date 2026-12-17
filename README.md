@@ -13,6 +13,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 | `charge/` | Forwards to the evcsPLUS charger locator at go.evcsplus.com | `https://go.evcsplus.com/` | `embed/charge.html` (on evcsplus.com/ev-charging-locations) |
 | `team-roles/` | Who owns what: internal two-page staff questionnaire (who handles each responsibility today, who's best for it), password-protected, emails answers to Nick | `https://nherron2323.github.io/ev-questionnaire/team-roles/` | none (send the link directly) |
 | `eklund/` | Generator pricing for Eklund Farm Machinery (wholesale to reseller) and ElectricAce direct sales (equipment only or installed), behind access codes; PDF quote, email to QuoteThis@ | `https://nherron2323.github.io/ev-questionnaire/eklund/` | `embed/eklund.html` (or send the link directly) |
+| `rebate/` | Commercial Level 2 EV rebate calculator (NYSERDA Charge Ready NY 2.0 + NY State tax credit) and paperwork questionnaire that fills in the official forms | `https://nherron2323.github.io/ev-questionnaire/rebate/` | `embed/rebate.html` |
 
 The `site-visit/` folder is the one exception to "one file per form": it's a multi-page tool (`index.html` plus a page per job type and shared `wiz.css` / `*.js` files). It's meant to open in its own tab on a phone rather than inside an iframe, so its embed code is a link button.
 
@@ -106,6 +107,17 @@ Single-file price questionnaire. It opens to an access code box; each code decry
 - **Where it runs:** GitHub Pages (the link above), the staff wiki's Office tools, and the website through `embed/eklund.html`. Inside an iframe it reports its height (`ea-form-height`, `ea-form-top`) and opens the email link in the top window.
 - **Email PDF to office:** on GitHub Pages, the website and the staff wiki it sends the quote PDF straight to QuoteThis@ through the site-visit Web3Forms office key (`W3F_KEY`), with the wholesaler's email as reply-to. If that fails (no signal) it falls back to the phone's share menu, or saves the PDF and opens an email to QuoteThis@.
 - The older encrypted copy (`staffwiki/eklund.enc`) and `tools/encrypt-page.mjs` were removed; `generator/?eklund=1` is no longer used by the pricing page (it has its own sizer copy).
+
+## EV rebate calculator and paperwork (`rebate/`)
+
+Public page for New York businesses, apartments and hotels: an incentive estimate, then five steps that collect what the incentive forms ask for.
+
+- **Sending:** posts to Web3Forms with the same key as `ev/` (`KEY_W3` in the script). The email has every answer, the values for each form, a missing list, the customer's files, the filled forms and a tax credit worksheet. Customer files are capped at about 3 MB. If attachments are refused, the text goes alone with "[FILES NOT ATTACHED]" in the subject.
+- **Official forms:** blank PDFs are in `rebate/forms/`. `pdf-lib` fills them in the browser (`fill` in `forms()` maps answers to field names; `MARKS` sets the yellow sign-here boxes). The state notification form has no fields, so its entries are placed by position. If NYSERDA revises a form, replace the PDF and check field names and positions.
+- **Not collected:** EIN, Social Security and bank numbers. Answers travel by email, so get the EIN by phone or have the customer enter it in the NYSERDA portal.
+- **Who applies:** the charger owner submits to NYSERDA. Under the agreements, an installer who applies is the one NYSERDA pays.
+- **Address lookup:** the Census geocoder gives the 2010 census tract, checked against the state's 2023 disadvantaged-community list (`DAC`). NYS parcel data suggests the parcel number.
+- **Dates to maintain:** `CLOSE` is the NYSERDA deadline (December 31, 2026, 3 PM). After it, that rebate shows $0. If the program is extended or amounts change, update `CLOSE`, the amounts in `calc()` and the rules text. The state credit runs through tax year 2028.
 
 ## Charger locator (moved)
 
