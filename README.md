@@ -111,7 +111,7 @@ Single-file price questionnaire. It opens to an access code box; each code decry
 
 ## Applicant tests (`apply/`)
 
-Skills tests for job applicants. `index.html` is the page; `questions.js` holds the three question sets (20 each, five at each of four levels). `?job=electrician`, `?job=generator` or `?job=hvac` opens with that job picked.
+Skills tests for job applicants. `index.html` is the page; `questions.js` holds the three question banks (42 each) and the drawings (`EA_PICS`). Each applicant gets 20: one at random from each group (`g`), five groups at each of four levels, always including one picture question (HVAC circuit, generator transfer switch or a floor plan). `?job=electrician`, `?job=generator` or `?job=hvac` opens with that job picked.
 
 - **What the office gets:** one email with the approximate level, score, look-up check and a PDF (summary, then every question with their answer, the right answer, time and flags). Applicants never see a score.
 - **Where it goes:** set `APPLY_KEY` to a Web3Forms key for the hiring inbox. While it's blank, tests go to QuoteThis@ through the office key. In Web3Forms, set a short retention period on that form.
@@ -119,7 +119,7 @@ Skills tests for job applicants. `index.html` is the page; `questions.js` holds 
 - **Look-up signs:** leaving the page for 2 seconds or more, and answers slower than that question's `t`. Right answers with either sign are flagged, and the report gives the level without them. They are signs, not proof. A second phone shows only as a slow answer.
 - **Level:** the highest level with at least 3 of 5 right and a running score at or above that trade's pass mark (`need`). Marks follow ICC trade exams (70%, master 75%), NATE (70%, senior 75%) and the EGSA journeyman exam (80%). It is an estimate, not a national percentile.
 - **Driver's license:** the test asks only whether they hold a valid one. New York's hiring guidance lists requiring the license itself, or a photo, before a job offer as an unlawful inquiry. After an offer, send `apply/?license` to collect the photo. `LICENSE_IN_TEST = true` instead requires it from every applicant and adds it as the last PDF page; check with an employment lawyer first.
-- **Changing a question:** edit it in `questions.js`, then open `apply/` and run `EA_FP('e1','the exact right answer')` in the browser console (with that question's id) and paste the result into `k`. Put no answers in this repo: it is public. The fingerprints keep answers out of plain sight, but a determined person could work them out.
+- **Changing a question:** edit it in `questions.js`, then open `apply/` and run `EA_FP('e1','the exact right answer')` in the browser console (with that question's id) and paste the result into `k`. Questions in a group stand in for each other, so keep the same level (`l`) and safety mark (`s`). To add one, give it a new id and an existing group. Put no answers in this repo: it is public. The fingerprints keep answers out of plain sight, but a determined person could work them out.
 - **Code edition:** electrical questions follow the 2023 NEC. Review them when New York changes editions.
 - **Preview:** on any host other than github.io or electricace.com it sends nothing and shows what the office would get.
 

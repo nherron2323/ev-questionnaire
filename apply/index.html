@@ -56,6 +56,7 @@ input[type=text],input[type=tel],input[type=email],select{width:100%;font:inheri
 .bar{height:8px;background:#e8edf3;border-radius:9px;overflow:hidden;margin:12px 0 20px}
 .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
 #qtext{font-size:20px;line-height:1.35;margin:0 0 16px;text-wrap:pretty}
+#pic{border:1.5px solid var(--line);border-radius:12px;padding:8px;margin:0 0 16px;text-align:center;background:#fff}#pic svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
 #test{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .shot{position:relative;border:2px dashed #aab7c6;border-radius:12px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer;background:#f9fbfd center/contain no-repeat;overflow:hidden}
 .shot:focus-within{outline:3px solid #4a7fd1}
@@ -113,6 +114,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
   <div class="qtop"><span id="qn"></span><span class="clock" id="clock" role="timer" aria-label="Time left"></span></div>
   <div class="bar"><i id="qbar"></i></div>
   <h2 id="qtext" tabindex="-1"></h2>
+  <div id="pic" role="img" hidden></div>
   <div class="opts" id="answers" role="radiogroup" aria-labelledby="qtext"></div>
   <p class="hint" id="tick" role="status"></p>
   <div class="nav"><span></span><button class="go" type="button" id="next" disabled>Next question</button></div>
@@ -161,7 +163,7 @@ const AWAY_MIN = 2;      // seconds off the page before it counts as leaving
 const LIVE_HOSTS = /(^|\.)(nherron2323\.github\.io|electricace\.com)$/;   // anywhere else is a preview and sends nothing
 
 const $ = i => document.getElementById(i), TESTS = window.EA_TESTS, Q = new URLSearchParams(location.search);
-const LIVE = LIVE_HOSTS.test(location.hostname), EMBED = window.parent !== window, SAVE = 'ea-apply';
+const LIVE = LIVE_HOSTS.test(location.hostname), EMBED = window.parent !== window, SAVE = 'ea-apply-2';
 // Extra time for an accommodation: ?time=1.5 or ?time=2 on the link. It is noted on the report.
 const EXTRA = Math.min(3, Math.max(1, parseFloat(Q.get('time')) || 1));
 window.EA_FP = (id, text) => { let x = 0x811c9dc5; for (const b of new TextEncoder().encode(`ea-apply:${id}:${text}`)) x = Math.imul(x ^ b, 0x01000193) >>> 0; return x.toString(16).padStart(8, '0'); };
@@ -202,10 +204,13 @@ $('begin').onclick = () => {
   $('e1').textContent = !job ? 'Choose the job you are applying for.' : miss.length ? 'Please fill in the marked boxes.' : !$('agree').checked ? 'Please tick the box to agree before you start.' : '';
   if ($('e1').textContent) { if (job && miss.length) $(miss[0]).focus(); return; }
   const t = TESTS[job.value], order = [];
-  for (let l = 1; l <= 4; l++) order.push(...shuffle(t.q.map((q, i) => i).filter(i => t.q[i].l === l)));   // easier questions first
+  for (let l = 1; l <= 4; l++) {   // easier questions first; one question at random from each group, so every test has the same mix
+    const groups = {}; t.q.forEach((q, i) => { if (q.l === l) (groups[q.g] = groups[q.g] || []).push(i); });
+    order.push(...shuffle(Object.values(groups).map(v => v[Math.floor(Math.random() * v.length)])));
+  }
   const now = Date.now();
   S = {job: job.value, info: Object.fromEntries(['name', 'phone', 'email', 'years', 'dl', 'certs'].map(i => [i, val(i)])),
-    order, opts: order.map(i => shuffle([0, 1, 2, 3])), i: 0, a: [], t0: now, qt: now, end: now + MINUTES * EXTRA * 6e4, extra: EXTRA, away: [0, 0], reloads: 0, done: 0};
+    order, opts: order.map(i => t.q[i].f ? [0, 1, 2, 3] : shuffle([0, 1, 2, 3])), i: 0, a: [], t0: now, qt: now, end: now + MINUTES * EXTRA * 6e4, extra: EXTRA, away: [0, 0], reloads: 0, done: 0};
   S.tries = tries(1); save(); run();
 };
 
@@ -216,6 +221,7 @@ function draw() {
   const c = q(), n = S.order.length, opts = [...S.opts[S.i].map(j => c.o[j]), NS];
   $('qn').textContent = `Question ${S.i + 1} of ${n}`; $('qbar').style.width = `${S.i / n * 100}%`;
   $('qtext').textContent = c.q; $('answers').textContent = '';
+  $('pic').hidden = !c.p; $('pic').innerHTML = c.p ? window.EA_PICS[c.p][1] : ''; $('pic').setAttribute('aria-label', c.p ? window.EA_PICS[c.p][0] : '');
   for (const o of opts) {
     const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span');
     l.className = o === NS ? 'opt ns' : 'opt'; r.type = 'radio'; r.name = 'ans'; r.value = o; s.textContent = o;
@@ -303,7 +309,17 @@ function licensePage(d, name) {
   const k = Math.min((W - 2 * M) / photo.w, 560 / photo.h); d.addImage(photo.url, 'JPEG', M, 100, photo.w * k, photo.h * k);
   txt('Confidential. Keep this page apart from the test results and delete it when it is no longer needed.', M, 100 + photo.h * k + 22, {z: 9, c: MUTE, w: W - 2 * M});
 }
-function makePdf(g) {
+async function drawings(g) {   // the drawings this applicant saw, as pictures for the PDF
+  const out = {};
+  for (const k of new Set(g.rows.map(r => r.p).filter(Boolean))) {
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(window.EA_PICS[k][1]); await im.decode();
+    const c = document.createElement('canvas'); c.width = 1080; c.height = Math.round(1080 * im.naturalHeight / im.naturalWidth);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    out[k] = {url: c.toDataURL('image/png'), w: 210, h: 210 * c.height / c.width};
+  }
+  return out;
+}
+function makePdf(g, pics) {
   const d = new window.jspdf.jsPDF({unit: 'pt', format: 'letter', compress: true}), {txt, band} = kit(d), I = S.info, when = new Date(S.t0);
   band('Applicant skills test', when.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'}) + ', ' + when.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}));
   let y = 102; y += txt(I.name, M, y, {z: 18, b: 1, w: W - 2 * M}) - 4; y += txt(g.t.name, M, y, {z: 12, c: MUTE}) + 4;
@@ -321,9 +337,9 @@ function makePdf(g) {
   y += 154;
   const sec = (h, b, c) => { txt(h, M, y, {z: 12, b: 1, c: c || NAVY}); y += 15; y += txt(b, M, y, {z: 10, w: W - 2 * M}) + 10; };
   sec('Was anything looked up?', lookNote(g) + ' These are signs, not proof: a slow reader, a phone call or a dropped screen can look the same. A second device would show only as slow answers.', g.look ? BAD : NAVY);
-  sec('Safety questions', g.safe.length ? `Missed ${g.safe.length} of ${g.t.q.filter(x => x.s).length}: ${g.safe.map(r => r.q).join(' / ')}` : 'All answered correctly.', g.safe.length ? BAD : OK);
+  sec('Safety questions', g.safe.length ? `Missed ${g.safe.length} of ${g.rows.filter(x => x.s).length}: ${g.safe.map(r => r.q).join(' / ')}` : 'All answered correctly.', g.safe.length ? BAD : OK);
   sec('Time', `${mmss(g.total)} used of ${mmss((S.end - S.t0) / 1000)}. Typical question: ${Math.round(g.median)} seconds. "Not sure": ${g.ns}. Not reached: ${g.blank}.` + (S.extra > 1 ? ` Extra time was given (${S.extra}x).` : '') + (S.tries > 1 ? ` This is try number ${S.tries} at this test on this device.` : '') + (S.reloads ? ` The page was reloaded ${S.reloads}x during the test.` : ''));
-  sec('How the level is set', `Five questions at each of four levels. A level counts when at least 3 of its 5 are right and the running score through that level is at least ${g.t.need[0]}%${g.t.need[3] !== g.t.need[0] ? ` (${g.t.need[3]}% at the top level)` : ''}. ${g.t.bench}`);
+  sec('How the level is set', `Five questions at each of four levels, drawn at random from a bank of ${g.t.q.length} so that everyone gets the same mix of difficulty and topics. A level counts when at least 3 of its 5 are right and the running score through that level is at least ${g.t.need[0]}%${g.t.need[3] !== g.t.need[0] ? ` (${g.t.need[3]}% at the top level)` : ''}. ${g.t.bench}`);
   txt('This is an ElectricAce screening test lined up with those yardsticks. It is not one of those exams, it is not a national percentile, and it does not show hands-on skill. Use it with an interview, references and a working trial, and judge every applicant for the same job the same way.', M, y, {z: 9, c: MUTE, w: W - 2 * M});
   // question log
   const head = () => { d.addPage(); band('Question log', `${clean(I.name).slice(0, 40)} - ${S.ref}`); y = 96; txt('Question and answer', M + 24, y, {z: 9, b: 1, c: MUTE}); txt('Time', 430, y, {z: 9, b: 1, c: MUTE, a: 'right'}); txt('Flags', 444, y, {z: 9, b: 1, c: MUTE}); y += 16; };
@@ -332,11 +348,13 @@ function makePdf(g) {
     d.setFont('helvetica', 'bold'); d.setFontSize(9.5);
     const ql = d.splitTextToSize(clean(r.q), 340).length, lines = [['Answer: ' + (r.ans || 'not reached'), r.ok ? OK : BAD]]; if (!r.ok) lines.push(['Correct: ' + r.right, INK]);
     d.setFont('helvetica', 'normal'); d.setFontSize(9);
-    const hgt = ql * 11.9 + lines.reduce((s, l) => s + d.splitTextToSize(clean(l[0]), 340).length * 11.3, 0) + 18;
+    const hgt = ql * 11.9 + lines.reduce((s, l) => s + d.splitTextToSize(clean(l[0]), 340).length * 11.3, 0) + 18 + (pics[r.p] ? pics[r.p].h + 6 : 0);
     if (y + hgt > H - 40) head();
     const top = y; txt(String(i + 1), M, y, {z: 9.5, b: 1, c: MUTE}); y += txt(r.q, M + 24, y, {z: 9.5, b: 1, w: 340}) + 1;
+    if (pics[r.p]) { const v = pics[r.p]; d.addImage(v.url, 'PNG', M + 24, y - 8, v.w, v.h, undefined, 'FAST'); y += v.h + 6; }
     for (const [s, c] of lines) y += txt(s, M + 24, y, {z: 9, c, w: 340});
     y += txt(`Level ${r.l}: ${g.t.levels[r.l]}. ${r.c}${r.s ? ' (safety question)' : ''}`, M + 24, y, {z: 8, c: MUTE});
+    txt(r.id.toUpperCase(), M, top + 12, {z: 7, c: MUTE});
     txt(r.ans || r.sec ? `${Math.round(r.sec)}s` : '-', 430, top, {z: 10, b: 1, a: 'right', c: r.look ? BAD : INK});
     if (r.f.length) txt(r.f.join('. '), 444, top, {z: 9, w: W - M - 444, c: r.look ? BAD : MUTE});
     d.setDrawColor(213, 220, 229); d.line(M, y - 4, W - M, y - 4); y += 10;
@@ -378,7 +396,7 @@ $('send').onclick = () => busy($('send'), 'Sending...', async () => {
   $('e2').textContent = ''; if (LICENSE_IN_TEST && !photo) { $('e2').textContent = "Please add a photo of your driver's license."; return; }
   try {
     if (!S.ref) { S.ref = `${TESTS[S.job].code}-${new Date(S.t0).toISOString().slice(2, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`; save(); }
-    await loadPdf(); const g = grade(), I = S.info, d = makePdf(g), name = fileName('Skills test', I.name, S.ref); lastPdf = {d, name};
+    await loadPdf(); const g = grade(), I = S.info, d = makePdf(g, await drawings(g)), name = fileName('Skills test', I.name, S.ref); lastPdf = {d, name};
     await post({subject: `Applicant test: ${I.name}, ${g.t.name}, ${g.t.levels[g.level]} (${g.ok}/20)`, name: I.name, email: I.email, replyto: I.email, Phone: I.phone, Job: g.t.name,
       'Approximate level': g.t.levels[g.level], Score: `${g.ok} of 20 (${g.pct}%)`, 'Right by level (low to high)': g.tiers.map(n => `${n}/5`).join(', '), 'Look-up check': lookNote(g),
       'Safety questions missed': g.safe.length, 'Time used': mmss(g.total), 'Years in the trade': I.years, "Valid driver's license (their answer)": I.dl, Certifications: I.certs || 'none listed', Reference: S.ref}, d.output('blob'), name);
