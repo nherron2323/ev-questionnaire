@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Applicant skills test | ElectricAce</title>
+<meta name="claude:search" content="A timed trade skills test for job applicants. The applicant picks electrician, generator technician or HVAC technician, answers 20 multiple-choice questions in 10 minutes, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Navy, gold and white.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f1f33;--navy2:#17304f;--gold:#eeb500;--ink:#1b2430;--muted:#556273;--line:#d5dce5;--bg:#f4f6f9;--ok:#1a7f57;--warn:#b23c0c}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.logobar{background:#fff;border-bottom:4px solid var(--gold);padding:10px 0}
+.logobar .wrap{display:flex;justify-content:space-between;align-items:center}
+.logobar img{height:56px;display:block}
+.logobar a{color:var(--navy);font-weight:800;text-decoration:none;font-size:18px;padding:10px 0}
+header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:26px 0 66px}
+h1{font-size:30px;line-height:1.12;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:#d3deea;max-width:54ch}
+main{margin-top:-44px;padding-bottom:40px}
+.card{background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(15,31,51,.1);padding:24px}
+h2{font-size:22px;margin:0 0 4px;line-height:1.25}h2:focus{outline:none}
+.lead{color:var(--muted);margin:0 0 18px}
+[hidden]{display:none!important}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 20px;min-height:48px;cursor:pointer}
+.go{background:var(--gold);color:#1b1404}.go:hover{background:#d9a500}
+.alt{background:#eaeff5;color:var(--ink)}.alt:hover{background:#dde5ee}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #4a7fd1;outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+label.f{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+input[type=text],input[type=tel],input[type=email],select{width:100%;font:inherit;padding:12px;border:1.5px solid #b9c4d1;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+.bad{border-color:var(--warn)!important;background:#fff6f2}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0;font-weight:400}
+.err{color:var(--warn);font-weight:600;font-size:15px;margin:14px 0 0}.err:empty{display:none}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.opt>span{display:block;border:1.5px solid var(--line);border-radius:12px;padding:13px 15px}
+.opt b{display:block}.opt small{font-size:14px;color:var(--muted);display:block;line-height:1.4}
+.opt input:checked+span{border-color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy);background:#fff9e6}
+.opt input:focus-visible+span{outline:3px solid #4a7fd1}
+.opt.ns>span{border-style:dashed;color:var(--muted)}
+.rules{background:#fff9e6;border:1.5px solid var(--gold);border-radius:12px;padding:14px 16px;margin:20px 0 0}
+.rules ul{margin:6px 0 0;padding-left:20px}.rules li{margin:5px 0}
+.chk{display:flex;gap:12px;align-items:flex-start;margin-top:16px;cursor:pointer}
+.chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--navy)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+.clock{background:var(--navy);color:#fff;border-radius:99px;padding:6px 14px;font-variant-numeric:tabular-nums}
+.clock.low{background:var(--warn)}
+.bar{height:8px;background:#e8edf3;border-radius:9px;overflow:hidden;margin:12px 0 20px}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+#qtext{font-size:20px;line-height:1.35;margin:0 0 16px;text-wrap:pretty}
+#test{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.shot{position:relative;border:2px dashed #aab7c6;border-radius:12px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer;background:#f9fbfd center/contain no-repeat;overflow:hidden}
+.shot:focus-within{outline:3px solid #4a7fd1}
+.shot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.shot span{font-size:14px;color:var(--muted)}
+.shot.has{border-style:solid;border-color:var(--ok);justify-content:flex-end;padding:0;min-height:240px;background-color:var(--navy)}
+.shot.has span{display:none}.shot.has b{background:rgba(15,31,51,.86);color:#fff;width:100%;padding:8px;font-size:14px}
+.done{background:#e8f6ef;border-radius:12px;padding:16px;color:#145c40}.done h2{color:#0f4a33}.done p{margin:6px 0 0}
+.preview{background:#4a1d75;color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+.office{border:1.5px solid #4a1d75;border-radius:12px;padding:16px;margin-top:18px}.office p{margin:4px 0 0}.office button{margin-top:12px}
+.office strong{font-size:20px;display:block}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}footer a{color:inherit}
+html.embedded .logobar,html.embedded footer{display:none}
+html.embedded body{background:transparent}html.embedded header{border-radius:14px 14px 0 0}
+@media(max-width:560px){h1{font-size:27px}.card{padding:20px 16px}.grid{grid-template-columns:1fr}.logobar img{height:46px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="preview" id="previewBar" hidden>Preview copy. Nothing you enter is sent to anyone.</div>
+<div class="logobar"><div class="wrap"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><a href="tel:+18452322135">845.232.2135</a></div></div>
+<header><div class="wrap">
+  <h1 id="title">Show us what you know</h1>
+  <p id="sub">A 20-question skills test for people applying to work with us. It takes 5 to 10 minutes.</p>
+</div></header>
+<main><div class="wrap"><div class="card" id="card">
+
+<section id="start">
+  <h2 tabindex="-1">Which job are you applying for?</h2>
+  <p class="lead">Each job has its own test.</p>
+  <div class="opts" id="jobs" role="radiogroup" aria-label="Job"></div>
+  <div class="grid" style="margin-top:24px">
+    <div><label class="f" for="name">Your name</label><input type="text" id="name" autocomplete="name"></div>
+    <div><label class="f" for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel"></div>
+    <div class="full"><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email"></div>
+    <div><label class="f" for="years">Years working in this trade</label><select id="years"><option value="">Choose one</option><option>None yet</option><option>Less than 1</option><option>1 to 2</option><option>3 to 4</option><option>5 to 9</option><option>10 or more</option></select></div>
+    <div><label class="f" for="dl">Valid driver's license?</label><select id="dl"><option value="">Choose one</option><option>Yes</option><option>No</option></select></div>
+    <div class="full"><label class="f" for="certs">Licenses and certifications</label><input type="text" id="certs"><p class="hint">Optional. For example: journeyman card, EPA 608, NATE, EGSA, OSHA 10</p></div>
+  </div>
+  <div class="rules"><b>Before you start</b><ul>
+    <li>You have <b id="mins">10 minutes</b> for 20 questions. The clock starts when you tap Start.</li>
+    <li>Questions come one at a time, and you can't go back.</li>
+    <li>Answer from what you know: no searching and no help. You may use a calculator.</li>
+    <li>We record how long each question takes and whether you leave this page.</li>
+    <li>"Not sure" is a fine answer. Nobody is expected to know them all.</li></ul>
+    <p class="hint">Need extra time or another format because of a disability or language? Call 845.232.2135 before you start and we'll set it up.</p></div>
+  <label class="chk"><input type="checkbox" id="agree"><span>I'll answer on my own, and I agree to ElectricAce using my answers and timing to consider my application.</span></label>
+  <div class="hp" aria-hidden="true"><input type="checkbox" id="botcheck" tabindex="-1"></div>
+  <p class="err" id="e1" role="alert"></p>
+  <div class="nav"><span></span><button class="go" type="button" id="begin">Start the test</button></div>
+</section>
+
+<section id="test" hidden>
+  <div class="qtop"><span id="qn"></span><span class="clock" id="clock" role="timer" aria-label="Time left"></span></div>
+  <div class="bar"><i id="qbar"></i></div>
+  <h2 id="qtext" tabindex="-1"></h2>
+  <div class="opts" id="answers" role="radiogroup" aria-labelledby="qtext"></div>
+  <p class="hint" id="tick" role="status"></p>
+  <div class="nav"><span></span><button class="go" type="button" id="next" disabled>Next question</button></div>
+</section>
+
+<section id="finish" hidden>
+  <h2 tabindex="-1" id="finH">That's all the questions</h2>
+  <p class="lead" id="finP">One step left: send your test to our office.</p>
+  <div id="licBox" hidden>
+    <label class="f" for="lic">Photo of your driver's license (front)</label>
+    <div class="shot" id="shot"><input type="file" accept="image/*" id="lic"><b id="shotT">Add a photo</b><span>Lay it flat, fill the screen and avoid glare</span></div>
+    <p class="hint">It goes to the ElectricAce office and is used only for your employment.</p>
+  </div>
+  <p class="err" id="e2" role="alert"></p>
+  <div class="nav"><span></span><button class="go" type="button" id="send">Submit my test</button></div>
+</section>
+
+<section id="upload" hidden>
+  <h2 tabindex="-1">Send us your driver's license</h2>
+  <p class="lead">For people who have a job offer from ElectricAce.</p>
+  <label class="f" for="lname">Your name</label><input type="text" id="lname" autocomplete="name" style="margin-bottom:18px">
+  <div id="licHome"></div>
+  <p class="err" id="e3" role="alert"></p>
+  <div class="nav"><span></span><button class="go" type="button" id="sendLic">Send to the office</button></div>
+</section>
+
+<section id="done" hidden>
+  <div class="done"><h2 tabindex="-1" id="doneH"></h2><p id="doneP"></p></div>
+  <div class="office" id="office" hidden><span class="hint">Preview only. Applicants never see this. The office would get:</span><strong id="offL"></strong><p id="offP"></p><button class="alt" type="button" id="pdf">Save the office PDF</button><p class="hint" id="pdfMsg" role="status"></p></div>
+</section>
+</div></div></main>
+<footer>ElectricAce &middot; Rhinebeck, NY &middot; <a href="tel:+18452322135">845.232.2135</a></footer>
+<script src="questions.js"></script>
+<script>
+{
+/* ---------- settings ---------- */
+// Where tests go. Best: a Web3Forms access key made for the inbox that handles hiring. Paste it here.
+const APPLY_KEY = '';
+// Used while APPLY_KEY is blank: the office key, which emails QuoteThis@electricace.com
+const OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
+// false: the test asks only whether they hold a valid license, and the photo is collected after a job offer at apply/?license
+// true:  every applicant must add a license photo before submitting, and it is the last page of the PDF
+const LICENSE_IN_TEST = false;
+const MINUTES = 10;
+const AWAY_MIN = 2;      // seconds off the page before it counts as leaving
+const LIVE_HOSTS = /(^|\.)(nherron2323\.github\.io|electricace\.com)$/;   // anywhere else is a preview and sends nothing
+
+const $ = i => document.getElementById(i), TESTS = window.EA_TESTS, Q = new URLSearchParams(location.search);
+const LIVE = LIVE_HOSTS.test(location.hostname), EMBED = window.parent !== window, SAVE = 'ea-apply';
+// Extra time for an accommodation: ?time=1.5 or ?time=2 on the link. It is noted on the report.
+const EXTRA = Math.min(3, Math.max(1, parseFloat(Q.get('time')) || 1));
+window.EA_FP = (id, text) => { let x = 0x811c9dc5; for (const b of new TextEncoder().encode(`ea-apply:${id}:${text}`)) x = Math.imul(x ^ b, 0x01000193) >>> 0; return x.toString(16).padStart(8, '0'); };
+const NS = 'Not sure';
+let S = null, photo = null, lastPdf = null, timer = 0, awayAt = 0, warned = false;
+
+/* ---------- embedded on electricace.com ---------- */
+const up = m => { try { parent.postMessage(m, '*'); } catch (e) {} };
+$('previewBar').hidden = LIVE;
+if (EMBED && LIVE) {
+  document.documentElement.classList.add('embedded');
+  const sendH = () => up({type: 'ea-form-height', height: Math.ceil(document.body.getBoundingClientRect().height)});
+  const ro = new ResizeObserver(sendH); ro.observe(document.body); addEventListener('load', sendH);
+}
+function show(id) {
+  for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id;
+  if (EMBED && LIVE) up({type: 'ea-form-top'}); else window.scrollTo(0, id === 'start' ? 0 : $('card').getBoundingClientRect().top + scrollY - 12);
+  const h = $(id).querySelector('h2'); if (h && id !== 'start') h.focus({preventScroll: true});
+}
+
+/* ---------- saved progress: a reload picks up on the same question with the clock still running ---------- */
+const save = () => { try { sessionStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} };
+const clear = () => { try { sessionStorage.removeItem(SAVE); } catch (e) {} };
+const tries = add => { try { const k = `ea-apply-tries-${S.job}`, n = (+localStorage.getItem(k) || 0) + add; if (add) localStorage.setItem(k, n); return n; } catch (e) { return 1; } };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- start ---------- */
+$('jobs').innerHTML = Object.entries(TESTS).map(([k, t]) => `<label class="opt"><input type="radio" name="job" value="${k}"><span><b>${t.name}</b><small>${t.blurb}</small></span></label>`).join('');
+$('mins').textContent = `${Math.round(MINUTES * EXTRA)} minutes`;
+{ const j = document.querySelector(`[name=job][value="${CSS.escape(Q.get('job') || '')}"]`); if (j) j.checked = true; }
+const val = i => $(i).value.trim();
+$('begin').onclick = () => {
+  const job = document.querySelector('[name=job]:checked'), miss = [];
+  for (const i of ['name', 'phone', 'email', 'years', 'dl']) {
+    const ok = i === 'email' ? /^\S+@\S+\.\S+$/.test(val(i)) : i === 'phone' ? val(i).replace(/\D/g, '').length >= 10 : val(i);
+    $(i).classList.toggle('bad', !ok); if (!ok) miss.push(i);
+  }
+  $('e1').textContent = !job ? 'Choose the job you are applying for.' : miss.length ? 'Please fill in the marked boxes.' : !$('agree').checked ? 'Please tick the box to agree before you start.' : '';
+  if ($('e1').textContent) { if (job && miss.length) $(miss[0]).focus(); return; }
+  const t = TESTS[job.value], order = [];
+  for (let l = 1; l <= 4; l++) order.push(...shuffle(t.q.map((q, i) => i).filter(i => t.q[i].l === l)));   // easier questions first
+  const now = Date.now();
+  S = {job: job.value, info: Object.fromEntries(['name', 'phone', 'email', 'years', 'dl', 'certs'].map(i => [i, val(i)])),
+    order, opts: order.map(i => shuffle([0, 1, 2, 3])), i: 0, a: [], t0: now, qt: now, end: now + MINUTES * EXTRA * 6e4, extra: EXTRA, away: [0, 0], reloads: 0, done: 0};
+  S.tries = tries(1); save(); run();
+};
+
+/* ---------- the test ---------- */
+const q = () => TESTS[S.job].q[S.order[S.i]];
+function run() { warned = false; show('test'); draw(); clearInterval(timer); timer = setInterval(tick, 250); tick(); }
+function draw() {
+  const c = q(), n = S.order.length, opts = [...S.opts[S.i].map(j => c.o[j]), NS];
+  $('qn').textContent = `Question ${S.i + 1} of ${n}`; $('qbar').style.width = `${S.i / n * 100}%`;
+  $('qtext').textContent = c.q; $('answers').textContent = '';
+  for (const o of opts) {
+    const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span');
+    l.className = o === NS ? 'opt ns' : 'opt'; r.type = 'radio'; r.name = 'ans'; r.value = o; s.textContent = o;
+    r.onchange = () => { $('next').disabled = false; }; l.append(r, s); $('answers').append(l);
+  }
+  $('next').disabled = true; $('next').textContent = S.i === n - 1 ? 'Finish' : 'Next question';
+}
+function tick() {
+  const left = Math.max(0, Math.ceil((S.end - Date.now()) / 1000));
+  $('clock').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; $('clock').classList.toggle('low', left <= 60);
+  if (left <= 60 && !warned) { warned = true; $('tick').textContent = 'One minute left.'; }
+  if (!left) finish(true);
+}
+function endAway() { if (!awayAt) return; const s = (Date.now() - awayAt) / 1000; awayAt = 0; if (S && !S.done && s >= AWAY_MIN) { S.away[0]++; S.away[1] += s; save(); } }
+function startAway() { if (S && !S.done && !awayAt) awayAt = Date.now(); }
+document.addEventListener('visibilitychange', () => document.hidden ? startAway() : endAway());
+addEventListener('blur', startAway); addEventListener('focus', endAway);
+// a tap on the page proves they are back, even if the browser never says so
+addEventListener('pointerdown', endAway, true);
+function record(ans) {
+  endAway(); const now = Date.now();
+  S.a.push({id: q().id, ans, sec: Math.round((Math.min(now, S.end) - S.qt) / 100) / 10, away: [S.away[0], Math.round(S.away[1])]});
+  S.away = [0, 0]; S.qt = now; S.i++;
+}
+$('next').onclick = () => {
+  const p = document.querySelector('[name=ans]:checked'); if (!p) return;
+  if (Date.now() >= S.end) return finish(true);
+  record(p.value);
+  if (S.i >= S.order.length) return finish(false);
+  save(); draw(); $('qtext').focus({preventScroll: true});
+  if (EMBED && LIVE) up({type: 'ea-form-top'}); else if ($('card').getBoundingClientRect().top < 0) window.scrollTo(0, $('card').getBoundingClientRect().top + scrollY - 12);
+};
+$('test').addEventListener('contextmenu', e => e.preventDefault());
+$('test').addEventListener('copy', e => e.preventDefault());
+function finish(late) {
+  clearInterval(timer);
+  if (S.i < S.order.length) { record(null); while (S.i < S.order.length) { S.a.push({id: q().id, ans: null, sec: 0, away: [0, 0]}); S.i++; } }
+  S.done = Date.now(); S.late = late; save(); toFinish();
+}
+function toFinish() {
+  if (S.late) { $('finH').textContent = "Time's up"; $('finP').textContent = 'Your answers are saved. One step left: send your test to our office.'; }
+  $('licBox').hidden = !LICENSE_IN_TEST; loadPdf().catch(() => {}); show('finish');
+}
+
+/* ---------- scoring ---------- */
+function grade() {
+  const t = TESTS[S.job], by = Object.fromEntries(t.q.map(x => [x.id, x]));
+  const rows = S.a.map(a => {
+    const c = by[a.id], right = c.o.find(o => window.EA_FP(c.id, o) === c.k), ok = a.ans === right, f = [];
+    if (a.away[0]) f.push(`Left page ${a.away[0]}x, ${a.away[1]}s`);
+    if (a.ans && a.sec > c.t * S.extra) f.push('Slow');
+    if (a.ans && a.ans !== NS && a.sec < 3) f.push('Under 3s: likely a guess');
+    return {...c, ...a, right, ok, f, look: ok && (a.away[0] > 0 || a.sec > c.t * S.extra)};
+  });
+  // Placement: the highest level where at least 3 of 5 are right there AND the running score through that level meets the pass mark.
+  const place = good => { let lv = 0, sum = 0; for (let l = 1; l <= 4; l++) { const n = rows.filter(r => r.l === l && good(r)).length; sum += n; if (n >= 3 && sum / (l * 5) * 100 >= t.need[l - 1]) lv = l; } return lv; };
+  const ok = rows.filter(r => r.ok).length, s = rows.filter(r => r.ans).map(r => r.sec).sort((a, b) => a - b), m = s.length >> 1;
+  return {t, rows, ok, pct: ok * 5, level: place(r => r.ok), clean: place(r => r.ok && !r.look), look: rows.filter(r => r.look).length, left: rows.filter(r => r.away[0]).length,
+    tiers: [1, 2, 3, 4].map(l => rows.filter(r => r.l === l && r.ok).length), safe: rows.filter(r => r.s && !r.ok), ns: rows.filter(r => r.ans === NS).length, blank: rows.filter(r => !r.ans).length,
+    median: s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0, total: (Math.min(S.done, S.end) - S.t0) / 1000};
+}
+const mmss = s => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+const lookNote = g => {
+  if (!g.look && !g.left) return 'No sign of looking up answers.';
+  const p = [];
+  if (g.left) p.push(`Left the page during ${g.left} question${g.left > 1 ? 's' : ''}.`);
+  if (g.look) p.push(`${g.look} right answer${g.look > 1 ? 's' : ''} came after leaving the page or a long pause.`);
+  p.push(g.look && g.clean < g.level ? `Without those, the level would be: ${g.t.levels[g.clean]}.` : 'The level holds without those answers.');
+  return p.join(' ');
+};
+
+/* ---------- PDF ---------- */
+const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+let pdfWait = null;
+const loadPdf = () => window.jspdf ? Promise.resolve() : pdfWait || (pdfWait = new Promise((ok, no) => { const s = document.createElement('script'); s.src = JSPDF; s.onload = ok; s.onerror = () => { pdfWait = null; s.remove(); no(new Error('pdf')); }; document.head.append(s); }));
+const NAVY = [15, 31, 51], GOLD = [238, 181, 0], INK = [27, 36, 48], MUTE = [85, 98, 115], OK = [26, 127, 87], BAD = [178, 60, 12], W = 612, H = 792, M = 44;
+const clean = s => String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\xff]/g, '?');
+function kit(d) {
+  const txt = (s, x, y, o = {}) => { d.setFont('helvetica', o.b ? 'bold' : 'normal'); d.setFontSize(o.z || 10); d.setTextColor(...(o.c || INK)); const L = o.w ? d.splitTextToSize(clean(s), o.w) : [clean(s)]; d.text(L, x, y, {align: o.a || 'left', lineHeightFactor: 1.25}); return L.length * (o.z || 10) * 1.25; };
+  const band = (a, b) => { d.setFillColor(...NAVY); d.rect(0, 0, W, 70, 'F'); d.setFillColor(...GOLD); d.rect(0, 70, W, 4, 'F'); txt('ElectricAce', M, 30, {z: 11, b: 1, c: GOLD}); txt(a, M, 52, {z: 17, b: 1, c: [255, 255, 255]}); txt(b, W - M, 52, {z: 10, c: [211, 222, 234], a: 'right'}); };
+  return {txt, band};
+}
+function licensePage(d, name) {
+  const {txt, band} = kit(d); band("Driver's license", clean(name).slice(0, 40));
+  const k = Math.min((W - 2 * M) / photo.w, 560 / photo.h); d.addImage(photo.url, 'JPEG', M, 100, photo.w * k, photo.h * k);
+  txt('Confidential. Keep this page apart from the test results and delete it when it is no longer needed.', M, 100 + photo.h * k + 22, {z: 9, c: MUTE, w: W - 2 * M});
+}
+function makePdf(g) {
+  const d = new window.jspdf.jsPDF({unit: 'pt', format: 'letter', compress: true}), {txt, band} = kit(d), I = S.info, when = new Date(S.t0);
+  band('Applicant skills test', when.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'}) + ', ' + when.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}));
+  let y = 102; y += txt(I.name, M, y, {z: 18, b: 1, w: W - 2 * M}) - 4; y += txt(g.t.name, M, y, {z: 12, c: MUTE}) + 4;
+  txt(`${I.phone}   ${I.email}`, M, y, {z: 10}); y += 15;
+  txt(`Years in the trade: ${I.years}     Valid driver's license: ${I.dl} (applicant's answer)`, M, y, {z: 10}); y += 15;
+  y += txt(`Licenses and certifications: ${I.certs || 'none listed'}`, M, y, {z: 10, w: W - 2 * M}) + 10;
+  d.setFillColor(244, 246, 249); d.roundedRect(M, y, W - 2 * M, 132, 8, 8, 'F');
+  txt('Approximate knowledge level', M + 16, y + 22, {z: 10, c: MUTE}); txt(g.t.levels[g.level], M + 16, y + 44, {z: 20, b: 1, c: NAVY});
+  txt(`${g.ok} of 20 (${g.pct}%)`, W - M - 16, y + 44, {z: 20, b: 1, c: NAVY, a: 'right'});
+  const bw = (W - 2 * M - 32 - 18) / 4;
+  for (let l = 1; l <= 4; l++) {
+    const x = M + 16 + (l - 1) * (bw + 6); d.setFillColor(...(l <= g.level ? GOLD : [213, 220, 229])); d.roundedRect(x, y + 62, bw, 12, 3, 3, 'F');
+    txt(g.t.levels[l], x, y + 90, {z: 9, b: l === g.level, w: bw}); txt(`${g.tiers[l - 1]} of 5 right`, x, y + 116, {z: 9, c: MUTE});
+  }
+  y += 154;
+  const sec = (h, b, c) => { txt(h, M, y, {z: 12, b: 1, c: c || NAVY}); y += 15; y += txt(b, M, y, {z: 10, w: W - 2 * M}) + 10; };
+  sec('Was anything looked up?', lookNote(g) + ' These are signs, not proof: a slow reader, a phone call or a dropped screen can look the same. A second device would show only as slow answers.', g.look ? BAD : NAVY);
+  sec('Safety questions', g.safe.length ? `Missed ${g.safe.length} of ${g.t.q.filter(x => x.s).length}: ${g.safe.map(r => r.q).join(' / ')}` : 'All answered correctly.', g.safe.length ? BAD : OK);
+  sec('Time', `${mmss(g.total)} used of ${mmss((S.end - S.t0) / 1000)}. Typical question: ${Math.round(g.median)} seconds. "Not sure": ${g.ns}. Not reached: ${g.blank}.` + (S.extra > 1 ? ` Extra time was given (${S.extra}x).` : '') + (S.tries > 1 ? ` This is try number ${S.tries} at this test on this device.` : '') + (S.reloads ? ` The page was reloaded ${S.reloads}x during the test.` : ''));
+  sec('How the level is set', `Five questions at each of four levels. A level counts when at least 3 of its 5 are right and the running score through that level is at least ${g.t.need[0]}%${g.t.need[3] !== g.t.need[0] ? ` (${g.t.need[3]}% at the top level)` : ''}. ${g.t.bench}`);
+  txt('This is an ElectricAce screening test lined up with those yardsticks. It is not one of those exams, it is not a national percentile, and it does not show hands-on skill. Use it with an interview, references and a working trial, and judge every applicant for the same job the same way.', M, y, {z: 9, c: MUTE, w: W - 2 * M});
+  // question log
+  const head = () => { d.addPage(); band('Question log', `${clean(I.name).slice(0, 40)} - ${S.ref}`); y = 96; txt('Question and answer', M + 24, y, {z: 9, b: 1, c: MUTE}); txt('Time', 430, y, {z: 9, b: 1, c: MUTE, a: 'right'}); txt('Flags', 444, y, {z: 9, b: 1, c: MUTE}); y += 16; };
+  head();
+  g.rows.forEach((r, i) => {
+    d.setFont('helvetica', 'bold'); d.setFontSize(9.5);
+    const ql = d.splitTextToSize(clean(r.q), 340).length, lines = [['Answer: ' + (r.ans || 'not reached'), r.ok ? OK : BAD]]; if (!r.ok) lines.push(['Correct: ' + r.right, INK]);
+    d.setFont('helvetica', 'normal'); d.setFontSize(9);
+    const hgt = ql * 11.9 + lines.reduce((s, l) => s + d.splitTextToSize(clean(l[0]), 340).length * 11.3, 0) + 18;
+    if (y + hgt > H - 40) head();
+    const top = y; txt(String(i + 1), M, y, {z: 9.5, b: 1, c: MUTE}); y += txt(r.q, M + 24, y, {z: 9.5, b: 1, w: 340}) + 1;
+    for (const [s, c] of lines) y += txt(s, M + 24, y, {z: 9, c, w: 340});
+    y += txt(`Level ${r.l}: ${g.t.levels[r.l]}. ${r.c}${r.s ? ' (safety question)' : ''}`, M + 24, y, {z: 8, c: MUTE});
+    txt(r.ans || r.sec ? `${Math.round(r.sec)}s` : '-', 430, top, {z: 10, b: 1, a: 'right', c: r.look ? BAD : INK});
+    if (r.f.length) txt(r.f.join('. '), 444, top, {z: 9, w: W - M - 444, c: r.look ? BAD : MUTE});
+    d.setDrawColor(213, 220, 229); d.line(M, y - 4, W - M, y - 4); y += 10;
+  });
+  if (LICENSE_IN_TEST && photo) { d.addPage(); licensePage(d, I.name); }
+  const n = d.getNumberOfPages(); for (let p = 1; p <= n; p++) { d.setPage(p); txt(`Confidential hiring record   ${S.ref}   Page ${p} of ${n}`, W / 2, H - 24, {z: 8, c: MUTE, a: 'center'}); }
+  return d;
+}
+
+/* ---------- license photo ---------- */
+async function readPhoto(file) {
+  const u = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return {url: c.toDataURL('image/jpeg', .82), w: c.width, h: c.height};
+  } finally { URL.revokeObjectURL(u); }
+}
+$('lic').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; $('e2').textContent = $('e3').textContent = '';
+  try { photo = await readPhoto(f); $('shot').classList.add('has'); $('shot').style.backgroundImage = `url(${photo.url})`; $('shotT').textContent = 'Tap to retake'; }
+  catch (x) { $('e2').textContent = $('e3').textContent = "We couldn't open that photo. Try taking it again."; }
+};
+
+/* ---------- send ---------- */
+async function post(fields, blob, name) {
+  const fd = new FormData(); Object.entries({access_key: APPLY_KEY || OFFICE_KEY, from_name: 'ElectricAce applicant test', ...fields}).forEach(([k, v]) => fd.append(k, v));
+  if ($('botcheck').checked) fd.append('botcheck', 'true');
+  fd.append('attachment', blob, name);
+  if (!LIVE) { await new Promise(r => setTimeout(r, 400)); return; }
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 90000);
+  try { const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', body: fd, signal: ac.signal}), j = await r.json().catch(() => ({})); if (!r.ok || j.success === false) throw new Error(j.message || r.status); }
+  finally { clearTimeout(t); }
+}
+const FAIL = "It didn't go through. Your answers are still here: check your signal and tap the button again, or call 845.232.2135.";
+const fileName = (...p) => p.join(' ').normalize('NFD').replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, '-') + '.pdf';
+async function busy(b, label, fn) { const t = b.textContent; b.disabled = true; b.textContent = label; try { await fn(); } finally { b.disabled = false; b.textContent = t; } }
+$('send').onclick = () => busy($('send'), 'Sending...', async () => {
+  $('e2').textContent = ''; if (LICENSE_IN_TEST && !photo) { $('e2').textContent = "Please add a photo of your driver's license."; return; }
+  try {
+    if (!S.ref) { S.ref = `${TESTS[S.job].code}-${new Date(S.t0).toISOString().slice(2, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`; save(); }
+    await loadPdf(); const g = grade(), I = S.info, d = makePdf(g), name = fileName('Skills test', I.name, S.ref); lastPdf = {d, name};
+    await post({subject: `Applicant test: ${I.name}, ${g.t.name}, ${g.t.levels[g.level]} (${g.ok}/20)`, name: I.name, email: I.email, replyto: I.email, Phone: I.phone, Job: g.t.name,
+      'Approximate level': g.t.levels[g.level], Score: `${g.ok} of 20 (${g.pct}%)`, 'Right by level (low to high)': g.tiers.map(n => `${n}/5`).join(', '), 'Look-up check': lookNote(g),
+      'Safety questions missed': g.safe.length, 'Time used': mmss(g.total), 'Years in the trade': I.years, "Valid driver's license (their answer)": I.dl, Certifications: I.certs || 'none listed', Reference: S.ref}, d.output('blob'), name);
+    clear(); $('doneH').textContent = 'Your test is in'; $('doneP').textContent = `Thank you, ${I.name}. Our office will review it and get back to you. Your reference is ${S.ref}.`;
+    if (!LIVE) { $('office').hidden = false; $('offL').textContent = `${g.t.levels[g.level]}, ${g.ok} of 20`; $('offP').textContent = lookNote(g); }
+    show('done');
+  } catch (x) { $('e2').textContent = FAIL; }
+});
+$('sendLic').onclick = () => busy($('sendLic'), 'Sending...', async () => {
+  $('e3').textContent = !val('lname') ? 'Please enter your name.' : !photo ? 'Please add a photo of your license.' : ''; if ($('e3').textContent) return;
+  try {
+    await loadPdf(); const n = val('lname'), d = new window.jspdf.jsPDF({unit: 'pt', format: 'letter', compress: true}), name = fileName('License', n); licensePage(d, n); lastPdf = {d, name};
+    await post({subject: `Driver's license: ${n}`, name: n, message: 'License photo from a person with a job offer. Delete this email once the file is stored safely.'}, d.output('blob'), name);
+    $('doneH').textContent = 'We have it'; $('doneP').textContent = `Thank you, ${n}. Your license photo went to our office.`;
+    if (!LIVE) { $('office').hidden = false; $('offL').textContent = 'License PDF'; $('offP').textContent = ''; }
+    show('done');
+  } catch (x) { $('e3').textContent = FAIL.replace('Your answers are', 'Your photo is'); }
+});
+$('pdf').onclick = async () => {   // preview copies only
+  try {
+    const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+    if (dl) await dl.save({filename: lastPdf.name, data: lastPdf.d.output('blob')}); else lastPdf.d.save(lastPdf.name);
+    $('pdfMsg').textContent = 'Check your downloads.';
+  } catch (e) { $('pdfMsg').textContent = 'This preview could not save the file.'; }
+};
+
+/* ---------- open ---------- */
+if (Q.has('license') || location.hash === '#license') {
+  $('title').textContent = 'Welcome aboard'; $('sub').textContent = 'We need a photo of your license for your employee file.';
+  $('licHome').append($('licBox')); $('licBox').hidden = false; show('upload');
+} else {
+  try { S = JSON.parse(sessionStorage.getItem(SAVE)); } catch (e) {}
+  if (S && TESTS[S.job]) { if (S.done) toFinish(); else { S.reloads++; save(); run(); } } else S = null;
+}
+}
+</script>
+</body>
+</html>

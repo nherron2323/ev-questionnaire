@@ -13,6 +13,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 | `charge/` | Forwards to the evcsPLUS charger locator at go.evcsplus.com | `https://go.evcsplus.com/` | `embed/charge.html` (on evcsplus.com/ev-charging-locations) |
 | `team-roles/` | Who owns what: internal two-page staff questionnaire (who handles each responsibility today, who's best for it), password-protected, emails answers to Nick | `https://nherron2323.github.io/ev-questionnaire/team-roles/` | none (send the link directly) |
 | `eklund/` | Generator pricing for Eklund Farm Machinery (wholesale to reseller) and ElectricAce direct sales (equipment only or installed), behind access codes; PDF quote, email to QuoteThis@ | `https://nherron2323.github.io/ev-questionnaire/eklund/` | `embed/eklund.html` (or send the link directly) |
+| `apply/` | Applicant skills tests: electrician, generator technician, HVAC technician. Timed, scored, PDF to the office | `https://nherron2323.github.io/ev-questionnaire/apply/` | `embed/apply.html` |
 | `rebate/` | Commercial Level 2 EV rebate calculator (NYSERDA Charge Ready NY 2.0 + NY State tax credit) and paperwork questionnaire that fills in the official forms | `https://nherron2323.github.io/ev-questionnaire/rebate/` | `embed/rebate.html` |
 
 The `site-visit/` folder is the one exception to "one file per form": it's a multi-page tool (`index.html` plus a page per job type and shared `wiz.css` / `*.js` files). It's meant to open in its own tab on a phone rather than inside an iframe, so its embed code is a link button.
@@ -107,6 +108,20 @@ Single-file price questionnaire. It opens to an access code box; each code decry
 - **Where it runs:** GitHub Pages (the link above), the staff wiki's Office tools, and the website through `embed/eklund.html`. Inside an iframe it reports its height (`ea-form-height`, `ea-form-top`) and opens the email link in the top window.
 - **Email PDF to office:** on GitHub Pages, the website and the staff wiki it sends the quote PDF straight to QuoteThis@ through the site-visit Web3Forms office key (`W3F_KEY`), with the wholesaler's email as reply-to. If that fails (no signal) it falls back to the phone's share menu, or saves the PDF and opens an email to QuoteThis@.
 - The older encrypted copy (`staffwiki/eklund.enc`) and `tools/encrypt-page.mjs` were removed; `generator/?eklund=1` is no longer used by the pricing page (it has its own sizer copy).
+
+## Applicant tests (`apply/`)
+
+Skills tests for job applicants. `index.html` is the page; `questions.js` holds the three question sets (20 each, five at each of four levels). `?job=electrician`, `?job=generator` or `?job=hvac` opens with that job picked.
+
+- **What the office gets:** one email with the approximate level, score, look-up check and a PDF (summary, then every question with their answer, the right answer, time and flags). Applicants never see a score.
+- **Where it goes:** set `APPLY_KEY` to a Web3Forms key for the hiring inbox. While it's blank, tests go to QuoteThis@ through the office key. In Web3Forms, set a short retention period on that form.
+- **Time:** `MINUTES` is the limit. For someone who needs extra time, send `apply/?time=1.5` (or `2`); the report says so.
+- **Look-up signs:** leaving the page for 2 seconds or more, and answers slower than that question's `t`. Right answers with either sign are flagged, and the report gives the level without them. They are signs, not proof. A second phone shows only as a slow answer.
+- **Level:** the highest level with at least 3 of 5 right and a running score at or above that trade's pass mark (`need`). Marks follow ICC trade exams (70%, master 75%), NATE (70%, senior 75%) and the EGSA journeyman exam (80%). It is an estimate, not a national percentile.
+- **Driver's license:** the test asks only whether they hold a valid one. New York's hiring guidance lists requiring the license itself, or a photo, before a job offer as an unlawful inquiry. After an offer, send `apply/?license` to collect the photo. `LICENSE_IN_TEST = true` instead requires it from every applicant and adds it as the last PDF page; check with an employment lawyer first.
+- **Changing a question:** edit it in `questions.js`, then open `apply/` and run `EA_FP('e1','the exact right answer')` in the browser console (with that question's id) and paste the result into `k`. Put no answers in this repo: it is public. The fingerprints keep answers out of plain sight, but a determined person could work them out.
+- **Code edition:** electrical questions follow the 2023 NEC. Review them when New York changes editions.
+- **Preview:** on any host other than github.io or electricace.com it sends nothing and shows what the office would get.
 
 ## EV rebate calculator and paperwork (`rebate/`)
 
