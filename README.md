@@ -130,6 +130,7 @@ Public page for New York businesses, apartments and hotels: an incentive estimat
 
 - **Sending:** posts to Web3Forms with the same key as `ev/` (`KEY_W3` in the script). The email has every answer, the values for each form, a missing list, the customer's files, the filled forms and a tax credit worksheet. Customer files are capped at about 3 MB. If attachments are refused, the text goes alone with "[FILES NOT ATTACHED]" in the subject.
 - **Official forms:** blank PDFs are in `rebate/forms/`. `pdf-lib` fills them in the browser (`fill` in `forms()` maps answers to field names; `MARKS` sets the yellow sign-here boxes). The state notification form has no fields, so its entries are placed by position. If NYSERDA revises a form, replace the PDF and check field names and positions.
+- **Customer downloads:** after a successful send, the customer can download the same five filled PDFs the office receives. Before installation, the Installer Certification and state notification are labelled to keep for later.
 - **Not collected:** EIN, Social Security and bank numbers. Answers travel by email, so get the EIN by phone or have the customer enter it in the NYSERDA portal.
 - **Who applies:** the charger owner submits to NYSERDA. Under the agreements, an installer who applies is the one NYSERDA pays.
 - **Address lookup:** the Census geocoder gives the 2010 census tract, checked against the state's 2023 disadvantaged-community list (`DAC`). NYS parcel data suggests the parcel number.
