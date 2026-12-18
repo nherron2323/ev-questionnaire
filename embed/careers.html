@@ -1,0 +1,18 @@
+<!-- Careers page — ElectricAce -- paste into a custom code / HTML embed block on electricace.com/careers.
+     The form is hosted on GitHub Pages; edit it on GitHub and the site updates automatically.
+     Applicants go from a job to its skills test in the same frame. To open one test directly, add ?job=electrician, ?job=generator or ?job=hvac to the page address. -->
+<div style="width:100%;">
+  <iframe id="ea-careers-frame" title="Careers — ElectricAce" style="width:100%;height:1500px;border:0;display:block;"></iframe>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('ea-careers-frame'), m = /[?&]job=(\w+)/.exec(location.search);
+  window.addEventListener('message', function (e) {
+    if (!f || e.source !== f.contentWindow || !e.data || typeof e.data.type !== 'string') return;
+    var t = e.data.type.replace(/^ea-form-/, '');
+    if (t === 'height') f.style.height = (e.data.height + 20) + 'px';
+    else if (t === 'top') window.scrollTo({ top: f.getBoundingClientRect().top + window.pageYOffset - 80, behavior: 'smooth' });
+  });
+  f.src = 'https://nherron2323.github.io/ev-questionnaire/' + (m ? 'apply/?job=' + m[1] : 'careers/');
+})();
+</script>

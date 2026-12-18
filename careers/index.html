@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Careers | ElectricAce</title>
+<meta name="claude:search" content="A careers page for an electrical contractor. It lists open electrical, generator and job coordination positions, each opening to show duties, requirements and hourly pay, then benefits and how to apply, with a link to an online skills test for the trade jobs. Black, cream and yellow with a drawing of a house and its equipment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Matches electricace.com: near-black, cream and yellow, light tight headlines, thin rules, square corners */
+:root{--black:#14110c;--soft:#29261f;--cream:#f9f5ec;--tan:#e3ddd1;--yellow:#f3c50f;--gold:#8a6500;--ink:#14110c;--muted:#5f5a50;--line:#d6d0c3}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:light}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.7 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:0 48px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.045em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(52px,7.4vw,100px);letter-spacing:-.065em;line-height:.92;color:var(--cream)}h1 span{display:block;color:var(--yellow)}
+h2{font-size:clamp(34px,4.2vw,54px)}h3{font-size:29px;line-height:1.1}
+.eye{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 18px;line-height:1.5}
+.dark .eye{color:var(--yellow)}
+.logobar{background:var(--black);border-bottom:1px solid #2d2a23}
+.logobar .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:20px}
+.logobar img{height:84px;display:block;background:#fff;padding:6px}
+.logobar a{color:var(--cream);text-decoration:none;font-weight:600;padding:10px 0}
+.dark{background:var(--black);color:#b9b4aa}
+header{padding:30px 0 72px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end}
+header p:not(.eye){font-size:19px;line-height:1.6;margin:30px 0 30px;max-width:34em}
+header svg{display:block;width:100%;height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:22px;min-height:48px;padding:12px 20px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;line-height:1.4;background:var(--black);color:var(--yellow)}
+.btn:hover{background:#38332a}.dark .btn{background:var(--yellow);color:var(--black)}.dark .btn:hover{background:#ffd83a}
+:focus-visible{outline:3px solid #2f6fd0;outline-offset:3px}
+section{padding:84px 0}
+.head{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:48px;align-items:end;padding-bottom:34px}
+.head p:last-child{margin:0;color:var(--muted)}
+.trade{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:48px;border-top:1px solid var(--line);padding:38px 0 52px;scroll-margin-top:16px}
+.trade>div:first-child p{color:var(--muted);margin:14px 0 24px}
+details{border-bottom:1px solid var(--line)}details:first-child{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 20px;gap:4px 24px;align-items:center;padding:18px 0}
+summary::-webkit-details-marker{display:none}
+summary b{font:400 22px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.035em}
+summary small{grid-column:1;font-size:15px;line-height:1.5;color:var(--muted)}
+summary:hover b{text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:3px;text-underline-offset:5px}
+.pay{font-weight:700;text-align:right;line-height:1.4;font-variant-numeric:tabular-nums}.need{color:#a33208;font-size:14px;max-width:190px}
+summary i{grid-column:3;grid-row:1;font-style:normal;font-size:26px;line-height:1;color:var(--gold);text-align:center}summary i::before{content:"+"}[open]>summary i::before{content:"\2212"}
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 36px;padding:6px 0 30px}
+h4{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+ul{margin:0;padding:0;list-style:none;color:#47433a}.more li{padding:7px 0;line-height:1.5}.more li+li{border-top:1px solid var(--line)}
+.also{grid-column:1/-1;background:#f2eee3;border:1px solid #d0c9ba;padding:18px 20px}.trade>div:first-child .fine{margin:10px 0 0}
+#perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}#perks li{border-top:1px solid #c9c2b3;padding:18px 0 24px;line-height:1.5}#perks b{display:inline-block;font:400 22px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.035em;color:var(--ink);margin-bottom:4px}
+.tan{background:var(--tan);--line:#c9c2b3;--gold:#765600}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.steps li{counter-increment:s;background:#f2eee3;border:1px solid #d0c9ba;padding:24px;color:#47433a}
+.steps li::before{content:"0" counter(s);display:block;color:var(--gold);margin-bottom:34px}
+.steps a{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.steps b{display:block;font:400 25px/1.15 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.04em;color:var(--ink);margin-bottom:10px}
+.talk{background:var(--soft)}
+.talk .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:56px;align-items:end;padding-block:72px}
+.talk h2{color:var(--cream);margin-bottom:22px}.talk p:not(.eye){margin:0 0 12px}.talk a{color:var(--yellow);overflow-wrap:anywhere}
+.talk .eeo{font-size:14px}
+.fine{font-size:14px;color:var(--muted);margin:26px 0 0}
+.preview{background:#4a1d75;color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
+footer{font-size:14px;padding:26px 0}footer a{color:inherit}
+html.embedded .logobar,html.embedded footer{display:none}
+@media(max-width:760px){.wrap{padding-inline:22px}header{padding:26px 0 48px}header .wrap,.head,.steps,.talk .wrap,.trade,.more,#perks{grid-template-columns:minmax(0,1fr)}header .wrap,.talk .wrap{gap:36px}.head{gap:18px}section{padding:56px 0}.talk .wrap{padding-block:52px}.trade{gap:22px}.trade .btn{display:flex}#perks li{padding:14px 0 18px}summary{grid-template-columns:minmax(0,1fr) 20px;gap:3px 14px}summary small,.pay{grid-column:1;text-align:left}summary .pay{grid-row:2}summary i{grid-column:2}summary b{font-size:20px}.steps li::before{margin-bottom:14px}.logobar img{height:64px}}
+</style>
+</head>
+<body>
+<div class="preview" id="previewBar" hidden></div>
+<div class="logobar"><div class="wrap"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><a href="tel:+18452322135" target="_top">845.232.2135</a></div></div>
+<header class="dark"><div class="wrap">
+  <div>
+    <p class="eye">Careers / Work with us</p>
+    <h1>Join a family of <span>good hands.</span></h1>
+    <p>We're an electrical contractor based in Rhinebeck, NY. We wire homes and businesses across the Hudson Valley, and we install and service generators, EV chargers, heat pumps and battery storage.</p>
+    <a class="btn" href="#jobs" id="see">See the jobs <span aria-hidden="true">&#8595;</span></a>
+  </div>
+  <svg viewBox="0 0 560 350" role="img" aria-label="Cutaway of a house showing what our crews work on: generator, electrical panel, battery, mini-split heat pump and EV charger" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="600">
+    <rect y="288" width="560" height="62" rx="10" fill="#29261f"/>
+    <!-- house -->
+    <path d="M118 140 270 46 422 140Z" fill="#6b6558"/><rect x="134" y="140" width="272" height="148" fill="#f9f5ec"/>
+    <path d="M134 214H406" stroke="#d6d0c3" stroke-width="4"/><path d="M300 214V288" stroke="#d6d0c3" stroke-width="4"/>
+    <!-- wiring -->
+    <g fill="none" stroke="#f3c50f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M88 252H180"/><path d="M204 252H244"/><path d="M192 228V178H330"/><path d="M192 178V160H270"/><path d="M192 276V282H424V246"/></g>
+    <!-- panel, battery -->
+    <rect x="178" y="226" width="28" height="50" rx="3" fill="#6b6558"/><path d="M186 236h12M186 244h12M186 252h12M186 260h12" stroke="#fff" stroke-width="3"/>
+    <rect x="244" y="228" width="36" height="46" rx="5" fill="#14110c"/><path d="M264 236l-9 16h8l-3 13 10-17h-8z" fill="#f3c50f"/>
+    <!-- light, mini-split -->
+    <circle cx="270" cy="162" r="9" fill="#f3c50f"/>
+    <rect x="322" y="168" width="66" height="20" rx="5" fill="#fff" stroke="#6b6558" stroke-width="2"/><path d="M330 182h50" stroke="#6b6558" stroke-width="2"/><path d="M334 194q5 5 0 10M354 194q5 5 0 10M374 194q5 5 0 10" stroke="#b9b4aa" stroke-width="2.5" fill="none"/>
+    <!-- generator -->
+    <rect x="24" y="284" width="76" height="6" fill="#8f897c"/><rect x="28" y="238" width="68" height="46" rx="4" fill="#e3ddd1"/><path d="M24 240 32 230H92L100 240Z" fill="#8f897c"/><path d="M38 254h26M38 262h26M38 270h26" stroke="#6b6558" stroke-width="3"/><rect x="74" y="252" width="14" height="12" rx="2" fill="#14110c"/>
+    <!-- charger and car -->
+    <rect x="406" y="214" width="20" height="34" rx="4" fill="#f3c50f"/><path d="M416 248c0 26 28 22 34 8" fill="none" stroke="#f3c50f" stroke-width="4"/>
+    <path d="M440 272v-18q0-8 10-10l16-4 16-20q4-4 10-4h24q8 0 12 6l10 18q8 2 8 10v22z" fill="#b9b4aa"/><path d="M478 240l10-14q2-2 6-2h8v16zM508 224h8q4 0 6 3l8 13h-22z" fill="#29261f"/>
+    <circle cx="464" cy="274" r="13" fill="#14110c" stroke="#e3ddd1" stroke-width="4"/><circle cx="524" cy="274" r="13" fill="#14110c" stroke="#e3ddd1" stroke-width="4"/>
+    <!-- labels -->
+    <g fill="#fff" text-anchor="middle"><text x="62" y="318">Generator</text><text x="184" y="318">Panel</text><text x="264" y="318">Battery</text><text x="476" y="318">EV charger</text></g>
+    <text x="355" y="160" fill="#14110c" text-anchor="middle">Heat pump</text><text x="222" y="205" fill="#14110c">Wiring</text>
+  </svg>
+</div></header>
+
+<main>
+<section id="jobs"><div class="wrap">
+  <div class="head"><div><p class="eye">01 / Open jobs</p><h2>Find the work that fits.</h2></div>
+  <p id="jobsLead">Tap a position to see the work, what you need and the pay. Trade jobs have one test that covers every level, so nobody is expected to know it all.</p></div>
+  <div id="list"></div>
+</div></section>
+<section id="perksBox" class="tan"><div class="wrap">
+  <div class="head"><div><p class="eye">02 / Benefits</p><h2>On top of the hourly pay.</h2></div><p>For full-time positions. The regular week is Monday to Friday, 7:30 AM to 4:00 PM.</p></div>
+  <ul id="perks"></ul>
+</div></section>
+<section id="how"><div class="wrap">
+  <div class="head"><div><p class="eye">03 / How to apply</p><h2>Start on your phone, right now.</h2></div></div>
+  <ol class="steps">
+    <li><b>Take the skills test</b>For electrical and generator jobs: 10 minutes of trade questions, then about 5 minutes on how you like to work. It goes straight to our office.</li>
+    <li><b>Send your resume</b>Email it with a short cover letter and any trade licenses or certifications to <a href="mailto:jobs@electricace.com?subject=Job%20application" target="_top">jobs@electricace.com</a>.</li>
+    <li><b>We talk</b>If it looks like a match, we'll contact you to set up a conversation. For driving positions we also check driving records, with your written permission.</li>
+  </ol>
+</div></section>
+</main>
+<div class="talk dark"><div class="wrap">
+  <div><p class="eye">Questions?</p><h2>Write to us.</h2><p>Email <a href="mailto:jobs@electricace.com" target="_top">jobs@electricace.com</a>. We don't take phone calls about positions.</p><p>The exception: if you need extra time or another format for the test because of a disability or language, call <a href="tel:+18452322135" target="_top">845.232.2135</a> and we'll set it up.</p></div>
+  <p class="eeo">ElectricAce is an equal opportunity employer. We hire on skill, experience and how people work, and we don't discriminate on any basis protected by federal, New York State or local law.</p>
+</div></div>
+<footer class="dark"><div class="wrap">ElectricAce Operations LLC &middot; Rhinebeck, NY &middot; <a href="tel:+18452322135" target="_top">845.232.2135</a></div></footer>
+
+<script>
+{
+/* ---------- edit here ---------- */
+// pay: [lowest, highest] per hour. New York requires the range in every job ad, so on the live site a
+// position stays hidden until both numbers are filled in. open: false takes a position down.
+// id matches the trade's test: apply/?job=id. For a trade with no test, add test: false and the button emails a resume instead.
+const JOBS = [
+  {id: 'electrician', name: 'Electrical', about: 'Install, maintain and repair electrical systems in homes, businesses and industrial buildings, working under a Master Electrician.', levels: [
+    {name: 'Apprentice I', open: false, pay: [17.5, 22], sub: 'Up to 2 years in the trade',
+      does: ['Help journeymen install wiring, conduit and lighting', 'Help with inspections, testing and basic repairs', 'Keep tools, materials and the job site organized', 'Learn the NEC, safe work habits and the tools'],
+      needs: ['Enrolled in a New York State registered apprenticeship', 'High school diploma or equivalent', 'Able to lift equipment, climb ladders and work in tight spaces', "Valid driver's license", 'A plus: OSHA 10 or 30']},
+    {name: 'Apprentice II', open: false, pay: [22, 25], sub: '2 to 3 years, about 2,000 to 4,000 hours',
+      does: ['Do basic to intermediate installations with less supervision', 'Carry out routine maintenance and help troubleshoot', 'Test breakers, transformers and wiring, and make basic repairs', 'Show newer apprentices the ropes'],
+      needs: ['Enrolled in a New York State registered apprenticeship', 'High school diploma or equivalent, plus technical coursework', 'Able to read moderately complex blueprints', "Valid driver's license", 'A plus: OSHA 10 or 30']},
+    {name: 'Apprentice III', open: true, pay: [24.5, 27.5], sub: '3 to 4 years, about 4,000 to 6,000 hours',
+      does: ['Do advanced installations, including control panels, with minimal supervision', 'Find faults and make repairs with growing independence', 'Run specific project tasks and small apprentice teams', 'Help journeymen on emergency breakdowns'],
+      needs: ['Enrolled in a New York State registered apprenticeship', 'High school diploma or equivalent, plus advanced coursework', 'Able to read complex blueprints and use diagnostic equipment', "Valid driver's license", 'A plus: OSHA 10 or 30, generator or EV charging certifications']},
+    {name: 'Journeyman I', open: true, pay: [27.5, 37.5], sub: 'Finished apprenticeship plus 3 years, or equal experience',
+      does: ['Install, maintain and repair electrical systems to code', 'Lead assigned projects: tasks, timelines and quality', 'Supervise and train apprentices', 'Respond to emergency breakdowns'],
+      needs: ['A registered apprenticeship plus 3 years of work, or a 12 to 24 month program plus 5 years, or 7 years on the job', '2 years leading projects with at least two apprentices', 'Journeyman license or card where one is required', "Valid driver's license", 'A plus: EV charging, standby power or service entrance design']},
+    {name: 'Journeyman II', open: false, pay: [35.65, 43.13], sub: '8 to 10 or more years in the trade',
+      does: ['Lead complex installations and advanced troubleshooting', 'Own projects: work plans, resources, budgets and deadlines', 'Supervise journeymen and apprentices', 'Run site safety and coordinate emergency response'],
+      needs: ['A 12 to 24 month program plus 8 years on the job, or 10 years on the job', '3 years leading projects with at least two apprentices', 'Journeyman license or card where one is required', "Valid driver's license", 'A plus: high voltage, PLCs, EV charging or standby power']}]},
+  {id: 'generator', name: 'Generators', about: 'Install, maintain and repair standby generators, transfer switches and related power systems for homes and businesses.', levels: [
+    {name: 'Generator Technician', open: true, pay: [25, 34], sub: '2 to 5 or more years with generators or engines',
+      does: ['Install, commission and service standby generators and transfer switches', 'Do preventive maintenance, inspections and load bank tests', 'Diagnose and repair mechanical, electrical and control problems', 'Respond to emergency calls for outages and alarms', 'Keep accurate service records'],
+      needs: ['High school diploma or equivalent; trade school is a plus', 'Able to read wiring diagrams, schematics and technical manuals', 'Able to lift 50 lbs or more and work outdoors in all weather', "Valid driver's license and a clean driving record", 'A plus: Generac, Kohler or Cummins certification, EPA 608, remote monitoring'],
+      plus: ['Company tools and diagnostic equipment', 'Chances for manufacturer training and certification']},
+    {name: 'Equipment Maintenance Tech II', open: false, pay: [24, 28.5], sub: '2 to 5 years of equipment maintenance',
+      does: ['Handle routine maintenance on your own: filters, lubrication and calibration', 'Find faults with multimeters, thermal imagers and other diagnostic tools', 'Repair motors, control panels and other systems', 'Respond to breakdowns and guide newer technicians'],
+      needs: ['High school diploma or equivalent, plus technical training or an apprenticeship', 'Working knowledge of electrical and mechanical systems', 'Able to lift heavy equipment and work in tight spaces', "Valid driver's license", 'A plus: generator, electrical or HVAC certifications, OSHA 10 or 30']}]},
+  {id: 'hvac', name: 'HVAC installation', about: 'Install, maintain and repair heat pumps, air conditioners, furnaces and ductwork in homes, businesses and industrial buildings.', levels: [
+    {name: 'HVAC Installation Tech I', open: false, pay: [19, 23], sub: 'Entry level, up to 2 years in the trade',
+      does: ['Help mount units, connect ductwork and wire basic components', 'Help with routine maintenance and minor repairs', 'Keep tools, materials and the job site organized', 'Learn gauges, vacuum pumps and refrigerant rules'],
+      needs: ['High school diploma or equivalent', 'Technical training or an apprenticeship in the field', 'Able to lift heavy equipment and work in tight spaces', "Valid driver's license", 'A plus: HVAC certifications, OSHA 10 or 30']},
+    {name: 'HVAC Installation Tech II', open: false, pay: [25, 29.5], sub: '2 to 5 years in HVAC',
+      does: ['Install complex systems with minimal supervision', 'Diagnose motors, refrigerant leaks and controls', 'Lead installations and train newer technicians', 'Take the lead on emergency repairs'],
+      needs: ['High school diploma or equivalent, plus an HVAC program or apprenticeship', 'Able to read complex blueprints and technical manuals', 'Able to lift up to 50 lbs, climb ladders and work at heights', "Valid driver's license", 'A plus: EPA 608, OSHA 10 or 30, heat pump or VRF certifications']}]},
+  {id: 'coordinator', test: false, name: 'Job coordination', about: 'Get every job ready before the crew rolls: materials, permits, equipment and a clear scope. No online test for this one: send us your resume.', levels: [
+    {name: 'Job Coordinator', open: true, pay: [24, 32], sub: '2 or more years in a similar role preferred',
+      does: ['Order materials ahead of booked jobs and track deliveries', 'Coordinate staging and van loading for the next day', 'Check scope, materials, permits and paperwork before crews go out', 'Coordinate multi-day projects, change orders and warranty work', 'Some phone and scheduling support for customers'],
+      needs: ['Strong organization, with several jobs going at once', 'Comfortable with spreadsheets and ordering systems', "Valid driver's license and a clean driving record", 'A plus: ordering electrical or generator materials, or staging vans'],
+      plus: ['Considered for bonuses tied to your performance and project profitability']}]},
+];
+// [what, detail], from the Employee Handbook and policies effective January 4, 2027. {truck} becomes the open positions in TRUCK_FOR.
+const TRUCK_FOR = ['Journeyman I', 'Journeyman II', 'Generator Technician', 'HVAC Installation Tech II', 'Job Coordinator'];
+const PERKS = [
+  ['Health, dental and vision', 'The company pays part of the cost. Coverage can start the first of the month after your introductory period.'],
+  ['401(k) match', 'Up to 3% of your pay, once you have been here 6 months.'],
+  ['5 paid holidays', "New Year's Day, Memorial Day, Thanksgiving, the day after, and Christmas."],
+  ['5 days of paid time off', 'Every year, after you complete your first year.'],
+  ['Paid sick leave', 'Earned from day one, up to 40 hours a year.'],
+  ['Take-home truck with fuel card', '{truck}, after a successful performance review.'],
+  ['Profit sharing and bonuses', "You're eligible to be considered. Awards are at the company's discretion and aren't guaranteed."],
+  ['Work boots', 'Up to $150 back each year.'],
+  ['Overtime and weekly pay', 'Overtime as projects need it, and a paycheck every week.'],
+];
+/* ---------- end of edits ---------- */
+
+const $ = i => document.getElementById(i);
+const LIVE = /(^|\.)(nherron2323\.github\.io|electricace\.com)$/.test(location.hostname), EMBED = window.parent !== window;
+const APPLY = LIVE ? '../apply/' : 'https://nherron2323.github.io/ev-questionnaire/apply/';
+const priced = j => j.pay[0] > 0 && j.pay[1] >= j.pay[0];
+const money = n => '$' + n.toFixed(2);
+const up = m => { try { parent.postMessage(m, '*'); } catch (e) {} };
+const li = a => a.map(x => `<li>${x}</li>`).join('');
+const all = [], trades = JOBS.map(t => ({...t, levels: t.levels.filter(j => j.open && (priced(j) || !LIVE))})).filter(t => t.levels.length);
+for (const t of trades) all.push(...t.levels);
+$('list').innerHTML = trades.map(t => `<article class="trade" id="${t.id}">
+  <div><h3>${t.name}</h3><p>${t.about}</p>${t.test === false ? `<a class="btn" href="mailto:jobs@electricace.com?subject=${encodeURIComponent(t.levels[0].name)}" target="_top">Email your resume <span aria-hidden="true">&#8599;</span></a><p class="fine">jobs@electricace.com</p>` : `<a class="btn apply" href="${APPLY}?job=${t.id}" aria-label="Take the ${t.name} test to apply">Take the test to apply <span aria-hidden="true">&#8599;</span></a>`}</div>
+  <div>${t.levels.map(j => `<details><summary><b>${j.name}</b>${priced(j) ? `<span class="pay">${money(j.pay[0])} to ${money(j.pay[1])} an hour</span>` : '<span class="pay need">Pay range needed. Hidden on the live site.</span>'}<i aria-hidden="true"></i><small>${j.sub}</small></summary>
+    <div class="more"><div><h4>What you'd do</h4><ul>${li(j.does)}</ul></div><div><h4>What you need</h4><ul>${li(j.needs)}</ul></div>${j.plus ? `<div class="also"><h4>This position also gets</h4><ul>${li(j.plus)}</ul></div>` : ''}</div></details>`).join('')}</div></article>`).join('');
+if (!all.length) { $('jobsLead').textContent = "We don't have an opening posted right now. Send your resume to jobs@electricace.com and we'll keep you in mind."; $('how').hidden = $('perksBox').hidden = $('see').hidden = true; }
+const list = a => a.length > 2 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(' and ');
+const truck = TRUCK_FOR.filter(n => all.some(j => j.name === n));
+$('perks').innerHTML = PERKS.filter(([, y]) => truck.length || !y.includes('{truck}')).map(([x, y]) => `<li><b>${x}</b><br>${y.replace('{truck}', list(truck))}</li>`).join('');
+const missing = all.filter(j => !priced(j)).length;
+if (!LIVE) { $('previewBar').hidden = false; $('previewBar').textContent = missing ? `Preview copy. ${missing} of ${all.length} positions still need a pay range.` : 'Preview copy.'; }
+
+// embedded on electricace.com: match the frame to the page, and keep the top in view when the test opens
+if (EMBED && LIVE) {
+  document.documentElement.classList.add('embedded');
+  const send = () => up({type: 'ea-form-height', height: Math.ceil(document.body.getBoundingClientRect().height)});
+  const ro = new ResizeObserver(send); ro.observe(document.body); addEventListener('load', send);
+  for (const a of document.querySelectorAll('.apply')) a.addEventListener('click', () => up({type: 'ea-form-top'}));
+}
+}
+</script>
+</body>
+</html>

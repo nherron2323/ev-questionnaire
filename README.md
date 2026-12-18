@@ -13,6 +13,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 | `charge/` | Forwards to the evcsPLUS charger locator at go.evcsplus.com | `https://go.evcsplus.com/` | `embed/charge.html` (on evcsplus.com/ev-charging-locations) |
 | `team-roles/` | Who owns what: internal two-page staff questionnaire (who handles each responsibility today, who's best for it), password-protected, emails answers to Nick | `https://nherron2323.github.io/ev-questionnaire/team-roles/` | none (send the link directly) |
 | `eklund/` | Generator pricing for Eklund Farm Machinery (wholesale to reseller) and ElectricAce direct sales (equipment only or installed), behind access codes; PDF quote, email to QuoteThis@ | `https://nherron2323.github.io/ev-questionnaire/eklund/` | `embed/eklund.html` (or send the link directly) |
+| `careers/` | Careers page: open jobs with pay, how applying works, and a link from each job to its skills test | `https://nherron2323.github.io/ev-questionnaire/careers/` | `embed/careers.html` (on electricace.com/careers) |
 | `apply/` | Applicant skills tests: electrician, generator technician, HVAC technician. Timed, scored, PDF to the office | `https://nherron2323.github.io/ev-questionnaire/apply/` | `embed/apply.html` |
 | `rebate/` | Commercial Level 2 EV rebate calculator (NYSERDA Charge Ready NY 2.0 + NY State tax credit) and paperwork questionnaire that fills in the official forms | `https://nherron2323.github.io/ev-questionnaire/rebate/` | `embed/rebate.html` |
 
@@ -108,6 +109,18 @@ Single-file price questionnaire. It opens to an access code box; each code decry
 - **Where it runs:** GitHub Pages (the link above), the staff wiki's Office tools, and the website through `embed/eklund.html`. Inside an iframe it reports its height (`ea-form-height`, `ea-form-top`) and opens the email link in the top window.
 - **Email PDF to office:** on GitHub Pages, the website and the staff wiki it sends the quote PDF straight to QuoteThis@ through the site-visit Web3Forms office key (`W3F_KEY`), with the wholesaler's email as reply-to. If that fails (no signal) it falls back to the phone's share menu, or saves the PDF and opens an email to QuoteThis@.
 - The older encrypted copy (`staffwiki/eklund.enc`) and `tools/encrypt-page.mjs` were removed; `generator/?eklund=1` is no longer used by the pricing page (it has its own sizer copy).
+
+## Careers page (`careers/`)
+
+One file. Everything that changes is in the marked block at the top of its script.
+
+- **Pay:** `pay: [low, high]` is hourly, per level, from the company job descriptions (2025). New York Labor Law 194-b requires a pay range in job ads from employers with four or more employees, so a position without one is hidden on the live site. With none showing, the page asks for resumes instead.
+- **Taking a position down:** set `open: false` on that level.
+- **No skills test:** `test: false` on a trade swaps the test button for an email-your-resume button (Job Coordinator, until its test is live).
+- **Extras for one position:** `plus` on that level.
+- **Benefits:** `PERKS`, taken from the handbook, vehicle and profit-sharing policies effective January 4, 2027. Change them together. `TRUCK_FOR` lists who can earn a truck; the page names only the open ones.
+- **Resumes:** go to jobs@electricace.com. Test results go where `apply/` sends them.
+- **Applying:** each job opens `apply/?job=...` in the same frame, so use `embed/careers.html` on the website and not `embed/apply.html` as well.
 
 ## Applicant tests (`apply/`)
 
