@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Applicant skills test | ElectricAce</title>
-<meta name="claude:search" content="A timed trade skills test for job applicants. The applicant picks electrician, generator technician or HVAC technician, answers 20 multiple-choice questions in 10 minutes, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Navy, gold and white.">
+<meta name="claude:search" content="A timed trade skills test for job applicants. The applicant picks electrician, generator technician or HVAC technician, answers 20 multiple-choice questions in 10 minutes, then untimed questions about teamwork and work style, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Navy, gold and white.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -33,9 +33,10 @@ button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #4a7fd1;outline-offset:2px}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
 label.f{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
-input[type=text],input[type=tel],input[type=email],select{width:100%;font:inherit;padding:12px;border:1.5px solid #b9c4d1;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;font:inherit;padding:12px;border:1.5px solid #b9c4d1;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
 .bad{border-color:var(--warn)!important;background:#fff6f2}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}
+textarea{min-height:150px;resize:vertical;display:block}
 .hint{font-size:14px;color:var(--muted);margin:6px 0 0;font-weight:400}
 .err{color:var(--warn);font-weight:600;font-size:15px;margin:14px 0 0}.err:empty{display:none}
 .opts{display:grid;gap:10px}
@@ -81,7 +82,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 <div class="logobar"><div class="wrap"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><a href="tel:+18452322135">845.232.2135</a></div></div>
 <header><div class="wrap">
   <h1 id="title">Show us what you know</h1>
-  <p id="sub">A 20-question skills test for people applying to work with us. It takes 5 to 10 minutes.</p>
+  <p id="sub">For people applying to work with us: a 10-minute skills test, then about 5 minutes on how you like to work.</p>
 </div></header>
 <main><div class="wrap"><div class="card" id="card">
 
@@ -102,7 +103,8 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
     <li>Questions come one at a time, and you can't go back.</li>
     <li>Answer from what you know: no searching and no help. You may use a calculator.</li>
     <li>We record how long each question takes and whether you leave this page.</li>
-    <li>"Not sure" is a fine answer. Nobody is expected to know them all.</li></ul>
+    <li>"Not sure" is a fine answer. Nobody is expected to know them all.</li>
+    <li>After that come 16 short questions about how you work. Those aren't timed.</li></ul>
     <p class="hint">Need extra time or another format because of a disability or language? Call 845.232.2135 before you start and we'll set it up.</p></div>
   <label class="chk"><input type="checkbox" id="agree"><span>I'll answer on my own, and I agree to ElectricAce using my answers and timing to consider my application.</span></label>
   <div class="hp" aria-hidden="true"><input type="checkbox" id="botcheck" tabindex="-1"></div>
@@ -118,6 +120,15 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
   <div class="opts" id="answers" role="radiogroup" aria-labelledby="qtext"></div>
   <p class="hint" id="tick" role="status"></p>
   <div class="nav"><span></span><button class="go" type="button" id="next" disabled>Next question</button></div>
+</section>
+
+<section id="style" hidden>
+  <div class="qtop" id="stTop"><span id="stN"></span></div>
+  <div class="bar" id="stBarBox"><i id="stBar"></i></div>
+  <h2 id="stQ" tabindex="-1"></h2>
+  <p class="lead" id="stP"></p>
+  <div class="opts" id="stA"></div>
+  <div class="nav"><button class="alt" type="button" id="stBack">Back</button><button class="go" type="button" id="stNext">Continue</button></div>
 </section>
 
 <section id="finish" hidden>
@@ -148,6 +159,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 </div></div></main>
 <footer>ElectricAce &middot; Rhinebeck, NY &middot; <a href="tel:+18452322135">845.232.2135</a></footer>
 <script src="questions.js"></script>
+<script src="style.js"></script>
 <script>
 {
 /* ---------- settings ---------- */
@@ -260,10 +272,43 @@ $('test').addEventListener('copy', e => e.preventDefault());
 function finish(late) {
   clearInterval(timer);
   if (S.i < S.order.length) { record(null); while (S.i < S.order.length) { S.a.push({id: q().id, ans: null, sec: 0, away: [0, 0]}); S.i++; } }
-  S.done = Date.now(); S.late = late; save(); toFinish();
+  S.done = Date.now(); S.late = late; save(); style();
+}
+
+/* ---------- how you work: not timed, can go back, never changes the skills level ---------- */
+const ST = window.EA_STYLE, ITEMS = Object.fromEntries([...ST.situations, ...ST.prefs, ...ST.written].map(x => [x.id, x]));
+function style() {
+  if (!S.st) { S.st = {i: -1, a: {}, opts: {}, order: [...shuffle(ST.situations.map(x => x.id)), ...ST.prefs.map(x => x.id), ...ST.written.map(x => x.id)]}; for (const x of ST.situations) S.st.opts[x.id] = shuffle([0, 1, 2, 3]); save(); }
+  loadPdf().catch(() => {}); if (S.st.i >= S.st.order.length) return toFinish(); show('style'); drawStyle();
+}
+function drawStyle() {
+  const n = S.st.order.length, i = S.st.i, x = ITEMS[S.st.order[i]], box = $('stA'); box.textContent = ''; box.removeAttribute('role');
+  $('stTop').hidden = $('stBarBox').hidden = i < 0; $('stBack').style.visibility = i > 0 ? '' : 'hidden'; $('stNext').disabled = false; $('stNext').textContent = i < 0 ? 'Continue' : i === n - 1 ? 'Finish' : 'Next';
+  if (i < 0) {
+    $('stQ').textContent = S.late ? "Time's up on the skills test" : 'Skills test done';
+    $('stP').textContent = `Your answers are saved. Next are ${n} short questions about how you work. There's no clock, and you can go back. Pick what you'd really do, not what sounds best: we'll talk about your answers if we meet.`; return;
+  }
+  $('stN').textContent = `How you work: ${i + 1} of ${n}`; $('stBar').style.width = `${i / n * 100}%`; $('stQ').textContent = x.q;
+  if (!x.o) {
+    $('stP').textContent = 'A few sentences is plenty, or leave it blank. Please leave out health, family and other private details.';
+    const a = document.createElement('textarea'); a.maxLength = 600; a.value = S.st.a[x.id] || ''; a.setAttribute('aria-labelledby', 'stQ'); a.oninput = () => { S.st.a[x.id] = a.value; save(); }; box.append(a); return;
+  }
+  $('stP').textContent = x.n ? 'No right or wrong answer here.' : ''; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', 'stQ');
+  for (const o of x.n ? x.o : S.st.opts[x.id].map(j => x.o[j])) {
+    const l = document.createElement('label'), b = document.createElement('input'), t = document.createElement('span');
+    l.className = 'opt'; b.type = 'radio'; b.name = 'st'; b.value = o; b.checked = S.st.a[x.id] === o; t.textContent = o;
+    b.onchange = () => { S.st.a[x.id] = o; save(); $('stNext').disabled = false; }; l.append(b, t); box.append(l);
+  }
+  $('stNext').disabled = !S.st.a[x.id];
+}
+const stGo = d => { S.st.i += d; save(); if (S.st.i >= S.st.order.length) return toFinish(); show('style'); drawStyle(); };
+$('stNext').onclick = () => stGo(1); $('stBack').onclick = () => stGo(-1);
+function gradeStyle() {
+  const rate = x => { const a = S.st.a[x.id], f = a ? window.EA_FP(x.id, a) : ''; return x.b.includes(f) ? 2 : x.m.includes(f) ? 1 : 0; };
+  return {traits: Object.entries(ST.traits).map(([k, [name, ask]]) => { const it = ST.situations.filter(x => x.t === k), n = it.reduce((v, x) => v + rate(x), 0); return {name, ask, n, read: n === 4 ? 'Strong answers' : n >= 2 ? 'Mixed answers' : 'Ask about this', it: it.map(x => ({q: x.q, a: S.st.a[x.id], p: rate(x)}))}; }),
+    prefs: ST.prefs.map(x => ({n: x.n, a: S.st.a[x.id]})), written: ST.written.map(x => ({q: x.q, a: (S.st.a[x.id] || '').trim() || 'Left blank'}))};
 }
 function toFinish() {
-  if (S.late) { $('finH').textContent = "Time's up"; $('finP').textContent = 'Your answers are saved. One step left: send your test to our office.'; }
   $('licBox').hidden = !LICENSE_IN_TEST; loadPdf().catch(() => {}); show('finish');
 }
 
@@ -320,7 +365,21 @@ async function drawings(g) {   // the drawings this applicant saw, as pictures f
   }
   return out;
 }
-function makePdf(g, pics) {
+function stylePage(d, w) {
+  const {txt, band} = kit(d), head = () => { d.addPage(); band('How they work', `${clean(S.info.name).slice(0, 40)} - ${S.ref}`); return 100; }; let y = head();
+  const room = n => { if (y + n > H - 44) y = head(); };
+  y += txt('A conversation starter for the interview, not a score to hire or reject on. People tend to pick what sounds good, and two questions per topic is a small sample. It does not affect the skills level.', M, y, {z: 9, c: MUTE, w: W - 2 * M}) + 8;
+  for (const t of w.traits) {
+    room(126); const c = t.n === 4 ? OK : t.n >= 2 ? NAVY : BAD;
+    txt(t.name, M, y, {z: 12, b: 1, c: NAVY}); txt(t.read, W - M, y, {z: 10, b: 1, c, a: 'right'}); y += 14;
+    for (const x of t.it) { y += txt(x.q.replace(' What would you most likely do?', ''), M, y, {z: 8.5, c: MUTE, w: W - 2 * M}); y += txt('Answer: ' + x.a, M, y, {z: 9, c: x.p ? INK : BAD, w: W - 2 * M}) + 2; }
+    y += txt('Ask: ' + t.ask, M, y, {z: 9, b: 1, w: W - 2 * M}); d.setDrawColor(213, 220, 229); d.line(M, y - 3, W - M, y - 3); y += 13;
+  }
+  room(90); txt('What suits them (no right answer)', M, y, {z: 12, b: 1, c: NAVY}); y += 15; for (const p of w.prefs) y += txt(`${p.n}: ${p.a}`, M, y, {z: 10, w: W - 2 * M}) + 1; y += 10;
+  for (const x of w.written) { d.setFont('helvetica', 'normal'); d.setFontSize(10); room(30 + d.splitTextToSize(clean(x.a), W - 2 * M).length * 12.5); y += txt(x.q, M, y, {z: 10, b: 1, c: NAVY, w: W - 2 * M}) + 1; y += txt(x.a, M, y, {z: 10, w: W - 2 * M}) + 10; }
+}
+const styleNote = w => w.traits.map(t => `${t.name}: ${t.read.toLowerCase()}`).join('. ') + '.';
+function makePdf(g, pics, w) {
   const d = new window.jspdf.jsPDF({unit: 'pt', format: 'letter', compress: true}), {txt, band} = kit(d), I = S.info, when = new Date(S.t0);
   band('Applicant skills test', when.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'}) + ', ' + when.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}));
   let y = 102; y += txt(I.name, M, y, {z: 18, b: 1, w: W - 2 * M}) - 4; y += txt(g.t.name, M, y, {z: 12, c: MUTE}) + 4;
@@ -340,8 +399,10 @@ function makePdf(g, pics) {
   sec('Was anything looked up?', lookNote(g) + ' These are signs, not proof: a slow reader, a phone call or a dropped screen can look the same. A second device would show only as slow answers.', g.look ? BAD : NAVY);
   sec('Safety questions', g.safe.length ? `Missed ${g.safe.length} of ${g.rows.filter(x => x.s).length}: ${g.safe.map(r => r.q).join(' / ')}` : 'All answered correctly.', g.safe.length ? BAD : OK);
   sec('Time', `${mmss(g.total)} used of ${mmss((S.end - S.t0) / 1000)}. Typical question: ${Math.round(g.median)} seconds. "Not sure": ${g.ns}. Not reached: ${g.blank}.` + (S.extra > 1 ? ` Extra time was given (${S.extra}x).` : '') + (S.tries > 1 ? ` This is try number ${S.tries} at this test on this device.` : '') + (S.reloads ? ` The page was reloaded ${S.reloads}x during the test.` : ''));
+  sec('How they work', styleNote(w) + ' Details and interview questions are on the next page.');
   sec('How the level is set', `Five questions at each of four levels, drawn at random from a bank of ${g.t.q.length} so that everyone gets the same mix of difficulty and topics. A level counts when at least 3 of its 5 are right and the running score through that level is at least ${g.t.need[0]}%${g.t.need[3] !== g.t.need[0] ? ` (${g.t.need[3]}% at the top level)` : ''}. ${g.t.bench}`);
   txt('This is an ElectricAce screening test lined up with those yardsticks. It is not one of those exams, it is not a national percentile, and it does not show hands-on skill. Use it with an interview, references and a working trial, and judge every applicant for the same job the same way.', M, y, {z: 9, c: MUTE, w: W - 2 * M});
+  stylePage(d, w);
   // question log
   const head = () => { d.addPage(); band('Question log', `${clean(I.name).slice(0, 40)} - ${S.ref}`); y = 96; txt('Question and answer', M + 24, y, {z: 9, b: 1, c: MUTE}); txt('Time', 430, y, {z: 9, b: 1, c: MUTE, a: 'right'}); txt('Flags', 444, y, {z: 9, b: 1, c: MUTE}); y += 16; };
   head();
@@ -398,12 +459,12 @@ $('send').onclick = () => busy($('send'), 'Sending...', async () => {
   $('e2').textContent = ''; if (LICENSE_IN_TEST && !photo) { $('e2').textContent = "Please add a photo of your driver's license."; return; }
   try {
     if (!S.ref) { S.ref = `${TESTS[S.job].code}-${new Date(S.t0).toISOString().slice(2, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`; save(); }
-    await loadPdf(); const g = grade(), I = S.info, d = makePdf(g, await drawings(g)), name = fileName('Skills test', I.name, S.ref); lastPdf = {d, name};
+    await loadPdf(); const g = grade(), w = gradeStyle(), I = S.info, d = makePdf(g, await drawings(g), w), name = fileName('Skills test', I.name, S.ref); lastPdf = {d, name};
     await post({subject: `Applicant test: ${I.name}, ${g.t.name}, ${g.t.levels[g.level]} (${g.ok}/20)`, name: I.name, email: I.email, replyto: I.email, Phone: I.phone, Job: g.t.name,
-      'Approximate level': g.t.levels[g.level], Score: `${g.ok} of 20 (${g.pct}%)`, 'Right by level (low to high)': g.tiers.map(n => `${n}/5`).join(', '), 'Look-up check': lookNote(g),
+      'Approximate level': g.t.levels[g.level], Score: `${g.ok} of 20 (${g.pct}%)`, 'Right by level (low to high)': g.tiers.map(n => `${n}/5`).join(', '), 'Look-up check': lookNote(g), 'How they work (for the interview)': styleNote(w),
       'Safety questions missed': g.safe.length, 'Time used': mmss(g.total), 'Years in the trade': I.years, "Valid driver's license (their answer)": I.dl, Certifications: I.certs || 'none listed', Reference: S.ref}, d.output('blob'), name);
     clear(); $('doneH').textContent = 'Your test is in'; $('doneP').textContent = `Thank you, ${I.name}. Our office will review it and get back to you. Your reference is ${S.ref}.`;
-    if (!LIVE) { $('office').hidden = false; $('offL').textContent = `${g.t.levels[g.level]}, ${g.ok} of 20`; $('offP').textContent = lookNote(g); }
+    if (!LIVE) { $('office').hidden = false; $('offL').textContent = `${g.t.levels[g.level]}, ${g.ok} of 20`; $('offP').textContent = lookNote(g) + ' How they work: ' + styleNote(w); }
     show('done');
   } catch (x) { $('e2').textContent = FAIL; }
 });
@@ -431,7 +492,7 @@ if (Q.has('license') || location.hash === '#license') {
   $('licHome').append($('licBox')); $('licBox').hidden = false; show('upload');
 } else {
   try { S = JSON.parse(sessionStorage.getItem(SAVE)); } catch (e) {}
-  if (S && TESTS[S.job]) { if (S.done) toFinish(); else { S.reloads++; save(); run(); } } else S = null;
+  if (S && TESTS[S.job]) { if (S.done) style(); else { S.reloads++; save(); run(); } } else S = null;
 }
 }
 </script>
