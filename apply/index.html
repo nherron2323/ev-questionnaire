@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Applicant skills test | ElectricAce</title>
-<meta name="claude:search" content="A timed trade skills test for job applicants. The applicant picks electrician, generator technician or HVAC technician, answers 20 multiple-choice questions in 10 minutes, then untimed questions about teamwork and work style, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Navy, gold and white.">
+<meta name="claude:search" content="A timed skills test for job applicants. The applicant picks electrician, generator technician, HVAC technician or job coordinator, answers 20 multiple-choice questions in 10 to 15 minutes, then untimed questions about teamwork and work style, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Navy, gold and white.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -82,7 +82,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 <div class="logobar"><div class="wrap"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><a href="tel:+18452322135">845.232.2135</a></div></div>
 <header><div class="wrap">
   <h1 id="title">Show us what you know</h1>
-  <p id="sub">For people applying to work with us: a 10-minute skills test, then about 5 minutes on how you like to work.</p>
+  <p id="sub">For people applying to work with us: a short timed skills test, then about 5 minutes on how you like to work.</p>
 </div></header>
 <main><div class="wrap"><div class="card" id="card">
 
@@ -94,7 +94,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
     <div><label class="f" for="name">Your name</label><input type="text" id="name" autocomplete="name"></div>
     <div><label class="f" for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel"></div>
     <div class="full"><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email"></div>
-    <div><label class="f" for="years">Years working in this trade</label><select id="years"><option value="">Choose one</option><option>None yet</option><option>Less than 1</option><option>1 to 2</option><option>3 to 4</option><option>5 to 9</option><option>10 or more</option></select></div>
+    <div><label class="f" for="years">Years in this kind of work</label><select id="years"><option value="">Choose one</option><option>None yet</option><option>Less than 1</option><option>1 to 2</option><option>3 to 4</option><option>5 to 9</option><option>10 or more</option></select></div>
     <div><label class="f" for="dl">Valid driver's license?</label><select id="dl"><option value="">Choose one</option><option>Yes</option><option>No</option></select></div>
     <div class="full"><label class="f" for="certs">Licenses and certifications</label><input type="text" id="certs"><p class="hint">Optional. For example: journeyman card, EPA 608, NATE, EGSA, OSHA 10</p></div>
   </div>
@@ -171,7 +171,7 @@ const OFFICE_KEY = '5e8544fe-40e5-45e6-966a-85664e37e55b';
 // false: the test asks only whether they hold a valid license, and the photo is collected after a job offer at apply/?license
 // true:  every applicant must add a license photo before submitting, and it is the last page of the PDF
 const LICENSE_IN_TEST = false;
-const MINUTES = 10;
+const MINUTES = 10;      // a test can set its own with min in questions.js
 const AWAY_MIN = 2;      // seconds off the page before it counts as leaving
 const LIVE_HOSTS = /(^|\.)(nherron2323\.github\.io|electricace\.com)$/;   // anywhere else is a preview and sends nothing
 
@@ -190,6 +190,8 @@ if (EMBED && LIVE) {
   document.documentElement.classList.add('embedded');
   const sendH = () => up({type: 'ea-form-height', height: Math.ceil(document.body.getBoundingClientRect().height)});
   const ro = new ResizeObserver(sendH); ro.observe(document.body); addEventListener('load', sendH);
+  // coming from the careers page in the same frame: start at the top of the test, once its height is known
+  if (document.referrer.includes('/careers/')) addEventListener('load', () => setTimeout(() => up({type: 'ea-form-top'}), 150));
 }
 function show(id) {
   for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id;
@@ -205,8 +207,10 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 
 /* ---------- start ---------- */
 $('jobs').innerHTML = Object.entries(TESTS).map(([k, t]) => `<label class="opt"><input type="radio" name="job" value="${k}"><span><b>${t.name}</b><small>${t.blurb}</small></span></label>`).join('');
-$('mins').textContent = `${Math.round(MINUTES * EXTRA)} minutes`;
-{ const j = document.querySelector(`[name=job][value="${CSS.escape(Q.get('job') || '')}"]`); if (j) j.checked = true; }
+const limit = job => ((TESTS[job] || {}).min || MINUTES) * EXTRA;
+const showMins = () => { $('mins').textContent = `${Math.round(limit((document.querySelector('[name=job]:checked') || {}).value))} minutes`; };
+$('jobs').addEventListener('change', showMins);
+{ const j = document.querySelector(`[name=job][value="${CSS.escape(Q.get('job') || '')}"]`); if (j) j.checked = true; showMins(); }
 const val = i => $(i).value.trim();
 $('begin').onclick = () => {
   const job = document.querySelector('[name=job]:checked'), miss = [];
@@ -223,7 +227,7 @@ $('begin').onclick = () => {
   }
   const now = Date.now();
   S = {job: job.value, info: Object.fromEntries(['name', 'phone', 'email', 'years', 'dl', 'certs'].map(i => [i, val(i)])),
-    order, opts: order.map(i => t.q[i].f ? [0, 1, 2, 3] : shuffle([0, 1, 2, 3])), i: 0, a: [], t0: now, qt: now, end: now + MINUTES * EXTRA * 6e4, extra: EXTRA, away: [0, 0], reloads: 0, done: 0};
+    order, opts: order.map(i => t.q[i].f ? [0, 1, 2, 3] : shuffle([0, 1, 2, 3])), i: 0, a: [], t0: now, qt: now, end: now + limit(job.value) * 6e4, extra: EXTRA, away: [0, 0], reloads: 0, done: 0};
   S.tries = tries(1); save(); run();
 };
 
@@ -277,8 +281,9 @@ function finish(late) {
 
 /* ---------- how you work: not timed, can go back, never changes the skills level ---------- */
 const ST = window.EA_STYLE, ITEMS = Object.fromEntries([...ST.situations, ...ST.prefs, ...ST.written].map(x => [x.id, x]));
+const forJob = a => { const swapped = a.filter(x => x.j === S.job).map(x => x.r); return a.filter(x => (!x.j || x.j === S.job) && !swapped.includes(x.id)).sort((x, y) => (x.r || x.id).localeCompare(y.r || y.id)); };
 function style() {
-  if (!S.st) { S.st = {i: -1, a: {}, opts: {}, order: [...shuffle(ST.situations.map(x => x.id)), ...ST.prefs.map(x => x.id), ...ST.written.map(x => x.id)]}; for (const x of ST.situations) S.st.opts[x.id] = shuffle([0, 1, 2, 3]); save(); }
+  if (!S.st) { S.st = {i: -1, a: {}, opts: {}, order: [...shuffle(forJob(ST.situations).map(x => x.id)), ...forJob(ST.prefs).map(x => x.id), ...ST.written.map(x => x.id)]}; for (const x of forJob(ST.situations)) S.st.opts[x.id] = shuffle([0, 1, 2, 3]); save(); }
   loadPdf().catch(() => {}); if (S.st.i >= S.st.order.length) return toFinish(); show('style'); drawStyle();
 }
 function drawStyle() {
@@ -305,8 +310,8 @@ const stGo = d => { S.st.i += d; save(); if (S.st.i >= S.st.order.length) return
 $('stNext').onclick = () => stGo(1); $('stBack').onclick = () => stGo(-1);
 function gradeStyle() {
   const rate = x => { const a = S.st.a[x.id], f = a ? window.EA_FP(x.id, a) : ''; return x.b.includes(f) ? 2 : x.m.includes(f) ? 1 : 0; };
-  return {traits: Object.entries(ST.traits).map(([k, [name, ask]]) => { const it = ST.situations.filter(x => x.t === k), n = it.reduce((v, x) => v + rate(x), 0); return {name, ask, n, read: n === 4 ? 'Strong answers' : n >= 2 ? 'Mixed answers' : 'Ask about this', it: it.map(x => ({q: x.q, a: S.st.a[x.id], p: rate(x)}))}; }),
-    prefs: ST.prefs.map(x => ({n: x.n, a: S.st.a[x.id]})), written: ST.written.map(x => ({q: x.q, a: (S.st.a[x.id] || '').trim() || 'Left blank'}))};
+  return {traits: Object.entries(ST.traits).map(([k, [name, ask]]) => { const it = forJob(ST.situations).filter(x => x.t === k), n = it.reduce((v, x) => v + rate(x), 0); return {name, ask, n, read: n === 4 ? 'Strong answers' : n >= 2 ? 'Mixed answers' : 'Ask about this', it: it.map(x => ({q: x.q, a: S.st.a[x.id], p: rate(x)}))}; }),
+    prefs: forJob(ST.prefs).map(x => ({n: x.n, a: S.st.a[x.id]})), written: ST.written.map(x => ({q: x.q, a: (S.st.a[x.id] || '').trim() || 'Left blank'}))};
 }
 function toFinish() {
   $('licBox').hidden = !LICENSE_IN_TEST; loadPdf().catch(() => {}); show('finish');
@@ -401,7 +406,7 @@ function makePdf(g, pics, w) {
   sec('Time', `${mmss(g.total)} used of ${mmss((S.end - S.t0) / 1000)}. Typical question: ${Math.round(g.median)} seconds. "Not sure": ${g.ns}. Not reached: ${g.blank}.` + (S.extra > 1 ? ` Extra time was given (${S.extra}x).` : '') + (S.tries > 1 ? ` This is try number ${S.tries} at this test on this device.` : '') + (S.reloads ? ` The page was reloaded ${S.reloads}x during the test.` : ''));
   sec('How they work', styleNote(w) + ' Details and interview questions are on the next page.');
   sec('How the level is set', `Five questions at each of four levels, drawn at random from a bank of ${g.t.q.length} so that everyone gets the same mix of difficulty and topics. A level counts when at least 3 of its 5 are right and the running score through that level is at least ${g.t.need[0]}%${g.t.need[3] !== g.t.need[0] ? ` (${g.t.need[3]}% at the top level)` : ''}. ${g.t.bench}`);
-  txt('This is an ElectricAce screening test lined up with those yardsticks. It is not one of those exams, it is not a national percentile, and it does not show hands-on skill. Use it with an interview, references and a working trial, and judge every applicant for the same job the same way.', M, y, {z: 9, c: MUTE, w: W - 2 * M});
+  txt((g.t.own ? 'This is an ElectricAce screening test. It is not a national exam or percentile, and it does not show how someone works day to day.' : 'This is an ElectricAce screening test lined up with those yardsticks. It is not one of those exams, it is not a national percentile, and it does not show hands-on skill.') + ' Use it with an interview, references and a working trial, and judge every applicant for the same job the same way.', M, y, {z: 9, c: MUTE, w: W - 2 * M});
   stylePage(d, w);
   // question log
   const head = () => { d.addPage(); band('Question log', `${clean(I.name).slice(0, 40)} - ${S.ref}`); y = 96; txt('Question and answer', M + 24, y, {z: 9, b: 1, c: MUTE}); txt('Time', 430, y, {z: 9, b: 1, c: MUTE, a: 'right'}); txt('Flags', 444, y, {z: 9, b: 1, c: MUTE}); y += 16; };
