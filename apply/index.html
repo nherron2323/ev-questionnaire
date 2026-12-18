@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Applicant skills test | ElectricAce</title>
-<meta name="claude:search" content="A timed skills test for job applicants. The applicant picks electrician, generator technician, HVAC technician or job coordinator, answers 20 multiple-choice questions in 10 to 15 minutes, then untimed questions about teamwork and work style, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Black, cream and yellow.">
+<meta name="claude:search" content="A timed skills test for job applicants. The applicant picks electrician, generator technician, HVAC technician or job coordinator, answers 20 multiple-choice questions in 10 to 15 minutes, then untimed questions about teamwork and work style, then a short application with a resume, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Black, cream and yellow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -15,10 +15,6 @@
 html{color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.logobar{background:var(--black);border-bottom:1px solid #2d2a23;padding:16px 0}
-.logobar .wrap{display:flex;justify-content:space-between;align-items:center}
-.logobar img{height:72px;display:block;background:#fff;padding:6px}
-.logobar a{color:#f9f5ec;font-weight:600;text-decoration:none;font-size:18px;padding:10px 0}
 header{background:var(--black);color:#f9f5ec;padding:30px 0 96px}
 .eye{font-size:12px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)!important;margin:0 0 16px!important}
 h1,h2,#qtext{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.04em}
@@ -68,25 +64,28 @@ textarea{min-height:150px;resize:vertical;display:block}
 .shot span{font-size:14px;color:var(--muted)}
 .shot.has{border-style:solid;border-color:var(--ok);justify-content:flex-end;padding:0;min-height:240px;background-color:var(--black)}
 .shot.has span{display:none}.shot.has b{background:rgba(20,17,12,.86);color:#fff;width:100%;padding:8px;font-size:14px}
+h3{font:400 23px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.035em;margin:34px 0 12px;padding-top:22px;border-top:1px solid var(--line)}h3 small{font-size:15px;letter-spacing:0;color:var(--muted)}#app>h3:first-child{margin-top:18px}
+.cv{min-height:120px}#cvList{list-style:none;margin:0;padding:0}#cvList li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+.link{background:none;color:var(--muted);text-transform:none;letter-spacing:0;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:10px 0;text-align:left}.link:hover{color:var(--ink)}
+.entry{border:1px solid #c9c2b3;background:#fff;padding:16px;margin:12px 0 0}.entry>b{display:block;margin-bottom:10px}.entry .grid{gap:12px 16px}
 .done{background:#e8f6ef;padding:16px;color:#145c40}.done h2{color:#0f4a33}.done p{margin:6px 0 0}
 .preview{background:#4a1d75;color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
 .office{border:1.5px solid #4a1d75;padding:16px;margin-top:18px}.office p{margin:4px 0 0}.office button{margin-top:12px}
 .office strong{font-size:20px;display:block}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 footer{text-align:center;background:var(--black);color:#b9b4aa;font-size:14px;padding:26px 16px}footer a{color:inherit}
-html.embedded .logobar,html.embedded footer{display:none}
+html.embedded footer{display:none}
 
-@media(max-width:560px){header{padding-top:24px}h2{font-size:27px}#qtext{font-size:22px}.card{padding:22px 16px}.grid{grid-template-columns:1fr}.logobar img{height:60px}}
+@media(max-width:560px){header{padding-top:24px}h2{font-size:27px}#qtext{font-size:22px}.card{padding:22px 16px}.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="preview" id="previewBar" hidden>Preview copy. Nothing you enter is sent to anyone.</div>
-<div class="logobar"><div class="wrap"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><a href="tel:+18452322135">845.232.2135</a></div></div>
 <header><div class="wrap">
   <p class="eye">Careers / Skills test</p>
   <h1 id="title">Show us what you know</h1>
-  <p id="sub">For people applying to work with us: a short timed skills test, then about 5 minutes on how you like to work.</p>
+  <p id="sub">For people applying to work with us: a short timed skills test, a few questions on how you like to work, then a short application.</p>
 </div></header>
 <main><div class="wrap"><div class="card" id="card">
 
@@ -100,7 +99,7 @@ html.embedded .logobar,html.embedded footer{display:none}
     <div class="full"><label class="f" for="email">Email</label><input type="email" id="email" autocomplete="email"></div>
     <div><label class="f" for="years">Years in this kind of work</label><select id="years"><option value="">Choose one</option><option>None yet</option><option>Less than 1</option><option>1 to 2</option><option>3 to 4</option><option>5 to 9</option><option>10 or more</option></select></div>
     <div><label class="f" for="dl">Valid driver's license?</label><select id="dl"><option value="">Choose one</option><option>Yes</option><option>No</option></select></div>
-    <div class="full"><label class="f" for="certs">Licenses and certifications</label><input type="text" id="certs"><p class="hint">Optional. For example: journeyman card, EPA 608, NATE, EGSA, OSHA 10</p></div>
+    <div class="full"><label class="f" for="certs">Licenses and certifications</label><input type="text" id="certs"><p class="hint">Optional. For example: journeyman card from any state, EPA 608, NATE, EGSA, OSHA 10</p></div>
   </div>
   <div class="rules"><b>Before you start</b><ul>
     <li>You have <b id="mins">10 minutes</b> for 20 questions. The clock starts when you tap Start.</li>
@@ -108,7 +107,7 @@ html.embedded .logobar,html.embedded footer{display:none}
     <li>Answer from what you know: no searching and no help. You may use a calculator.</li>
     <li>We record how long each question takes and whether you leave this page.</li>
     <li>"Not sure" is a fine answer. Nobody is expected to know them all.</li>
-    <li>After that come 16 short questions about how you work. Those aren't timed.</li></ul>
+    <li>After that come 16 short questions about how you work, then a short application. Those aren't timed. Have your resume ready if you have one.</li></ul>
     <p class="hint">Need extra time or another format because of a disability or language? Call 845.232.2135 before you start and we'll set it up.</p></div>
   <label class="chk"><input type="checkbox" id="agree"><span>I'll answer on my own, and I agree to ElectricAce using my answers and timing to consider my application.</span></label>
   <div class="hp" aria-hidden="true"><input type="checkbox" id="botcheck" tabindex="-1"></div>
@@ -136,15 +135,41 @@ html.embedded .logobar,html.embedded footer{display:none}
 </section>
 
 <section id="finish" hidden>
-  <h2 tabindex="-1" id="finH">That's all the questions</h2>
-  <p class="lead" id="finP">One step left: send your test to our office.</p>
+  <h2 tabindex="-1" id="finH">Last step: your application</h2>
+  <p class="lead" id="finP">About 3 minutes. It goes to our office together with your test.</p>
+  <div id="app">
+    <h3>Your resume</h3>
+    <div id="cvBox">
+      <div class="shot cv" id="cv"><input type="file" id="cvIn" multiple accept=".pdf,.doc,.docx,image/*" aria-label="Add your resume"><b>Add your resume</b><span>A PDF, a Word file or photos. Add trade cards or certificates too, up to 4 files in all.</span></div>
+      <ul id="cvList"></ul>
+    </div>
+    <label class="chk"><input type="checkbox" id="noCv"><span>I don't have a resume handy. I'll list my last jobs instead.</span></label>
+    <div id="jobsBox" hidden>
+      <p class="hint">Most recent first. List up to three.</p>
+      <div id="past"></div>
+      <label class="chk"><input type="checkbox" id="firstJob"><span>I haven't had a job yet</span></label>
+    </div>
+    <h3>About the job</h3>
+    <div class="grid">
+      <div><label class="f" for="town">Town you live in</label><input type="text" id="town" autocomplete="address-level2"></div>
+      <div><label class="f" for="start_by">When could you start?</label><select id="start_by"><option value="">Choose one</option><option>Right away</option><option>In about 2 weeks</option><option>In about a month</option><option>Later than that</option></select></div>
+      <div><label class="f" for="hours">Hours you want</label><select id="hours"><option value="">Choose one</option><option>Full time</option><option>Part time</option><option>Either one</option></select></div>
+      <div><label class="f" for="auth">Legally allowed to work in the U.S.?</label><select id="auth"><option value="">Choose one</option><option>Yes</option><option>No</option></select></div>
+    </div>
+    <h3>Work references <small>(optional)</small></h3>
+    <p class="hint">People who have seen your work. We'd talk with you before calling them.</p>
+    <div id="refs"></div>
+    <h3>Sign</h3>
+    <p class="hint">By typing my name I confirm that my answers are true and complete to the best of my knowledge. This is an application, not a job offer or a contract.</p>
+    <label class="f" for="sign" style="margin-top:12px">Type your full name</label><input type="text" id="sign" autocomplete="name">
+  </div>
   <div id="licBox" hidden>
     <label class="f" for="lic">Photo of your driver's license (front)</label>
     <div class="shot" id="shot"><input type="file" accept="image/*" id="lic"><b id="shotT">Add a photo</b><span>Lay it flat, fill the screen and avoid glare</span></div>
     <p class="hint">It goes to the ElectricAce office and is used only for your employment.</p>
   </div>
   <p class="err" id="e2" role="alert"></p>
-  <div class="nav"><span></span><button class="go" type="button" id="send">Submit my test</button></div>
+  <div class="nav"><button class="link" type="button" id="skipApp">Skip this and send only my test</button><button class="go" type="button" id="send">Send my application</button></div>
 </section>
 
 <section id="upload" hidden>
@@ -216,6 +241,7 @@ const showMins = () => { $('mins').textContent = `${Math.round(limit((document.q
 $('jobs').addEventListener('change', showMins);
 { const j = document.querySelector(`[name=job][value="${CSS.escape(Q.get('job') || '')}"]`); if (j) j.checked = true; showMins(); }
 const val = i => $(i).value.trim();
+const APP = ['town', 'start_by', 'hours', 'auth', 'sign', ...[1, 2, 3].flatMap(n => ['co', 'ti', 'fr', 'to', 'did'].map(k => k + n)), ...[1, 2].flatMap(n => ['rn', 'rc', 'rh'].map(k => k + n))], TICKS = ['noCv', 'firstJob'];
 $('begin').onclick = () => {
   const job = document.querySelector('[name=job]:checked'), miss = [];
   for (const i of ['name', 'phone', 'email', 'years', 'dl']) {
@@ -317,8 +343,53 @@ function gradeStyle() {
   return {traits: Object.entries(ST.traits).map(([k, [name, ask]]) => { const it = forJob(ST.situations).filter(x => x.t === k), n = it.reduce((v, x) => v + rate(x), 0); return {name, ask, n, read: n === 4 ? 'Strong answers' : n >= 2 ? 'Mixed answers' : 'Ask about this', it: it.map(x => ({q: x.q, a: S.st.a[x.id], p: rate(x)}))}; }),
     prefs: forJob(ST.prefs).map(x => ({n: x.n, a: S.st.a[x.id]})), written: ST.written.map(x => ({q: x.q, a: (S.st.a[x.id] || '').trim() || 'Left blank'}))};
 }
+/* ---------- the application: not timed, can be skipped, never changes the skills level ---------- */
+// Leave out of this form: past pay, age or birth date, graduation years, arrests, health, Social Security number, license photo.
+const field = (id, label, ph) => `<div><label class="f" for="${id}">${label}</label><input type="text" id="${id}" autocomplete="off"${ph ? ` placeholder="${ph}"` : ''}></div>`;
+$('past').innerHTML = [1, 2, 3].map(n => `<div class="entry"><b>${['Most recent job', 'The job before that', 'One more'][n - 1]}</b><div class="grid">${field('co' + n, 'Company')}${field('ti' + n, 'Your job there')}${field('fr' + n, 'From', 'Month and year')}${field('to' + n, 'To', 'Month and year, or now')}<div class="full"><label class="f" for="did${n}">What you did</label><input type="text" id="did${n}" autocomplete="off"></div></div></div>`).join('');
+$('refs').innerHTML = [1, 2].map(n => `<div class="entry"><b>Reference ${n}</b><div class="grid">${field('rn' + n, 'Name')}${field('rc' + n, 'Phone or email')}<div class="full"><label class="f" for="rh${n}">How they know your work</label><input type="text" id="rh${n}" autocomplete="off"></div></div></div>`).join('');
+const CV_MAX = 3e6;            // resume files together; the report PDF needs the rest of the 5 MB one email can carry
+let cv = [];                   // {name, blob} for a file, {name, url, w, h, size} for a photo. Not saved across a reload.
+const cvSize = () => cv.reduce((n, f) => n + (f.blob ? f.blob.size : f.size), 0);
+function drawCv() {
+  $('cvList').textContent = '';
+  cv.forEach((f, i) => { const l = document.createElement('li'), n = document.createElement('span'), x = document.createElement('button'); n.textContent = f.name; x.type = 'button'; x.className = 'link'; x.textContent = 'Remove'; x.setAttribute('aria-label', `Remove ${f.name}`); x.onclick = () => { cv.splice(i, 1); drawCv(); }; l.append(n, x); $('cvList').append(l); });
+}
+$('cvIn').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; $('e2').textContent = '';
+  for (const f of files) {
+    let add = null;
+    if (/\.(pdf|docx?)$/i.test(f.name)) add = {name: f.name, blob: f};
+    else if (/^image\//.test(f.type) || /\.(jpe?g|png|heic|webp)$/i.test(f.name)) { try { const p = await readPhoto(f); add = {name: f.name || 'Photo', ...p, size: p.url.length * .75}; } catch (x) {} }
+    if (!add) { $('e2').textContent = `We couldn't use ${f.name}. Please add a PDF, a Word file or a photo.`; continue; }
+    if (cv.length >= 4) { $('e2').textContent = 'You can add up to 4 files.'; break; }
+    cv.push(add); if (cvSize() > CV_MAX) { cv.pop(); $('e2').textContent = `${f.name} is too big to send here. Try photos of the pages, or email it to jobs@electricace.com and list your last jobs instead.`; }
+  }
+  drawCv();
+};
+function showJobs() { $('jobsBox').hidden = !$('noCv').checked; $('cvBox').hidden = $('noCv').checked; $('past').hidden = $('firstJob').checked; }
+function keepApp() { if (!S) return; S.app = Object.fromEntries([...APP.map(i => [i, $(i).value]), ...TICKS.map(i => [i, $(i).checked])]); save(); }
+$('app').addEventListener('input', keepApp); $('app').addEventListener('change', () => { showJobs(); keepApp(); });
+function checkApp() {
+  const bad = [], need = i => { const ok = !!val(i); $(i).classList.toggle('bad', !ok); if (!ok) bad.push(i); };
+  for (const i of APP) $(i).classList.remove('bad');
+  if ($('noCv').checked) { if (!$('firstJob').checked) { need('co1'); need('ti1'); } } else if (!cv.length) { $('cvIn').focus(); return 'Add your resume, or tick the box under it to list your last jobs.'; }
+  for (const i of ['town', 'start_by', 'hours', 'auth']) need(i);
+  for (const n of [1, 2]) if (val('rn' + n) && !val('rc' + n)) need('rc' + n);
+  need('sign'); if (bad.length) { $(bad[0]).focus(); return 'Please fill in the marked boxes.'; }
+  return '';
+}
+function readApp() {
+  const noCv = $('noCv').checked;
+  return {town: val('town'), start: val('start_by'), hours: val('hours'), auth: val('auth'), sign: val('sign'), when: new Date(),
+    cv: noCv ? [] : cv, first: noCv && $('firstJob').checked,
+    jobs: noCv && !$('firstJob').checked ? [1, 2, 3].filter(n => val('co' + n) || val('ti' + n)).map(n => ({co: val('co' + n), ti: val('ti' + n), fr: val('fr' + n), to: val('to' + n), did: val('did' + n)})) : [],
+    refs: [1, 2].filter(n => val('rn' + n)).map(n => ({n: val('rn' + n), c: val('rc' + n), h: val('rh' + n)}))};
+}
+const cvNote = a => a.cv.length ? `Attached (${a.cv.length} ${a.cv.length > 1 ? 'files' : 'file'})` : a.first ? 'No resume. Has not had a job yet.' : 'No resume. Last jobs listed.';
 function toFinish() {
-  $('licBox').hidden = !LICENSE_IN_TEST; loadPdf().catch(() => {}); show('finish');
+  if (S.app) { for (const i of APP) $(i).value = S.app[i] || ''; for (const i of TICKS) $(i).checked = !!S.app[i]; }
+  showJobs(); $('licBox').hidden = !LICENSE_IN_TEST; loadPdf().catch(() => {}); show('finish');
 }
 
 /* ---------- scoring ---------- */
@@ -374,6 +445,19 @@ async function drawings(g) {   // the drawings this applicant saw, as pictures f
   }
   return out;
 }
+function appPages(d, a) {
+  const {txt, band} = kit(d), head = () => { d.addPage(); band('Application', `${clean(S.info.name).slice(0, 40)} - ${S.ref}`); return 102; }; let y = head();
+  const w = W - 2 * M, room = n => { if (y + n > H - 44) y = head(); }, high = (t, z) => { d.setFont('helvetica', 'normal'); d.setFontSize(z); return d.splitTextToSize(clean(t), w).length * z * 1.25; };
+  const sec = t => { room(44); y += 8; y += txt(t, M, y, {z: 12, b: 1, c: DARK}) + 2; }, line = (t, o = {}) => { room(high(t, o.z || 10) + 4); y += txt(t, M, y, {z: 10, w, ...o}) + 2; };
+  sec('The basics'); line(`Lives in: ${a.town}`); line(`Could start: ${a.start}`); line(`Hours wanted: ${a.hours}`); line(`Legally allowed to work in the U.S.: ${a.auth} (applicant's answer)`);
+  sec('Work history'); line(a.cv.length ? `Resume: ${a.cv.map(f => f.name).join(', ')}. ${a.cv.some(f => f.url) ? 'Photos are at the end of this report. ' : ''}${a.cv.some(f => f.blob) ? 'Files are attached to the email.' : ''}` : cvNote(a));
+  for (const j of a.jobs) { room(48); line([j.ti, j.co].filter(Boolean).join(', '), {b: 1}); if (j.fr || j.to) line(`${j.fr || '?'} to ${j.to || '?'}`, {c: MUTE}); if (j.did) line(j.did); y += 6; }
+  sec('References'); if (!a.refs.length) line('None listed.'); for (const r of a.refs) line(`${r.n}: ${r.c}${r.h ? '. ' + r.h : ''}`);
+  sec('Signed'); line('"My answers are true and complete to the best of my knowledge. This is an application, not a job offer or a contract."', {c: MUTE}); line(`${a.sign}, ${a.when.toLocaleString('en-US', {dateStyle: 'long', timeStyle: 'short'})} (typed signature)`, {b: 1});
+}
+function cvPages(d, a) {
+  for (const f of a.cv.filter(f => f.url)) { d.addPage(); const {txt} = kit(d), k = Math.min((W - 48) / f.w, (H - 84) / f.h); txt(`Resume photo: ${f.name}`, 24, 24, {z: 8, c: MUTE}); d.addImage(f.url, 'JPEG', (W - f.w * k) / 2, 34, f.w * k, f.h * k); }
+}
 function stylePage(d, w) {
   const {txt, band} = kit(d), head = () => { d.addPage(); band('How they work', `${clean(S.info.name).slice(0, 40)} - ${S.ref}`); return 100; }; let y = head();
   const room = n => { if (y + n > H - 44) y = head(); };
@@ -388,9 +472,9 @@ function stylePage(d, w) {
   for (const x of w.written) { d.setFont('helvetica', 'normal'); d.setFontSize(10); room(30 + d.splitTextToSize(clean(x.a), W - 2 * M).length * 12.5); y += txt(x.q, M, y, {z: 10, b: 1, c: DARK, w: W - 2 * M}) + 1; y += txt(x.a, M, y, {z: 10, w: W - 2 * M}) + 10; }
 }
 const styleNote = w => w.traits.map(t => `${t.name}: ${t.read.toLowerCase()}`).join('. ') + '.';
-function makePdf(g, pics, w) {
+function makePdf(g, pics, w, app) {
   const d = new window.jspdf.jsPDF({unit: 'pt', format: 'letter', compress: true}), {txt, band} = kit(d), I = S.info, when = new Date(S.t0);
-  band('Applicant skills test', when.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'}) + ', ' + when.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}));
+  band(app ? 'Application and skills test' : 'Applicant skills test', when.toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'}) + ', ' + when.toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit'}));
   let y = 102; y += txt(I.name, M, y, {z: 18, b: 1, w: W - 2 * M}) - 4; y += txt(g.t.name, M, y, {z: 12, c: MUTE}) + 4;
   txt(`${I.phone}   ${I.email}`, M, y, {z: 10}); y += 15;
   txt(`Years in the trade: ${I.years}     Valid driver's license: ${I.dl} (applicant's answer)`, M, y, {z: 10}); y += 15;
@@ -408,9 +492,10 @@ function makePdf(g, pics, w) {
   sec('Was anything looked up?', lookNote(g) + ' These are signs, not proof: a slow reader, a phone call or a dropped screen can look the same. A second device would show only as slow answers.', g.look ? BAD : DARK);
   sec('Safety questions', g.safe.length ? `Missed ${g.safe.length} of ${g.rows.filter(x => x.s).length}: ${g.safe.map(r => r.q).join(' / ')}` : 'All answered correctly.', g.safe.length ? BAD : OK);
   sec('Time', `${mmss(g.total)} used of ${mmss((S.end - S.t0) / 1000)}. Typical question: ${Math.round(g.median)} seconds. "Not sure": ${g.ns}. Not reached: ${g.blank}.` + (S.extra > 1 ? ` Extra time was given (${S.extra}x).` : '') + (S.tries > 1 ? ` This is try number ${S.tries} at this test on this device.` : '') + (S.reloads ? ` The page was reloaded ${S.reloads}x during the test.` : ''));
-  sec('How they work', styleNote(w) + ' Details and interview questions are on the next page.');
+  sec('How they work', styleNote(w) + ' Details and interview questions are on the "How they work" page.');
   sec('How the level is set', `Five questions at each of four levels, drawn at random from a bank of ${g.t.q.length} so that everyone gets the same mix of difficulty and topics. A level counts when at least 3 of its 5 are right and the running score through that level is at least ${g.t.need[0]}%${g.t.need[3] !== g.t.need[0] ? ` (${g.t.need[3]}% at the top level)` : ''}. ${g.t.bench}`);
   txt((g.t.own ? 'This is an ElectricAce screening test. It is not a national exam or percentile, and it does not show how someone works day to day.' : 'This is an ElectricAce screening test lined up with those yardsticks. It is not one of those exams, it is not a national percentile, and it does not show hands-on skill.') + ' Use it with an interview, references and a working trial, and judge every applicant for the same job the same way.', M, y, {z: 9, c: MUTE, w: W - 2 * M});
+  if (app) appPages(d, app);
   stylePage(d, w);
   // question log
   const head = () => { d.addPage(); band('Question log', `${clean(I.name).slice(0, 40)} - ${S.ref}`); y = 96; txt('Question and answer', M + 24, y, {z: 9, b: 1, c: MUTE}); txt('Time', 430, y, {z: 9, b: 1, c: MUTE, a: 'right'}); txt('Flags', 444, y, {z: 9, b: 1, c: MUTE}); y += 16; };
@@ -430,6 +515,7 @@ function makePdf(g, pics, w) {
     if (r.f.length) txt(r.f.join('. '), 444, top, {z: 9, w: W - M - 444, c: r.look ? BAD : MUTE});
     d.setDrawColor(213, 220, 229); d.line(M, y - 4, W - M, y - 4); y += 10;
   });
+  if (app) cvPages(d, app);
   if (LICENSE_IN_TEST && photo) { d.addPage(); licensePage(d, I.name); }
   const n = d.getNumberOfPages(); for (let p = 1; p <= n; p++) { d.setPage(p); txt(`Confidential hiring record   ${S.ref}   Page ${p} of ${n}`, W / 2, H - 24, {z: 8, c: MUTE, a: 'center'}); }
   return d;
@@ -451,11 +537,13 @@ $('lic').onchange = async e => {
 };
 
 /* ---------- send ---------- */
-async function post(fields, blob, name) {
+async function post(fields, blob, name, more = []) {
   const fd = new FormData(); Object.entries({access_key: APPLY_KEY || OFFICE_KEY, from_name: 'ElectricAce applicant test', ...fields}).forEach(([k, v]) => fd.append(k, v));
   if (!APPLY_KEY) fd.append('ccemail', APPLY_TO);
   if ($('botcheck').checked) fd.append('botcheck', 'true');
   fd.append('attachment', blob, name);
+  more.forEach((f, i) => fd.append('attachment_' + (i + 2), f.blob, f.name));
+  if (!LIVE) window.EA_LAST = [...fd.entries()].map(([k, v]) => [k, v.name || v]);   // previews only: what would be sent
   if (!LIVE) { await new Promise(r => setTimeout(r, 400)); return; }
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 90000);
   try { const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', body: fd, signal: ac.signal}), j = await r.json().catch(() => ({})); if (!r.ok || j.success === false) throw new Error(j.message || r.status); }
@@ -464,19 +552,23 @@ async function post(fields, blob, name) {
 const FAIL = "It didn't go through. Your answers are still here: check your signal and tap the button again, or call 845.232.2135.";
 const fileName = (...p) => p.join(' ').normalize('NFD').replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, '-') + '.pdf';
 async function busy(b, label, fn) { const t = b.textContent; b.disabled = true; b.textContent = label; try { await fn(); } finally { b.disabled = false; b.textContent = t; } }
-$('send').onclick = () => busy($('send'), 'Sending...', async () => {
+const submit = (btn, full) => busy(btn, 'Sending...', async () => {
   $('e2').textContent = ''; if (LICENSE_IN_TEST && !photo) { $('e2').textContent = "Please add a photo of your driver's license."; return; }
+  if (full && ($('e2').textContent = checkApp())) return;
+  const app = full ? readApp() : null;
   try {
     if (!S.ref) { S.ref = `${TESTS[S.job].code}-${new Date(S.t0).toISOString().slice(2, 10).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`; save(); }
-    await loadPdf(); const g = grade(), w = gradeStyle(), I = S.info, d = makePdf(g, await drawings(g), w), name = fileName('Skills test', I.name, S.ref); lastPdf = {d, name};
-    await post({subject: `Applicant test: ${I.name}, ${g.t.name}, ${g.t.levels[g.level]} (${g.ok}/20)`, name: I.name, email: I.email, replyto: I.email, Phone: I.phone, Job: g.t.name,
+    await loadPdf(); const g = grade(), w = gradeStyle(), I = S.info, d = makePdf(g, await drawings(g), w, app), name = fileName(app ? 'Application' : 'Skills test', I.name, S.ref); lastPdf = {d, name};
+    await post({subject: `${app ? 'Application' : 'Applicant test'}: ${I.name}, ${g.t.name}, ${g.t.levels[g.level]} (${g.ok}/20)`, name: I.name, email: I.email, replyto: I.email, Phone: I.phone, Job: g.t.name,
+      ...(app ? {Resume: cvNote(app), Town: app.town, 'Could start': app.start, 'Hours wanted': app.hours, 'Allowed to work in the U.S. (their answer)': app.auth, References: app.refs.map(r => `${r.n}, ${r.c}`).join('; ') || 'none listed'} : {Application: 'Skipped. Only the test was sent.'}),
       'Approximate level': g.t.levels[g.level], Score: `${g.ok} of 20 (${g.pct}%)`, 'Right by level (low to high)': g.tiers.map(n => `${n}/5`).join(', '), 'Look-up check': lookNote(g), 'How they work (for the interview)': styleNote(w),
-      'Safety questions missed': g.safe.length, 'Time used': mmss(g.total), 'Years in the trade': I.years, "Valid driver's license (their answer)": I.dl, Certifications: I.certs || 'none listed', Reference: S.ref}, d.output('blob'), name);
-    clear(); $('doneH').textContent = 'Your test is in'; $('doneP').textContent = `Thank you, ${I.name}. Our office will review it and get back to you. Your reference is ${S.ref}.`;
+      'Safety questions missed': g.safe.length, 'Time used': mmss(g.total), 'Years in the trade': I.years, "Valid driver's license (their answer)": I.dl, Certifications: I.certs || 'none listed', Reference: S.ref}, d.output('blob'), name, app ? app.cv.filter(f => f.blob) : []);
+    clear(); $('doneH').textContent = app ? 'Your application is in' : 'Your test is in'; $('doneP').textContent = `Thank you, ${I.name}. Our office will review it and get back to you. Your reference is ${S.ref}.${app ? '' : ' To finish applying, email your resume to jobs@electricace.com.'}`;
     if (!LIVE) { $('office').hidden = false; $('offL').textContent = `${g.t.levels[g.level]}, ${g.ok} of 20`; $('offP').textContent = lookNote(g) + ' How they work: ' + styleNote(w); }
     show('done');
   } catch (x) { $('e2').textContent = FAIL; }
 });
+$('send').onclick = () => submit($('send'), true); $('skipApp').onclick = () => submit($('skipApp'), false);
 $('sendLic').onclick = () => busy($('sendLic'), 'Sending...', async () => {
   $('e3').textContent = !val('lname') ? 'Please enter your name.' : !photo ? 'Please add a photo of your license.' : ''; if ($('e3').textContent) return;
   try {

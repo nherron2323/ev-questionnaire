@@ -21,10 +21,6 @@ h1{font-size:clamp(52px,7.4vw,100px);letter-spacing:-.065em;line-height:.92;colo
 h2{font-size:clamp(34px,4.2vw,54px)}h3{font-size:29px;line-height:1.1}
 .eye{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 18px;line-height:1.5}
 .dark .eye{color:var(--yellow)}
-.logobar{background:var(--black);border-bottom:1px solid #2d2a23}
-.logobar .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:20px}
-.logobar img{height:84px;display:block;background:#fff;padding:6px}
-.logobar a{color:var(--cream);text-decoration:none;font-weight:600;padding:10px 0}
 .dark{background:var(--black);color:#b9b4aa}
 header{padding:30px 0 72px}
 header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end}
@@ -64,13 +60,12 @@ ul{margin:0;padding:0;list-style:none;color:#47433a}.more li{padding:7px 0;line-
 .fine{font-size:14px;color:var(--muted);margin:26px 0 0}
 .preview{background:#4a1d75;color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
 footer{font-size:14px;padding:26px 0}footer a{color:inherit}
-html.embedded .logobar,html.embedded footer{display:none}
-@media(max-width:760px){.wrap{padding-inline:22px}header{padding:26px 0 48px}header .wrap,.head,.steps,.talk .wrap,.trade,.more,#perks{grid-template-columns:minmax(0,1fr)}header .wrap,.talk .wrap{gap:36px}.head{gap:18px}section{padding:56px 0}.talk .wrap{padding-block:52px}.trade{gap:22px}.trade .btn{display:flex}#perks li{padding:14px 0 18px}summary{grid-template-columns:minmax(0,1fr) 20px;gap:3px 14px}summary small,.pay{grid-column:1;text-align:left}summary .pay{grid-row:2}summary i{grid-column:2}summary b{font-size:20px}.steps li::before{margin-bottom:14px}.logobar img{height:64px}}
+html.embedded footer{display:none}
+@media(max-width:760px){.wrap{padding-inline:22px}header{padding:26px 0 48px}header .wrap,.head,.steps,.talk .wrap,.trade,.more,#perks{grid-template-columns:minmax(0,1fr)}header .wrap,.talk .wrap{gap:36px}.head{gap:18px}section{padding:56px 0}.talk .wrap{padding-block:52px}.trade{gap:22px}.trade .btn{display:flex}#perks li{padding:14px 0 18px}summary{grid-template-columns:minmax(0,1fr) 20px;gap:3px 14px}summary small,.pay{grid-column:1;text-align:left}summary .pay{grid-row:2}summary i{grid-column:2}summary b{font-size:20px}.steps li::before{margin-bottom:14px}}
 </style>
 </head>
 <body>
 <div class="preview" id="previewBar" hidden></div>
-<div class="logobar"><div class="wrap"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><a href="tel:+18452322135" target="_top">845.232.2135</a></div></div>
 <header class="dark"><div class="wrap">
   <div>
     <p class="eye">Careers / Work with us</p>
@@ -106,7 +101,7 @@ html.embedded .logobar,html.embedded footer{display:none}
 <main>
 <section id="jobs"><div class="wrap">
   <div class="head"><div><p class="eye">01 / Open jobs</p><h2>Find the work that fits.</h2></div>
-  <p id="jobsLead">Tap a position to see the work, what you need and the pay. Each trade has one test that covers every level, so nobody is expected to know it all.</p></div>
+  <p id="jobsLead">Tap a position to see the work, what you need and the pay. Applying starts with a short skills test. Each trade has one test that covers every level, so nobody is expected to know it all.</p></div>
   <div id="list"></div>
 </div></section>
 <section id="perksBox" class="tan"><div class="wrap">
@@ -116,14 +111,14 @@ html.embedded .logobar,html.embedded footer{display:none}
 <section id="how"><div class="wrap">
   <div class="head"><div><p class="eye">03 / How to apply</p><h2>Start on your phone, right now.</h2></div></div>
   <ol class="steps">
-    <li><b>Take the skills test</b>10 to 15 minutes of questions about the job, then about 5 minutes on how you like to work. It goes straight to our office.</li>
-    <li><b>Send your resume</b>Email it with a short cover letter and any trade licenses or certifications to <a href="mailto:jobs@electricace.com?subject=Job%20application" target="_top">jobs@electricace.com</a>.</li>
+    <li><b>Take the skills test</b>10 to 15 minutes of questions about the job, then about 5 minutes on how you like to work. It all happens on one page.</li>
+    <li><b>Finish the application</b>Add your resume and any trade cards or certificates as files or photos, or list your last jobs. Then tell us when you could start. It takes about 3 minutes and goes to us with your test.</li>
     <li><b>We talk</b>If it looks like a match, we'll contact you to set up a conversation. For driving positions we also check driving records, with your written permission.</li>
   </ol>
 </div></section>
 </main>
 <div class="talk dark"><div class="wrap">
-  <div><p class="eye">Questions?</p><h2>Write to us.</h2><p>Email <a href="mailto:jobs@electricace.com" target="_top">jobs@electricace.com</a>. We don't take phone calls about positions.</p><p>The exception: if you need extra time or another format for the test because of a disability or language, call <a href="tel:+18452322135" target="_top">845.232.2135</a> and we'll set it up.</p></div>
+  <div><p class="eye">Questions?</p><h2>Write to us.</h2><p>Email <a href="mailto:jobs@electricace.com" target="_top">jobs@electricace.com</a>. We don't take phone calls about positions. If the online application gives you trouble, email us your resume.</p><p>The exception: if you need extra time or another format for the test because of a disability or language, call <a href="tel:+18452322135" target="_top">845.232.2135</a> and we'll set it up.</p></div>
   <p class="eeo">ElectricAce is an equal opportunity employer. We hire on skill, experience and how people work, and we don't discriminate on any basis protected by federal, New York State or local law.</p>
 </div></div>
 <footer class="dark"><div class="wrap">ElectricAce Operations LLC &middot; Rhinebeck, NY &middot; <a href="tel:+18452322135" target="_top">845.232.2135</a></div></footer>
@@ -144,10 +139,10 @@ const JOBS = [
       needs: ['Enrolled in a New York State registered apprenticeship', 'High school diploma or equivalent, plus technical coursework', 'Able to read moderately complex blueprints', "Valid driver's license", 'A plus: OSHA 10 or 30']},
     {name: 'Apprentice III', open: true, pay: [24.5, 27.5], sub: '3 to 4 years, about 4,000 to 6,000 hours',
       does: ['Do advanced installations, including control panels, with minimal supervision', 'Find faults and make repairs with growing independence', 'Run specific project tasks and small apprentice teams', 'Help journeymen on emergency breakdowns'],
-      needs: ['Enrolled in a New York State registered apprenticeship', 'High school diploma or equivalent, plus advanced coursework', 'Able to read complex blueprints and use diagnostic equipment', "Valid driver's license", 'A plus: OSHA 10 or 30, generator or EV charging certifications']},
+      needs: ['3 to 4 years of documented experience, or a registered apprenticeship program', 'Coming from out of state? The credentials your state uses are fine as proof', 'High school diploma or equivalent', 'Able to read complex blueprints and use diagnostic equipment', "Valid driver's license", 'A plus: OSHA 10 or 30, generator or EV charging certifications']},
     {name: 'Journeyman I', open: true, pay: [27.5, 37.5], sub: 'Finished apprenticeship plus 3 years, or equal experience',
       does: ['Install, maintain and repair electrical systems to code', 'Lead assigned projects: tasks, timelines and quality', 'Supervise and train apprentices', 'Respond to emergency breakdowns'],
-      needs: ['A registered apprenticeship plus 3 years of work, or a 12 to 24 month program plus 5 years, or 7 years on the job', '2 years leading projects with at least two apprentices', 'Journeyman license or card where one is required', "Valid driver's license", 'A plus: EV charging, standby power or service entrance design']},
+      needs: ['A registered apprenticeship plus 3 years of work, or a 12 to 24 month program plus 5 years, or 7 years on the job', '2 years leading projects with at least two apprentices', 'Journeyman license or card where one is required', 'Coming from out of state? The credentials your state uses are fine as proof', "Valid driver's license", 'A plus: EV charging, standby power or service entrance design']},
     {name: 'Journeyman II', open: false, pay: [35.65, 43.13], sub: '8 to 10 or more years in the trade',
       does: ['Lead complex installations and advanced troubleshooting', 'Own projects: work plans, resources, budgets and deadlines', 'Supervise journeymen and apprentices', 'Run site safety and coordinate emergency response'],
       needs: ['A 12 to 24 month program plus 8 years on the job, or 10 years on the job', '3 years leading projects with at least two apprentices', 'Journeyman license or card where one is required', "Valid driver's license", 'A plus: high voltage, PLCs, EV charging or standby power']}]},
@@ -197,7 +192,7 @@ const li = a => a.map(x => `<li>${x}</li>`).join('');
 const all = [], trades = JOBS.map(t => ({...t, levels: t.levels.filter(j => j.open && (priced(j) || !LIVE))})).filter(t => t.levels.length);
 for (const t of trades) all.push(...t.levels);
 $('list').innerHTML = trades.map(t => `<article class="trade" id="${t.id}">
-  <div><h3>${t.name}</h3><p>${t.about}</p>${t.test === false ? `<a class="btn" href="mailto:jobs@electricace.com?subject=${encodeURIComponent(t.levels[0].name)}" target="_top">Email your resume <span aria-hidden="true">&#8599;</span></a><p class="fine">jobs@electricace.com</p>` : `<a class="btn apply" href="${APPLY}?job=${t.id}" aria-label="Take the ${t.name} test to apply">Take the test to apply <span aria-hidden="true">&#8599;</span></a>`}</div>
+  <div><h3>${t.name}</h3><p>${t.about}</p>${t.test === false ? `<a class="btn" href="mailto:jobs@electricace.com?subject=${encodeURIComponent(t.levels[0].name)}" target="_top">Email your resume <span aria-hidden="true">&#8599;</span></a><p class="fine">jobs@electricace.com</p>` : `<a class="btn apply" href="${APPLY}?job=${t.id}" aria-label="Apply online: ${t.name}">Apply online <span aria-hidden="true">&#8599;</span></a>`}</div>
   <div>${t.levels.map(j => `<details><summary><b>${j.name}</b>${priced(j) ? `<span class="pay">${money(j.pay[0])} to ${money(j.pay[1])} an hour</span>` : '<span class="pay need">Pay range needed. Hidden on the live site.</span>'}<i aria-hidden="true"></i><small>${j.sub}</small></summary>
     <div class="more"><div><h4>What you'd do</h4><ul>${li(j.does)}</ul></div><div><h4>What you need</h4><ul>${li(j.needs)}</ul></div>${j.plus ? `<div class="also"><h4>This position also gets</h4><ul>${li(j.plus)}</ul></div>` : ''}</div></details>`).join('')}</div></article>`).join('');
 if (!all.length) { $('jobsLead').textContent = "We don't have an opening posted right now. Send your resume to jobs@electricace.com and we'll keep you in mind."; $('how').hidden = $('perksBox').hidden = $('see').hidden = true; }

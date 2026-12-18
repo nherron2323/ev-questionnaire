@@ -11,7 +11,7 @@
     if (!f || e.source !== f.contentWindow || !e.data || typeof e.data.type !== 'string') return;
     var t = e.data.type.replace(/^ea-form-/, '');
     if (t === 'height') f.style.height = (e.data.height + 20) + 'px';
-    else if (t === 'top') window.scrollTo({ top: f.getBoundingClientRect().top + window.pageYOffset - 80, behavior: 'smooth' });
+    else if (t === 'top') { var y = f.getBoundingClientRect().top + window.pageYOffset; window.scrollTo({ top: y < 320 ? 0 : y - 80, behavior: 'smooth' }); }
   });
   f.src = 'https://nherron2323.github.io/ev-questionnaire/' + (m ? 'apply/?job=' + m[1] : 'careers/');
 })();
