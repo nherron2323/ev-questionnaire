@@ -5,36 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Applicant skills test | ElectricAce</title>
-<meta name="claude:search" content="A timed skills test for job applicants. The applicant picks electrician, generator technician, HVAC technician or job coordinator, answers 20 multiple-choice questions in 10 to 15 minutes, then untimed questions about teamwork and work style, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Navy, gold and white.">
+<meta name="claude:search" content="A timed skills test for job applicants. The applicant picks electrician, generator technician, HVAC technician or job coordinator, answers 20 multiple-choice questions in 10 to 15 minutes, then untimed questions about teamwork and work style, and submits. The office gets a scored PDF with a knowledge level and the time spent on each question. Black, cream and yellow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0f1f33;--navy2:#17304f;--gold:#eeb500;--ink:#1b2430;--muted:#556273;--line:#d5dce5;--bg:#f4f6f9;--ok:#1a7f57;--warn:#b23c0c}
+/* Matches electricace.com and careers/: near-black, cream and yellow, light tight headlines, thin rules, square corners */
+:root{--black:#14110c;--gold:#f3c50f;--deep:#8a6500;--ink:#14110c;--muted:#5f5a50;--line:#d6d0c3;--bg:#f9f5ec;--card:#fffdf8;--ok:#1a7f57;--warn:#a33208}
 *{box-sizing:border-box;min-width:0}
 html{color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.logobar{background:#fff;border-bottom:4px solid var(--gold);padding:10px 0}
+.logobar{background:var(--black);border-bottom:1px solid #2d2a23;padding:16px 0}
 .logobar .wrap{display:flex;justify-content:space-between;align-items:center}
-.logobar img{height:56px;display:block}
-.logobar a{color:var(--navy);font-weight:800;text-decoration:none;font-size:18px;padding:10px 0}
-header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:26px 0 66px}
-h1{font-size:30px;line-height:1.12;margin:0 0 8px;text-wrap:balance}
-header p{margin:0;color:#d3deea;max-width:54ch}
-main{margin-top:-44px;padding-bottom:40px}
-.card{background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(15,31,51,.1);padding:24px}
-h2{font-size:22px;margin:0 0 4px;line-height:1.25}h2:focus{outline:none}
+.logobar img{height:72px;display:block;background:#fff;padding:6px}
+.logobar a{color:#f9f5ec;font-weight:600;text-decoration:none;font-size:18px;padding:10px 0}
+header{background:var(--black);color:#f9f5ec;padding:30px 0 96px}
+.eye{font-size:12px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)!important;margin:0 0 16px!important}
+h1,h2,#qtext{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.04em}
+h1{font-size:clamp(42px,8vw,68px);letter-spacing:-.06em;line-height:.96;margin:0 0 18px;text-wrap:balance}
+header p{margin:0;color:#b9b4aa;max-width:54ch;font-size:17px}
+main{margin-top:-56px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);padding:32px}
+h2{font-size:30px;margin:0 0 6px;line-height:1.12}h2:focus{outline:none}
 .lead{color:var(--muted);margin:0 0 18px}
 [hidden]{display:none!important}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 20px;min-height:48px;cursor:pointer}
-.go{background:var(--gold);color:#1b1404}.go:hover{background:#d9a500}
-.alt{background:#eaeff5;color:var(--ink)}.alt:hover{background:#dde5ee}
+button{font:inherit;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border:0;border-radius:0;padding:13px 22px;min-height:48px;cursor:pointer}
+.go{background:var(--black);color:var(--gold)}.go:hover{background:#38332a}
+.alt{background:#e3ddd1;color:var(--ink)}.alt:hover{background:#d8d1c2}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #4a7fd1;outline-offset:2px}
+:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
 label.f{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
-input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;font:inherit;padding:12px;border:1.5px solid #b9c4d1;border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
-.bad{border-color:var(--warn)!important;background:#fff6f2}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;font:inherit;padding:12px;border:1px solid #948d7e;border-radius:0;background:#fff;color:var(--ink);min-height:48px}
+.bad{border-color:var(--warn)!important;background:#fdf0ea}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}
 textarea{min-height:150px;resize:vertical;display:block}
 .hint{font-size:14px;color:var(--muted);margin:6px 0 0;font-weight:400}
@@ -42,38 +45,38 @@ textarea{min-height:150px;resize:vertical;display:block}
 .opts{display:grid;gap:10px}
 .opt{position:relative;display:block}
 .opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
-.opt>span{display:block;border:1.5px solid var(--line);border-radius:12px;padding:13px 15px}
+.opt>span{display:block;background:#fff;border:1px solid #c9c2b3;padding:13px 15px}
 .opt b{display:block}.opt small{font-size:14px;color:var(--muted);display:block;line-height:1.4}
-.opt input:checked+span{border-color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy);background:#fff9e6}
-.opt input:focus-visible+span{outline:3px solid #4a7fd1}
+.opt input:checked+span{border-color:var(--black);box-shadow:inset 4px 0 0 var(--gold),inset 0 0 0 1px var(--black);background:#fdf6da}
+.opt input:focus-visible+span{outline:3px solid #2f6fd0}
 .opt.ns>span{border-style:dashed;color:var(--muted)}
-.rules{background:#fff9e6;border:1.5px solid var(--gold);border-radius:12px;padding:14px 16px;margin:20px 0 0}
+.rules{background:#f2eee3;border:1px solid #d0c9ba;padding:18px 20px;margin:20px 0 0}
 .rules ul{margin:6px 0 0;padding-left:20px}.rules li{margin:5px 0}
 .chk{display:flex;gap:12px;align-items:flex-start;margin-top:16px;cursor:pointer}
-.chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--navy)}
+.chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--black)}
 .qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
-.clock{background:var(--navy);color:#fff;border-radius:99px;padding:6px 14px;font-variant-numeric:tabular-nums}
-.clock.low{background:var(--warn)}
-.bar{height:8px;background:#e8edf3;border-radius:9px;overflow:hidden;margin:12px 0 20px}
+.clock{background:var(--black);color:var(--gold);padding:6px 14px;font-variant-numeric:tabular-nums}
+.clock.low{background:var(--warn);color:#fff}
+.bar{height:6px;background:#e3ddd1;overflow:hidden;margin:12px 0 20px}
 .bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
-#qtext{font-size:20px;line-height:1.35;margin:0 0 16px;text-wrap:pretty}
-#pic{border:1.5px solid var(--line);border-radius:12px;padding:8px;margin:0 0 16px;text-align:center;background:#fff}#pic svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+#qtext{font-size:25px;letter-spacing:-.025em;line-height:1.25;margin:0 0 16px;text-wrap:pretty}
+#pic{border:1px solid #c9c2b3;padding:8px;margin:0 0 16px;text-align:center;background:#fff}#pic svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
 #test{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.shot{position:relative;border:2px dashed #aab7c6;border-radius:12px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer;background:#f9fbfd center/contain no-repeat;overflow:hidden}
-.shot:focus-within{outline:3px solid #4a7fd1}
+.shot{position:relative;border:2px dashed #a59e8f;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;cursor:pointer;background:#f2eee3 center/contain no-repeat;overflow:hidden}
+.shot:focus-within{outline:3px solid #2f6fd0}
 .shot input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .shot span{font-size:14px;color:var(--muted)}
-.shot.has{border-style:solid;border-color:var(--ok);justify-content:flex-end;padding:0;min-height:240px;background-color:var(--navy)}
-.shot.has span{display:none}.shot.has b{background:rgba(15,31,51,.86);color:#fff;width:100%;padding:8px;font-size:14px}
-.done{background:#e8f6ef;border-radius:12px;padding:16px;color:#145c40}.done h2{color:#0f4a33}.done p{margin:6px 0 0}
+.shot.has{border-style:solid;border-color:var(--ok);justify-content:flex-end;padding:0;min-height:240px;background-color:var(--black)}
+.shot.has span{display:none}.shot.has b{background:rgba(20,17,12,.86);color:#fff;width:100%;padding:8px;font-size:14px}
+.done{background:#e8f6ef;padding:16px;color:#145c40}.done h2{color:#0f4a33}.done p{margin:6px 0 0}
 .preview{background:#4a1d75;color:#fff;text-align:center;font-size:14px;font-weight:600;padding:8px 16px}
-.office{border:1.5px solid #4a1d75;border-radius:12px;padding:16px;margin-top:18px}.office p{margin:4px 0 0}.office button{margin-top:12px}
+.office{border:1.5px solid #4a1d75;padding:16px;margin-top:18px}.office p{margin:4px 0 0}.office button{margin-top:12px}
 .office strong{font-size:20px;display:block}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-footer{text-align:center;color:var(--muted);font-size:14px;padding:0 16px 30px}footer a{color:inherit}
+footer{text-align:center;background:var(--black);color:#b9b4aa;font-size:14px;padding:26px 16px}footer a{color:inherit}
 html.embedded .logobar,html.embedded footer{display:none}
-html.embedded body{background:transparent}html.embedded header{border-radius:14px 14px 0 0}
-@media(max-width:560px){h1{font-size:27px}.card{padding:20px 16px}.grid{grid-template-columns:1fr}.logobar img{height:46px}}
+
+@media(max-width:560px){header{padding-top:24px}h2{font-size:27px}#qtext{font-size:22px}.card{padding:22px 16px}.grid{grid-template-columns:1fr}.logobar img{height:60px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -81,6 +84,7 @@ html.embedded body{background:transparent}html.embedded header{border-radius:14p
 <div class="preview" id="previewBar" hidden>Preview copy. Nothing you enter is sent to anyone.</div>
 <div class="logobar"><div class="wrap"><img src="../site-visit/logos/electricace.png" alt="ElectricAce"><a href="tel:+18452322135">845.232.2135</a></div></div>
 <header><div class="wrap">
+  <p class="eye">Careers / Skills test</p>
   <h1 id="title">Show us what you know</h1>
   <p id="sub">For people applying to work with us: a short timed skills test, then about 5 minutes on how you like to work.</p>
 </div></header>
@@ -348,11 +352,11 @@ const lookNote = g => {
 const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 let pdfWait = null;
 const loadPdf = () => window.jspdf ? Promise.resolve() : pdfWait || (pdfWait = new Promise((ok, no) => { const s = document.createElement('script'); s.src = JSPDF; s.onload = ok; s.onerror = () => { pdfWait = null; s.remove(); no(new Error('pdf')); }; document.head.append(s); }));
-const NAVY = [15, 31, 51], GOLD = [238, 181, 0], INK = [27, 36, 48], MUTE = [85, 98, 115], OK = [26, 127, 87], BAD = [178, 60, 12], W = 612, H = 792, M = 44;
+const DARK = [20, 17, 12], GOLD = [243, 197, 15], INK = [34, 30, 22], MUTE = [95, 90, 80], OK = [26, 127, 87], BAD = [178, 60, 12], W = 612, H = 792, M = 44;
 const clean = s => String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\xff]/g, '?');
 function kit(d) {
   const txt = (s, x, y, o = {}) => { d.setFont('helvetica', o.b ? 'bold' : 'normal'); d.setFontSize(o.z || 10); d.setTextColor(...(o.c || INK)); const L = o.w ? d.splitTextToSize(clean(s), o.w) : [clean(s)]; d.text(L, x, y, {align: o.a || 'left', lineHeightFactor: 1.25}); return L.length * (o.z || 10) * 1.25; };
-  const band = (a, b) => { d.setFillColor(...NAVY); d.rect(0, 0, W, 70, 'F'); d.setFillColor(...GOLD); d.rect(0, 70, W, 4, 'F'); txt('ElectricAce', M, 30, {z: 11, b: 1, c: GOLD}); txt(a, M, 52, {z: 17, b: 1, c: [255, 255, 255]}); txt(b, W - M, 52, {z: 10, c: [211, 222, 234], a: 'right'}); };
+  const band = (a, b) => { d.setFillColor(...DARK); d.rect(0, 0, W, 70, 'F'); d.setFillColor(...GOLD); d.rect(0, 70, W, 4, 'F'); txt('ElectricAce', M, 30, {z: 11, b: 1, c: GOLD}); txt(a, M, 52, {z: 17, b: 1, c: [255, 255, 255]}); txt(b, W - M, 52, {z: 10, c: [185, 180, 170], a: 'right'}); };
   return {txt, band};
 }
 function licensePage(d, name) {
@@ -375,13 +379,13 @@ function stylePage(d, w) {
   const room = n => { if (y + n > H - 44) y = head(); };
   y += txt('A conversation starter for the interview, not a score to hire or reject on. People tend to pick what sounds good, and two questions per topic is a small sample. It does not affect the skills level.', M, y, {z: 9, c: MUTE, w: W - 2 * M}) + 8;
   for (const t of w.traits) {
-    room(126); const c = t.n === 4 ? OK : t.n >= 2 ? NAVY : BAD;
-    txt(t.name, M, y, {z: 12, b: 1, c: NAVY}); txt(t.read, W - M, y, {z: 10, b: 1, c, a: 'right'}); y += 14;
+    room(126); const c = t.n === 4 ? OK : t.n >= 2 ? DARK : BAD;
+    txt(t.name, M, y, {z: 12, b: 1, c: DARK}); txt(t.read, W - M, y, {z: 10, b: 1, c, a: 'right'}); y += 14;
     for (const x of t.it) { y += txt(x.q.replace(' What would you most likely do?', ''), M, y, {z: 8.5, c: MUTE, w: W - 2 * M}); y += txt('Answer: ' + x.a, M, y, {z: 9, c: x.p ? INK : BAD, w: W - 2 * M}) + 2; }
     y += txt('Ask: ' + t.ask, M, y, {z: 9, b: 1, w: W - 2 * M}); d.setDrawColor(213, 220, 229); d.line(M, y - 3, W - M, y - 3); y += 13;
   }
-  room(90); txt('What suits them (no right answer)', M, y, {z: 12, b: 1, c: NAVY}); y += 15; for (const p of w.prefs) y += txt(`${p.n}: ${p.a}`, M, y, {z: 10, w: W - 2 * M}) + 1; y += 10;
-  for (const x of w.written) { d.setFont('helvetica', 'normal'); d.setFontSize(10); room(30 + d.splitTextToSize(clean(x.a), W - 2 * M).length * 12.5); y += txt(x.q, M, y, {z: 10, b: 1, c: NAVY, w: W - 2 * M}) + 1; y += txt(x.a, M, y, {z: 10, w: W - 2 * M}) + 10; }
+  room(90); txt('What suits them (no right answer)', M, y, {z: 12, b: 1, c: DARK}); y += 15; for (const p of w.prefs) y += txt(`${p.n}: ${p.a}`, M, y, {z: 10, w: W - 2 * M}) + 1; y += 10;
+  for (const x of w.written) { d.setFont('helvetica', 'normal'); d.setFontSize(10); room(30 + d.splitTextToSize(clean(x.a), W - 2 * M).length * 12.5); y += txt(x.q, M, y, {z: 10, b: 1, c: DARK, w: W - 2 * M}) + 1; y += txt(x.a, M, y, {z: 10, w: W - 2 * M}) + 10; }
 }
 const styleNote = w => w.traits.map(t => `${t.name}: ${t.read.toLowerCase()}`).join('. ') + '.';
 function makePdf(g, pics, w) {
@@ -391,17 +395,17 @@ function makePdf(g, pics, w) {
   txt(`${I.phone}   ${I.email}`, M, y, {z: 10}); y += 15;
   txt(`Years in the trade: ${I.years}     Valid driver's license: ${I.dl} (applicant's answer)`, M, y, {z: 10}); y += 15;
   y += txt(`Licenses and certifications: ${I.certs || 'none listed'}`, M, y, {z: 10, w: W - 2 * M}) + 10;
-  d.setFillColor(244, 246, 249); d.roundedRect(M, y, W - 2 * M, 132, 8, 8, 'F');
-  txt('Approximate knowledge level', M + 16, y + 22, {z: 10, c: MUTE}); txt(g.t.levels[g.level], M + 16, y + 44, {z: 20, b: 1, c: NAVY});
-  txt(`${g.ok} of 20 (${g.pct}%)`, W - M - 16, y + 44, {z: 20, b: 1, c: NAVY, a: 'right'});
+  d.setFillColor(249, 245, 236); d.roundedRect(M, y, W - 2 * M, 132, 8, 8, 'F');
+  txt('Approximate knowledge level', M + 16, y + 22, {z: 10, c: MUTE}); txt(g.t.levels[g.level], M + 16, y + 44, {z: 20, b: 1, c: DARK});
+  txt(`${g.ok} of 20 (${g.pct}%)`, W - M - 16, y + 44, {z: 20, b: 1, c: DARK, a: 'right'});
   const bw = (W - 2 * M - 32 - 18) / 4;
   for (let l = 1; l <= 4; l++) {
-    const x = M + 16 + (l - 1) * (bw + 6); d.setFillColor(...(l <= g.level ? GOLD : [213, 220, 229])); d.roundedRect(x, y + 62, bw, 12, 3, 3, 'F');
+    const x = M + 16 + (l - 1) * (bw + 6); d.setFillColor(...(l <= g.level ? GOLD : [214, 208, 195])); d.roundedRect(x, y + 62, bw, 12, 3, 3, 'F');
     txt(g.t.levels[l], x, y + 90, {z: 9, b: l === g.level, w: bw}); txt(`${g.tiers[l - 1]} of 5 right`, x, y + 116, {z: 9, c: MUTE});
   }
   y += 154;
-  const sec = (h, b, c) => { txt(h, M, y, {z: 12, b: 1, c: c || NAVY}); y += 15; y += txt(b, M, y, {z: 10, w: W - 2 * M}) + 10; };
-  sec('Was anything looked up?', lookNote(g) + ' These are signs, not proof: a slow reader, a phone call or a dropped screen can look the same. A second device would show only as slow answers.', g.look ? BAD : NAVY);
+  const sec = (h, b, c) => { txt(h, M, y, {z: 12, b: 1, c: c || DARK}); y += 15; y += txt(b, M, y, {z: 10, w: W - 2 * M}) + 10; };
+  sec('Was anything looked up?', lookNote(g) + ' These are signs, not proof: a slow reader, a phone call or a dropped screen can look the same. A second device would show only as slow answers.', g.look ? BAD : DARK);
   sec('Safety questions', g.safe.length ? `Missed ${g.safe.length} of ${g.rows.filter(x => x.s).length}: ${g.safe.map(r => r.q).join(' / ')}` : 'All answered correctly.', g.safe.length ? BAD : OK);
   sec('Time', `${mmss(g.total)} used of ${mmss((S.end - S.t0) / 1000)}. Typical question: ${Math.round(g.median)} seconds. "Not sure": ${g.ns}. Not reached: ${g.blank}.` + (S.extra > 1 ? ` Extra time was given (${S.extra}x).` : '') + (S.tries > 1 ? ` This is try number ${S.tries} at this test on this device.` : '') + (S.reloads ? ` The page was reloaded ${S.reloads}x during the test.` : ''));
   sec('How they work', styleNote(w) + ' Details and interview questions are on the next page.');
