@@ -52,7 +52,7 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
 summary::-webkit-details-marker{display:none}summary:hover{background:#f6f0e1}
 summary i{font-style:normal;font-size:26px;line-height:1;color:var(--gold)}summary i::before{content:"+"}[open]>summary i::before{content:"\2212"}
 .others p{color:#47433a;margin:16px 0 22px;max-width:60ch}.others a{color:var(--ink);font-weight:600}
-#otherList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}#otherList li{border-top:1px solid var(--line);padding:14px 0 16px;line-height:1.45}
+#otherList strong{color:var(--ink);font-variant-numeric:tabular-nums}#otherList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}#otherList li{border-top:1px solid var(--line);padding:14px 0 16px;line-height:1.45}
 #otherList b{display:block;font:400 25px/1.15 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.04em;color:var(--ink);margin-bottom:4px}
 .more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 36px;padding:10px 32px 32px}.more>p{grid-column:1/-1;margin:0;font-size:17px}
 h4{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
@@ -154,15 +154,10 @@ header .wrap,.hiring ul{grid-template-columns:minmax(0,1fr)}header .wrap{gap:26p
 // id matches the trade's test: apply/?job=id. For a trade with no test, add test: false and the button emails a resume instead.
 const JOBS = [
   {id: 'electrician', name: 'Electrical', about: 'Install, maintain and repair electrical systems in homes, businesses and industrial buildings, working under a Master Electrician.', levels: [
-    {name: 'Beginning Apprentice', open: false, pay: [17.5, 22], sub: 'Up to 3 years in the trade',
-      does: ['Help journeymen install wiring, conduit and lighting', 'Help with inspections, testing and basic repairs', 'Keep tools, materials and the job site organized', 'Learn the NEC, safe work habits and the tools'],
-      needs: ['Enrolled in a New York State registered apprenticeship', 'High school diploma or equivalent', 'Able to lift equipment, climb ladders and work in tight spaces', "Valid driver's license", 'A plus: OSHA 10 or 30']},
-    {name: 'Apprentice, 2 to 3 years', open: false, unlisted: true, pay: [22, 25], sub: '2 to 3 years, about 2,000 to 4,000 hours',
-      does: ['Do basic to intermediate installations with less supervision', 'Carry out routine maintenance and help troubleshoot', 'Test breakers, transformers and wiring, and make basic repairs', 'Show newer apprentices the ropes'],
-      needs: ['Enrolled in a New York State registered apprenticeship', 'High school diploma or equivalent, plus technical coursework', 'Able to read moderately complex blueprints', "Valid driver's license", 'A plus: OSHA 10 or 30']},
-    {name: 'Apprentice', open: true, extras: 'health, 401(k) match, paid time off', pay: [24.5, 27.5], sub: '3 to 4 years, about 4,000 to 6,000 hours',
-      does: ['Do advanced installations, including control panels, with minimal supervision', 'Find faults and make repairs with growing independence', 'Run specific project tasks and small apprentice teams', 'Help journeymen on emergency breakdowns'],
-      needs: ['3 to 4 years of documented experience, or a registered apprenticeship program', 'Coming from out of state? The credentials your state uses are fine as proof', 'High school diploma or equivalent', 'Able to read complex blueprints and use diagnostic equipment', "Valid driver's license", 'A plus: OSHA 10 or 30, generator or EV charging certifications']},
+    {name: 'Apprentice', open: true, extras: 'health, 401(k) match, paid time off', pay: [17.5, 27.5], sub: 'From new to the trade up to 4 years',
+      tiers: [['Up to 2 years in the trade', 17.5, 22], ['2 to 3 years', 22, 25], ['3 to 4 years', 24.5, 27.5]],
+      does: ['Starting out: help install wiring, conduit and lighting, and keep tools, materials and the site organized', '2 to 3 years: basic to intermediate installations, testing and repairs with less supervision', '3 to 4 years: advanced installations, finding faults, and running specific project tasks', 'At every level: learn the NEC and safe work habits alongside our journeymen'],
+      needs: ['For the 2-year rates and up: documented experience, or a registered apprenticeship program', 'Coming from out of state? The credentials your state uses are fine as proof', 'High school diploma or equivalent', 'Able to lift equipment, climb ladders and work in tight spaces', 'At 3 years and up: able to read complex blueprints and use diagnostic equipment', "Valid driver's license", 'A plus: OSHA 10 or 30, generator or EV charging certifications']},
     {name: 'Journeyman', open: true, extras: 'take-home truck*, benefits, bonus potential', pay: [27.5, 43.13], sub: 'Finished apprenticeship plus 3 years, or equal experience',
       tiers: [['Journeyman', 27.5, 34], ['Senior, 8 to 10 or more years in the trade', 35.65, 43.13]],
       does: ['Install, maintain and repair electrical systems to code', 'Lead assigned projects: tasks, timelines and quality', 'Supervise and train apprentices', 'Respond to emergency breakdowns', 'Senior: lead complex installations, plan resources and budgets, and run site safety'],
@@ -170,6 +165,7 @@ const JOBS = [
       plus: ['Considered for bonuses and profit sharing, tied to your performance and project profitability']}]},
   {id: 'generator', name: 'Generators', about: 'Install, maintain and repair standby generators, transfer switches and related power systems for homes and businesses.', levels: [
     {name: 'Generator Technician', open: true, extras: 'take-home truck*, benefits, training, bonus potential', pay: [25, 34], sub: '2 to 5 or more years with generators or engines',
+      tiers: [['Developing', 25, 28], ['Mid-level', 28, 31], ['Experienced', 31, 34]],
       does: ['Install, commission and service standby generators and transfer switches', 'Do preventive maintenance, inspections and load bank tests', 'Diagnose and repair mechanical, electrical and control problems', 'Respond to emergency calls for outages and alarms', 'Keep accurate service records'],
       needs: ['High school diploma or equivalent; trade school is a plus', 'Able to read wiring diagrams, schematics and technical manuals', 'Able to lift 50 lbs or more and work outdoors in all weather', "Valid driver's license and a clean driving record", 'A plus: Generac, Kohler or Cummins certification, EPA 608, remote monitoring'],
       plus: ['Considered for bonuses and profit sharing, tied to your performance and project profitability', 'Company tools and diagnostic equipment', 'Chances for manufacturer training and certification']},
@@ -185,6 +181,7 @@ const JOBS = [
       needs: ['High school diploma or equivalent, plus an HVAC program or apprenticeship', 'Able to read complex blueprints and technical manuals', 'Able to lift up to 50 lbs, climb ladders and work at heights', "Valid driver's license", 'A plus: EPA 608, OSHA 10 or 30, heat pump or VRF certifications']}]},
   {id: 'coordinator', name: 'Project coordination', about: 'Get every job ready before the crew rolls: materials, permits, equipment and a clear scope.', levels: [
     {name: 'Project Coordinator', open: true, extras: 'take-home truck*, benefits, bonus potential', pay: [24, 32], sub: '2 or more years in a similar role preferred',
+      tiers: [['Developing', 24, 27], ['Mid-level', 27, 29.5], ['Experienced', 29.5, 32]],
       does: ['Order materials ahead of booked jobs and track deliveries', 'Coordinate staging and van loading for the next day', 'Check scope, materials, permits and paperwork before crews go out', 'Coordinate multi-day projects, change orders and warranty work', 'Some phone and scheduling support for customers'],
       needs: ['Strong organization, with several jobs going at once', 'Comfortable with spreadsheets and ordering systems', "Valid driver's license and a clean driving record", 'A plus: ordering electrical or generator materials, or staging vans'],
       plus: ['Considered for bonuses and profit sharing, tied to your performance and project profitability']}]},
@@ -223,7 +220,7 @@ $('list').innerHTML = trades.flatMap(t => t.levels.map(j => `<article class="job
     <div class="more"><p>${t.about}</p><div><h4>What you'd do</h4><ul>${li(j.does)}</ul></div><div><h4>What you need</h4><ul>${li(j.needs)}</ul></div>${j.plus ? `<div class="also"><h4>This position also gets</h4><ul>${li(j.plus)}</ul></div>` : ''}</div></details></article>`)).join('');
 // positions switched off above still show by name, so people see what else we do
 const others = JOBS.flatMap(t => t.levels.filter(j => !j.open && !j.unlisted));
-$('otherList').innerHTML = others.map(j => `<li><b>${j.name}</b>${j.sub}</li>`).join(''); $('otherBox').hidden = !others.length;
+$('otherList').innerHTML = others.map(j => `<li><b>${j.name}</b>${j.sub}${priced(j) ? `<br><strong>${range(j)} an hour base</strong>` : ''}</li>`).join(''); $('otherBox').hidden = !others.length;
 $('see').addEventListener('click', e => { e.preventDefault(); $('jobs').scrollIntoView(); });
 for (const a of document.querySelectorAll('#openList a')) a.addEventListener('click', e => {
   e.preventDefault(); const c = document.querySelector(a.getAttribute('href'));

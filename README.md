@@ -115,7 +115,7 @@ Single-file price questionnaire. It opens to an access code box; each code decry
 One file. Everything that changes is in the marked block at the top of its script.
 
 - **Pay:** `pay: [low, high]` is hourly, per level, from the company job descriptions (2025). New York Labor Law 194-b requires a pay range in job ads from employers with four or more employees, so a position without one is hidden on the live site. With none showing, the page asks for resumes instead.
-- **Taking a position down:** set `open: false` on that level. It moves to "Other positions" (name and experience only, no pay or Apply button).
+- **Taking a position down:** set `open: false` on that level. It moves to "Other positions" (name, experience and pay, no Apply button).
 - **No skills test:** `test: false` on a trade swaps the test button for an email-your-resume button (none use it now).
 - **Extras for one position:** `plus` on that level.
 - **Benefits:** `PERKS`, taken from the handbook, vehicle and profit-sharing policies effective January 4, 2027. Change them together. `TRUCK_FOR` lists who can earn a truck; the page names only the open ones.
