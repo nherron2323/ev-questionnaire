@@ -8,13 +8,13 @@
   // full detail for a code row (codes-detail-*.js)
   function detailFor(r){
     var L = window.EA_CODEDETAIL; if(!L) return null;
-    var cs = String(r[2]).split(/\s*[\/,]\s*/).map(norm).filter(Boolean), whole = norm(r[2]);
+    var cs = String(r[2]).split(/\s*[\/,\u2013]\s*/).map(norm).filter(Boolean), whole = norm(r[2]);
     for(var i = 0; i < L.length; i++){
       var d = L[i]; if(d[0] !== r[0]) continue;
       if(d[1] && String(r[1]).indexOf(d[1]) < 0) continue;
       var dc = norm(d[2]);
-      if(cs.indexOf(dc) > -1 || (dc && whole.indexOf(dc) === 0 && !/\d/.test(whole.charAt(dc.length)))) return d[3];
-      if(!dc && norm(d[4] || '') === norm(r[3])) return d[3];
+      if(!dc){ if(!whole && norm(d[4] || '') === norm(r[3])) return d[3]; continue; }
+      if(cs.indexOf(dc) > -1 || (whole.indexOf(dc) === 0 && !/\d/.test(whole.charAt(dc.length)))) return d[3];
     }
     return null;
   }
