@@ -86,7 +86,7 @@ window.EA_PLATES = {
       }},
       {brand:'Bosch', model:/\bBMS500-[A-Z0-9]+\b/, test:/BOSCH|CLIMATE\s*5000|\bBMS500/, series: function(t){ return /R-?454B/.test(t) ? 'Climate 5000 Gen 4 (R-454B)' : 'Climate 5000'; }},
       {brand:'Tosot', test:/TOSOT|\bGREE\b/, series: function(){ return 'GREE platform'; }},
-      {brand:'Haier', model:/\b(?:AS|AW|AD|AB|AF|1U|2U|3U|4U|5U)\d{2,3}[A-Z0-9]{3,}(?:-[A-Z0-9]+)?\b/, test:/HAIER|\bARCTIC\b|FLEXFIT|\bTEMPO\b/, series: function(){ return 'Wall / ductless (Arctic, Tempo, FlexFit)'; }},
+      {brand:'Haier / GE', model:/\b(?:AUH\d{4}ZGD[A-Z]|UUY\d{2}ZGD[A-Z]{2}|(?:AS|AW|AD|AB|AF|1U|2U|3U|4U|5U)\d{2,3}[A-Z0-9]{3,}(?:-[A-Z0-9]+)?)\b/, test:/HAIER|\bARCTIC\b|FLEXFIT|\bTEMPO\b|\bAUH\d{4}ZGD|\bUUY\d{2}ZGD|CONNECT SERIES/, series: function(t){ return /\bAUH\d{4}|\bUUY\d{2}|CONNECT SERIES/.test(t) ? 'GE Connect Series ducted (AUH outdoor / UUY air handler)' : 'Wall / ductless (Arctic, Tempo, FlexFit)'; }},
       {brand:'Cooper & Hunter', model:/\bCH-?[A-Z0-9]{2,}-?\d{2,}[A-Z0-9\-]*\b/, test:/COOPER|HUNTER|\bCH-?\d{2}|\bCH-HYP|SOPHIA|OLIVIA|ASTORIA/, series: function(t){
         if(/SOPHIA|SPH/.test(t)) return 'Sophia';
         if(/OLIVIA/.test(t)) return 'Olivia (codes not loaded)';
@@ -101,24 +101,24 @@ window.EA_PLATES = {
         'Cooper & Hunter': {add:'Cooper & Hunter Sophia shows E1 for a communication error. Match every terminal at both ends.'},
         'Bosch': {add:'Bosch Climate 5000 shows EL 01 for a communication error. Follow the terminal labels on both units.'},
         'Fujitsu': {add:'Fujitsu shows code 11 (Operation 1 / Timer 1 blinks) for a serial communication error.'},
-        'Haier': {add:'Haier shows E7 (outdoor board LED 15 flashes). Wires 1, 2 and 3 must match at both ends with no splice; a splice anywhere in the run is the usual cause.'}
+        'Haier / GE': {add:'Haier wall units show E7 (outdoor board LED 15 flashes). Wires 1, 2 and 3 must match at both ends with no splice; a splice anywhere in the run is the usual cause.'}
       },
       'comms.s3': {
         'Mitsubishi': {add:'Mitsubishi: S2–S3 reads a DC voltage that moves around while the units talk. Steady or zero means no communication.'},
-        'Haier': {add:'Haier outdoor: about 230 V AC between 1 (N) and 2 (L), about 120 V from each to ground. Terminal 3 carries a pulsing signal: about 0–80 V AC to terminal 1 and 0–140 V AC to terminal 2. Steady or zero = no communication.'},
+        'Haier / GE': {add:'Haier wall units, outdoor: about 230 V AC between 1 (N) and 2 (L), about 120 V from each to ground. Terminal 3 carries a pulsing signal: about 0–80 V AC to terminal 1 and 0–140 V AC to terminal 2. Steady or zero = no communication.'},
         '*': {add:'Use the terminal voltages in this model’s service manual.'}
       },
       'ofan.s4': {
         'Fujitsu': {add:'Fujitsu (code 97): check the main PCB output at the fan connector against the outdoor wiring diagram; the control supply should be 15 V \u00b1 1.5 V. If it isn\u2019t, Fujitsu says replace the main PCB.'}
       },
       'sensor.s3': {
-        'Haier': {add:'Haier: room, coil, ambient, defrost and suction sensors are about 10 kΩ at 77 °F; the discharge sensor reads much higher. Use the manual’s chart at other temperatures.'}
+        'Haier / GE': {add:'Haier wall units: room, coil, ambient, defrost and suction sensors are about 10 kΩ at 77 °F; the discharge sensor reads much higher. Use the manual’s chart at other temperatures.'}
       },
       'valve4.s2': {
-        'Haier': {add:'Haier reversing valve coil: about 1.2–1.8 kΩ. EEV coil about 46 Ω between its pin pairs; base pan heater 100–500 Ω.'}
+        'Haier / GE': {add:'Haier wall units: reversing valve coil: about 1.2–1.8 kΩ. EEV coil about 46 Ω between its pin pairs; base pan heater 100–500 Ω.'}
       },
       'ipm.s4': {
-        'Haier': {add:'Haier: DC bus about 310 V DC (264–373 V) at the module P / N terminals; module supply and COM about 5–15 V DC. U–V, U–W and V–W should read equal.'}
+        'Haier / GE': {add:'Haier wall units: DC bus about 310 V DC (264–373 V) at the module P / N terminals; module supply and COM about 5–15 V DC. U–V, U–W and V–W should read equal.'}
       },
       'ofan.s1': {
         'Fujitsu': {add:'Fujitsu (code 97): with the unit off, check the fan isn\u2019t caught, dropped off the shaft or locked. A bad fan or bearing gets replaced.'}
