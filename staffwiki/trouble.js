@@ -416,6 +416,7 @@
       '<div class="tg-top"><button type="button" class="btn quiet" data-back>' + (S.log.length ? '← Previous step' : INTAKE ? '← Equipment photos' : '← Job details') + '</button><span class="tg-tag">Step ' + num + '</span></div>' +
       (/^glc/.test(S.flow) ? '<p class="tg-codebar">Generac <b>liquid-cooled</b> book: ' + esc(FLOWS[S.flow].title) + '</p>' : '') +
       (S.code ? '<p class="tg-codebar">Chasing <b>' + esc(S.code.brand) + ' code ' + esc(S.code.code) + '</b>: ' + esc(S.code.name) + '</p>' : '') +
+      (S.code && S.code.detail && window.EA_codeDetail ? EA_codeDetail.html(S.code.detail, false) : '') +
       '<div class="tg-step"><h2 class="tg-h">' + esc(n.t) + '</h2>' + (n.d ? '<p class="tg-d">' + n.d + '</p>' : '') +
       (function(){ var nt = noteFor(id), w = nt && nt.warn ? nt.warn : n.warn;
         return (w ? '<div class="callout stop">' + w + '</div>' : '') + (nt && nt.add ? '<p class="tg-bnote">' + esc(nt.add) + '</p>' : ''); })() +

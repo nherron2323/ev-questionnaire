@@ -4,6 +4,30 @@
   var D = window.EA_CODES; if(!D) return;
   var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var norm = function(s){ return String(s).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+
+  // full detail for a code row (codes-detail-*.js)
+  function detailFor(r){
+    var L = window.EA_CODEDETAIL; if(!L) return null;
+    var cs = String(r[2]).split(/\s*[\/,]\s*/).map(norm).filter(Boolean), whole = norm(r[2]);
+    for(var i = 0; i < L.length; i++){
+      var d = L[i]; if(d[0] !== r[0]) continue;
+      if(d[1] && String(r[1]).indexOf(d[1]) < 0) continue;
+      var dc = norm(d[2]);
+      if(cs.indexOf(dc) > -1 || (dc && whole.indexOf(dc) === 0 && !/\d/.test(whole.charAt(dc.length)))) return d[3];
+      if(!dc && norm(d[4] || '') === norm(r[3])) return d[3];
+    }
+    return null;
+  }
+  function detailHtml(d, open){
+    if(!d) return '';
+    var h = '<details class="cdet"' + (open ? ' open' : '') + '><summary>Full details: causes, readings, parts</summary>';
+    if(d.c && d.c.length) h += '<h4>Most likely causes, in order</h4><ol>' + d.c.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+    if(d.m && d.m.length) h += '<h4>What to measure</h4><ul class="cmeas">' + d.m.map(function(x){ return '<li><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span><em>Expect: ' + esc(x[2]) + '</em></li>'; }).join('') + '</ul>';
+    if(d.p && d.p.length) h += '<h4>Parts that usually fix it</h4><p>' + d.p.map(esc).join(' \u00b7 ') + '</p>';
+    if(d.n) h += '<p class="cnote">' + esc(d.n) + '</p>';
+    return h + '</details>';
+  }
+  window.EA_codeDetail = {find: detailFor, html: detailHtml};
   var brands = []; D.rows.forEach(function(r){ if(brands.indexOf(r[0]) < 0) brands.push(r[0]); });
 
   document.addEventListener('DOMContentLoaded', function(){
@@ -53,12 +77,12 @@
         out.innerHTML = '<p class="hint">' + res.length + ' result' + (res.length > 1 ? 's' : '') + '</p>' + res.slice(0, 60).map(function(x, i){
           var r = x.r, src = D.sources[r[0]];
           return '<div class="crow"><div class="ccode">' + esc(r[2] || '—') + '</div><div class="cbody"><b>' + esc(r[3]) + '</b>' +
-            '<span class="cmeta">' + esc(r[0]) + ' · ' + esc(r[1]) + '</span><p>' + esc(r[4]) + '</p>' +
+            '<span class="cmeta">' + esc(r[0]) + ' · ' + esc(r[1]) + '</span><p>' + esc(r[4]) + '</p>' + detailHtml(detailFor(r), res.length <= 2) +
             (r[5] && window.EATrouble ? '<button type="button" class="btn quiet cgo" data-i="' + i + '">Start step-by-step test →</button>' : '') +
             (src ? '<a class="csrc" href="' + src[1] + '" target="_blank" rel="noopener">Source: ' + esc(src[0]) + '</a>' : '') + '</div></div>';
         }).join('');
         out.querySelectorAll('.cgo').forEach(function(btn){
-          btn.onclick = function(){ var r = res[+btn.getAttribute('data-i')].r; EATrouble.start(r[5], r[0] + ' code ' + (r[2] || '') + ': ' + r[3], {brand: r[0], code: r[2] || '\u2014', name: r[3], check: r[4]}); };
+          btn.onclick = function(){ var r = res[+btn.getAttribute('data-i')].r; EATrouble.start(r[5], r[0] + ' code ' + (r[2] || '') + ': ' + r[3], {brand: r[0], code: r[2] || '\u2014', name: r[3], check: r[4], detail: detailFor(r)}); };
         });
       }
       if(window.EA) EA.sendH();
