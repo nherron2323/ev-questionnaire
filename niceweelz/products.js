@@ -1,7 +1,8 @@
 /* NICEWEELZ SHOP: this is the only file you edit.
    price : what the customer pays, e.g. "$32". Leave "" to show "Price coming soon".
-   link  : the Stripe payment link, e.g. "https://buy.stripe.com/...". Leave "" and the button says "Ask Nick" instead.
-   Put sizes, quantity, shipping, local delivery and pickup on the Stripe link itself.
+   link  : where the customer pays. Leave "" and the button says "Ask Nick" instead.
+           Tees: the shirt's page in the Printful Quick Store. Stickers and prints: a Stripe payment link.
+   Sizes and shipping are chosen on the page the link opens. Never put a Printful or Stripe secret key in this file.
    hide  : true keeps an item out of the shop. Delete it, or set it to false, to show the item.
    To add an item, copy a { ... } block. To remove one, delete its block. */
 
