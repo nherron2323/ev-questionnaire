@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Niceweelz shop</title>
+<meta name="claude:search" content="Online merch shop page for Niceweelz, a car photography and detailing brand. Shows stickers, a tee and photo prints with buy buttons that open card checkout, plus shipping, local delivery and pickup details. Black, deep red and yellow with bold condensed type.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Niceweelz stickers, apparel and prints. Shipped, delivered locally or picked up.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#8f131d;--yel:#f5d21b;--bg:#0b0b0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:400 17px/1.5 Oswald,"Arial Narrow",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.05;margin:0}
+p{margin:0}a{color:inherit}img{display:block;max-width:100%}
+.w{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;background:var(--yel);color:#0b0b0b;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.btn:hover{background:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+html.embedded header,html.embedded footer{display:none}
+header{background:var(--red)}header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:8px}
+header img{height:84px;width:auto}nav{display:flex;gap:clamp(14px,3vw,30px)}
+nav a{padding:12px 0;font-weight:500;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}nav a:hover,nav [aria-current]{color:var(--yel)}
+</style>
+<header><div class="w"><a href="https://www.niceweelz.com/" target="_top"><img src="img/logo.jpg" alt="Niceweelz home" width="95" height="84"></a>
+<nav><a href="https://www.niceweelz.com/#builds" target="_top">Builds</a><a href="#shop" aria-current="page">Shop</a><a href="https://www.niceweelz.com/#contact" target="_top">Contact</a></nav></div></header>
+<style>
+.hero{display:grid;grid-template-columns:1fr 1fr;background:#000}
+.hero img{width:100%;height:100%;max-height:620px;object-fit:cover}
+.hero div{align-self:end;padding:clamp(28px,5vw,64px) clamp(16px,4vw,56px);display:grid;gap:16px;justify-items:start}
+.hero h1{font-size:clamp(44px,7vw,92px)}.hero b{font-weight:600;color:var(--yel);font-size:22px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero img{max-height:380px}}
+</style>
+<section class="hero" id="hero"></section>
+<main class="w" id="shop">
+<style>
+main{padding-block:clamp(40px,6vw,72px)}main h2{font-size:clamp(32px,5vw,52px);margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{display:flex;flex-direction:column;padding:12px;background:#1a1a1c}
+.card:nth-child(4n+1){background:var(--red)}.card:nth-child(4n+4){background:var(--yel);color:#0b0b0b}
+.card:nth-child(4n+4) .btn{background:#0b0b0b;color:#fff}
+.art{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:#0b0b0b}
+.art>img{width:100%;height:100%;object-fit:cover}
+.art.print{background:#d9d6d0}.art.print>img{width:62%;height:auto;aspect-ratio:1;border:10px solid #fff;box-shadow:0 10px 24px #0007}
+.art.sticker{background:#2b2d31}.art.sticker>img{width:54%;height:auto;border:8px solid #fff;border-radius:22px;transform:rotate(-5deg)}
+.art.tee svg{height:94%}
+.info{padding:16px 6px 6px;display:grid;gap:6px;flex:1;align-content:start}.info h3{font-size:clamp(22px,2.6vw,30px)}
+.buy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 6px 6px}.buy b{font-weight:600;font-size:20px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+</style>
+<h2>Shop the rest</h2><div class="grid" id="grid"></div>
+</main>
+<style>
+.get{background:#17181a}.get .w{padding-block:clamp(40px,6vw,72px)}.get h2{font-size:clamp(32px,5vw,52px);margin-bottom:24px}
+.get ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.get h3{font-size:24px;color:var(--yel);margin-bottom:6px}
+@media(max-width:700px){.get ul{grid-template-columns:1fr}}
+footer .w{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-block:28px;color:#bbb}
+</style>
+<section class="get"><div class="w"><h2>How you get it</h2><ul>
+<li><h3>Shipping</h3><p>Enter your address at checkout and it goes in the mail.</p></li>
+<li><h3>Local delivery</h3><p>Nearby? Choose local delivery at checkout and Nick will set a time with you.</p></li>
+<li><h3>Pickup</h3><p>Choose pickup at checkout and Nick will send you the where and when.</p></li>
+</ul></div></section>
+<footer><div class="w"><span>Photography / Detailing / Merch</span><a href="https://www.niceweelz.com/#contact" target="_top">Question about an order? Say hello.</a></div></footer>
+<script src="products.js"></script>
+<script>{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TEE='M95 30 L40 52 L8 118 L52 138 L66 112 L66 285 L234 285 L234 112 L248 138 L292 118 L260 52 L205 30 C190 56 110 56 95 30Z';
+const live=p=>/^https:\/\//.test(p.link)&&p.price;
+const btn=p=>live(p)?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="Buy ${esc(p.name)}">Buy now</a>`
+ :`<a class="btn" href="https://www.niceweelz.com/#contact" target="_blank" rel="noopener" aria-label="Ask Nick about ${esc(p.name)}">Ask Nick</a>`;
+const price=p=>`<b>${esc(p.price||'Price coming soon')}</b>`;
+const art=p=>p.art==='tee'
+ ?`<svg viewBox="0 0 300 300" role="img" aria-label="${esc(p.name)}"><path d="${TEE}" fill="#8f131d"/><path d="M95 30C110 56 190 56 205 30" fill="none" stroke="#6b0d15" stroke-width="7"/><image href="${esc(p.img)}" x="92" y="88" width="116" height="102"/></svg>`
+ :`<img src="${esc(p.img)}" alt="${esc(p.name)}">`;
+const f=PRODUCTS.find(p=>p.feature)||PRODUCTS[0];
+document.getElementById('hero').innerHTML=`<div><h1>${esc(f.name)}</h1><p>${esc(f.note)}</p>${price(f)}${btn(f)}</div><img src="${esc(f.img)}" alt="${esc(f.name)}">`;
+document.getElementById('grid').innerHTML=PRODUCTS.filter(p=>p!==f).map(p=>`<article class="card"><div class="art ${esc(p.art)}">${art(p)}</div><div class="info"><h3>${esc(p.name)}</h3><p>${esc(p.note)}</p></div><div class="buy">${price(p)}${btn(p)}</div></article>`).join('');
+// inside the frame on niceweelz.com: hide our own header/footer (the site has its own) and match the frame to the page
+if(parent!==window&&/(^|\.)(nherron2323\.github\.io|niceweelz\.com)$/.test(location.hostname)){
+document.documentElement.classList.add('embedded');
+const send=()=>parent.postMessage({type:'nw-shop-height',height:document.body.offsetHeight},'*');
+const ro=new ResizeObserver(send);ro.observe(document.body);addEventListener('load',send);
+}
+}</script>
+</body></html>

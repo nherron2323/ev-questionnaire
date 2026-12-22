@@ -16,6 +16,7 @@ Self-contained questionnaires hosted on GitHub Pages and embedded on the company
 | `careers/` | Careers page: open jobs with pay, how applying works, and a link from each job to its skills test | `https://nherron2323.github.io/ev-questionnaire/careers/` | `embed/careers.html` (on electricace.com/careers) |
 | `apply/` | Applicant skills tests: electrician, generator technician, HVAC technician, project coordinator. Timed, scored, PDF to the office | `https://nherron2323.github.io/ev-questionnaire/apply/` | `embed/apply.html` |
 | `rebate/` | Commercial Level 2 EV rebate calculator (NYSERDA Charge Ready NY 2.0 + NY State tax credit) and paperwork questionnaire that fills in the official forms | `https://nherron2323.github.io/ev-questionnaire/rebate/` | `embed/rebate.html` |
+| `niceweelz/` | Niceweelz merch shop (separate brand, niceweelz.com). Items, prices and Stripe payment links are all in `niceweelz/products.js`; an item shows **Buy now** once it has both a price and a link, otherwise **Ask Nick** | `https://nherron2323.github.io/ev-questionnaire/niceweelz/` | `embed/niceweelz.html` (for niceweelz.com/shop) |
 
 The `site-visit/` folder is the one exception to "one file per form": it's a multi-page tool (`index.html` plus a page per job type and shared `wiz.css` / `*.js` files). It's meant to open in its own tab on a phone rather than inside an iframe, so its embed code is a link button.
 
