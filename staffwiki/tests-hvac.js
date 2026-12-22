@@ -29,7 +29,7 @@ window.EA_TESTS = {
   ],
   'ofan.s4': [
     {k:'hv', l:'High-voltage DC motor supply', at:'Board side of the fan connector, red to black, motor unplugged', u:'V DC', min:280, max:400, spec:'About 1.4 × line voltage: roughly 280–400 V DC on 208/230 V units'},
-    {k:'vcc', l:'Logic supply (Vcc)', at:'White to black, motor unplugged', u:'V DC', min:13.5, max:16.5, spec:'15 V DC ± 1.5 V on most boards', brand:{'Fujitsu':{spec:'15 V ± 1.5 V (Fujitsu service manual)'}}},
+    {k:'vcc', l:'Logic supply (Vcc)', at:'White to black, motor unplugged', u:'V DC', min:13.5, max:16.5, spec:'15 V DC ± 1.5 V on most boards', brand:{'Fujitsu':{spec:'15 V ± 1.5 V (Fujitsu service manual)'}, 'Haier':{spec:'About 15 V DC white to black (Haier); red to black about 310 V, yellow to black 1–4 V running'}}},
     {k:'vsp', l:'Speed command (Vsp)', at:'Yellow to black, motor connected, during a start attempt', u:'V DC', min:1, max:7, spec:'Rises above about 1 V (up to roughly 6.5 V) while the board calls for the fan'},
     {k:'fg', l:'Speed feedback (FG)', at:'Blue to black, motor connected (if fitted)', type:'check', spec:'Pulses while the fan turns; none with a stalled motor'},
     {k:'turn', l:'Fan turns with outputs present', at:'Watch the blade during the start attempt', type:'check', spec:'Blade turns and ramps up'}
@@ -104,7 +104,7 @@ window.EA_TESTS = {
     {k:'cvok', l:'Board energizes the coil', at:'Compare to the wiring diagram', type:'check', spec:'Rated coil voltage present when called'}
   ],
   'valve4.s2': [
-    {k:'co', l:'Coil resistance', at:'Coil unplugged, ohms', u:'Ω', type:'info'},
+    {k:'co', l:'Coil resistance', at:'Coil unplugged, ohms', u:'Ω', type:'info', brand:{'Haier':{type:'', min:1100, max:1900, spec:'Haier: about 1.2–1.8 kΩ (1200–1800 Ω)'}}},
     {k:'cook', l:'Coil not open or shorted', at:'From the reading', type:'check', spec:'Not OL, not near 0 Ω; coil seated on the valve'}
   ],
   // ----- communication -----

@@ -7,7 +7,8 @@ window.EA_CODES = {
     'Cooper & Hunter': ['Cooper & Hunter Sophia troubleshooting manual', 'https://images.thdstatic.com/catalog/pdfImages/8d/8dda07e5-9231-42f5-9bfd-122fb6ea2478.pdf'],
     'Bosch': ['Bosch Climate 5000 Gen 4 wall-mounted service manual', 'https://www.bosch-homecomfort.com/us/media/country_pool/documents/climate5000_gen4_wall_ductless_single-split_service_05.2025.pdf'],
     'Tosot': ['Tosot error codes', 'https://tosot.com/errorcodes'],
-    'Mitsubishi': ['Mitsubishi Electric M-Series service manual, self-check codes', 'https://manualslib.com/manual/2154162/Mitsubishi-Electric-M-Series.html?page=51']
+    'Mitsubishi': ['Mitsubishi Electric M-Series service manual, self-check codes', 'https://manualslib.com/manual/2154162/Mitsubishi-Electric-M-Series.html?page=51'],
+    'Haier': ['Haier Arctic Next Gen ductless service manual (error codes and troubleshooting)', 'https://www.haierappliances.com/content/downloads/ductless/Arctic-Next-Gen-Series/Haier-Arctic-Next-Gen-Service-Manual--202008.pdf']
   },
   rows: [
     // ---------- Mitsubishi Electric (M-Series / Mr. Slim check codes) ----------
@@ -129,6 +130,37 @@ window.EA_CODES = {
     ['Bosch','Climate 5000 Gen 4','PH 90 / PH 91','Evaporator coil too hot / too cold','Filters and airflow, then refrigerant.','normal'],
     ['Bosch','Climate 5000 Gen 4','LC / LH codes','Frequency limit (T3, TP, current, voltage, IPM, pressure)','Unit is protecting itself and running slower. Check airflow and supply.','press'],
 
+    // ---------- Haier ductless (Arctic Next Gen, Tempo, FlexFit wall): indoor display code / outdoor board LED flashes ----------
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','E1','Room (indoor air) temperature sensor failure','Room thermistor and its plug on the indoor board (about 10 kΩ at 77 °F; board feeds 5 V DC at the sensor connector).','sensor'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','E2','Indoor coil (pipe) temperature sensor failure','Coil thermistor and plug (about 10 kΩ at 77 °F).','sensor'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','E4','Indoor EEPROM (memory) failure','Indoor board. Power-cycle; replace the board if it returns.','board'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 22)','E5','Indoor coil frost / anti-freeze protection','Filters, indoor airflow and fan speed first; then coil sensor and charge (HVAC tech).','normal'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 15)','E7','Indoor / outdoor communication fault','Wiring 1, 2, 3 terminal for terminal, no splices. Outdoor: about 230 V AC 1 to 2; terminal 3 should show a pulsing signal (about 0–80 V AC to 1).','comms'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 21)','E9','Indoor overload in heating','Indoor airflow and filters, coil sensor, indoor fan.','ifan'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','E14','Indoor fan motor malfunction','Blower wheel, fan motor and its plug, indoor board.','ifan'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 2)','F1','IPM (power module) protection','Supply voltage, DC bus about 310 V DC (about 264–373 V), compressor windings equal, then the module / outdoor board.','ipm'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 24)','F2','Compressor instantaneous overcurrent','Supply voltage, outdoor airflow, compressor windings, then the drive.','ipm'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 4)','F3','Communication fault between the IPM and the outdoor board','Harness between the outdoor board and the module (module supply / COM about 5–15 V DC), then the module or board.','board'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 8)','F4','Compressor discharge temperature protection','Charge and restrictions (HVAC tech); discharge sensor; outdoor airflow.','press'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 12)','F6','Outdoor ambient sensor failure','Ambient thermistor and plug (about 10 kΩ at 77 °F).','sensor'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 11)','F7','Suction temperature sensor failure','Suction thermistor and plug.','sensor'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 9)','F8','Outdoor DC fan motor fault','Fan blade free, then at the board plug: red–black about 310 V DC, white–black about 15 V DC, yellow–black 1–4 V DC running.','ofan'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F9','Module reset','Supply voltage dips and connections; outdoor board / module.','ipm'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 18)','F11','Compressor loss of synchronization','Compressor leads and windings (U–V, U–W, V–W equal), charge, then the drive.','ipm'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 1)','F12','Outdoor EEPROM failure','Outdoor board. Power-cycle; replace the board if it returns.','board'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F13','Refrigerant shortage','Leak check and charge (HVAC tech). Service valves fully open.','press'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F14','4-way (reversing) valve failure','Valve coil (about 1.2–1.8 kΩ) and its output from the board, then the valve.','valve4'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F19','Supply over / under voltage protection','Measure L1–L2 at rest and during start; supply and connections.','ipm'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F20','High pressure protection','Outdoor airflow and coil in cooling, indoor airflow in heating, overcharge or restriction (HVAC tech).','press'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 10)','F21','Outdoor coil / defrost temperature sensor failure','Defrost thermistor and plug.','sensor'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 3)','F22','Outdoor AC overcurrent protection','Supply voltage and connections, outdoor airflow, compressor.','ipm'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F23','Compressor phase (U / V / W) overcurrent','Compressor leads and windings, then the drive.','ipm'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F24','Current sensor (CT) detection abnormal','Outdoor board.','board'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit) (outdoor LED 13)','F25','Discharge temperature sensor failure','Discharge thermistor and plug (it reads much higher than the 10 kΩ sensors; use the manual’s chart).','sensor'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F27','Compressor current sampling circuit fault','Outdoor drive board.','board'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F28','Compressor position detection circuit fault','Compressor leads, then the drive board.','ipm'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F35','Compressor driver board failure','Drive board / module.','board'],
+    ['Haier','Wall / ductless (Arctic, Tempo, FlexFit)','F43','Indoor and outdoor model mismatch','Wrong indoor / outdoor combination or wrong board after a swap.','board'],
     // ---------- Tosot (GREE platform) ----------
     ['Tosot','GREE platform','E1','Compressor high pressure protection','Outdoor airflow, dirty coil, overcharge (HVAC tech).','press'],
     ['Tosot','GREE platform','E2','Evaporator anti-freezing protection','Filters and indoor airflow.','normal'],
