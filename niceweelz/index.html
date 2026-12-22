@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Niceweelz shop</title>
-<meta name="claude:search" content="Online merch shop page for Niceweelz, a car photography and detailing brand. Shows stickers, a tee and photo prints with buy buttons that open card checkout, plus shipping, local delivery and pickup details. Black, deep red and yellow with bold condensed type.">
+<meta name="claude:search" content="Online merch shop page for Niceweelz, a car photography and detailing brand. Shows T-shirts with front and back views, stickers and photo prints, with buy buttons that open card checkout, plus shipping, local delivery and pickup details. Black, deep red and yellow with bold condensed type.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Niceweelz stickers, apparel and prints. Shipped, delivered locally or picked up.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
@@ -27,10 +27,10 @@ nav a{padding:12px 0;font-weight:500;letter-spacing:.06em;text-transform:upperca
 <nav><a href="https://www.niceweelz.com/#builds" target="_top">Builds</a><a href="#shop" aria-current="page">Shop</a><a href="https://www.niceweelz.com/#contact" target="_top">Contact</a></nav></div></header>
 <style>
 .hero{display:grid;grid-template-columns:1fr 1fr;background:#000}
-.hero img{width:100%;height:100%;max-height:620px;object-fit:cover}
+.hero img{width:100%;height:100%;max-height:640px;object-fit:cover;object-position:50% 20%}
 .hero div{align-self:end;padding:clamp(28px,5vw,64px) clamp(16px,4vw,56px);display:grid;gap:16px;justify-items:start}
 .hero h1{font-size:clamp(44px,7vw,92px)}.hero b{font-weight:600;color:var(--yel);font-size:22px}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.hero img{max-height:380px}}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.hero img{max-height:420px;order:-1}}
 </style>
 <section class="hero" id="hero"></section>
 <main class="w" id="shop">
@@ -44,12 +44,21 @@ main{padding-block:clamp(40px,6vw,72px)}main h2{font-size:clamp(32px,5vw,52px);m
 .art>img{width:100%;height:100%;object-fit:cover}
 .art.print{background:#d9d6d0}.art.print>img{width:62%;height:auto;aspect-ratio:1;border:10px solid #fff;box-shadow:0 10px 24px #0007}
 .art.sticker{background:#2b2d31}.art.sticker>img{width:54%;height:auto;border:8px solid #fff;border-radius:22px;transform:rotate(-5deg)}
-.art.tee svg{height:94%}
+.tees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:clamp(48px,7vw,84px)}
+.tee{display:flex;flex-direction:column;background:#1a1a1c}
+.pic{position:relative;aspect-ratio:43/49;background:#a5aab0}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tee .front{visibility:hidden}.tee.flip .front{visibility:visible}
+.pic button{position:absolute;right:10px;bottom:10px;min-height:44px;padding:6px 16px;border:0;background:#0b0b0b;color:#fff;font:500 15px Oswald,"Arial Narrow",sans-serif;cursor:pointer}
+.pic button:hover{background:var(--red)}
+.tee .info{padding:16px 16px 4px}.tee .info p{color:#c9c9cc}.tee .buy{padding:12px 16px 16px}
+@media(max-width:820px){.tees{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:480px){.tee .info{padding:12px 10px 0}.tee .info h3{font-size:20px}.tee .buy{padding:10px}.tee .buy b{font-size:16px}.tee .btn{width:100%;padding-inline:8px}.pic button{right:6px;bottom:6px;padding-inline:12px}}
 .info{padding:16px 6px 6px;display:grid;gap:6px;flex:1;align-content:start}.info h3{font-size:clamp(22px,2.6vw,30px)}
 .buy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 6px 6px}.buy b{font-weight:600;font-size:20px}
 @media(max-width:620px){.grid{grid-template-columns:1fr}}
 </style>
-<h2>Shop the rest</h2><div class="grid" id="grid"></div>
+<h2>Tees</h2><div class="tees" id="tees"></div>
+<h2>Stickers and prints</h2><div class="grid" id="grid"></div>
 </main>
 <style>
 .get{background:#17181a}.get .w{padding-block:clamp(40px,6vw,72px)}.get h2{font-size:clamp(32px,5vw,52px);margin-bottom:24px}
@@ -67,17 +76,21 @@ footer .w{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;pad
 <script src="products.js"></script>
 <script>{
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const TEE='M95 30 L40 52 L8 118 L52 138 L66 112 L66 285 L234 285 L234 112 L248 138 L292 118 L260 52 L205 30 C190 56 110 56 95 30Z';
 const live=p=>/^https:\/\//.test(p.link)&&p.price;
 const btn=p=>live(p)?`<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener" aria-label="Buy ${esc(p.name)}">Buy now</a>`
  :`<a class="btn" href="https://www.niceweelz.com/#contact" target="_blank" rel="noopener" aria-label="Ask Nick about ${esc(p.name)}">Ask Nick</a>`;
 const price=p=>`<b>${esc(p.price||'Price coming soon')}</b>`;
-const art=p=>p.art==='tee'
- ?`<svg viewBox="0 0 300 300" role="img" aria-label="${esc(p.name)}"><path d="${TEE}" fill="#8f131d"/><path d="M95 30C110 56 190 56 205 30" fill="none" stroke="#6b0d15" stroke-width="7"/><image href="${esc(p.img)}" x="92" y="88" width="116" height="102"/></svg>`
- :`<img src="${esc(p.img)}" alt="${esc(p.name)}">`;
-const f=PRODUCTS.find(p=>p.feature)||PRODUCTS[0];
-document.getElementById('hero').innerHTML=`<div><h1>${esc(f.name)}</h1><p>${esc(f.note)}</p>${price(f)}${btn(f)}</div><img src="${esc(f.img)}" alt="${esc(f.name)}">`;
-document.getElementById('grid').innerHTML=PRODUCTS.filter(p=>p!==f).map(p=>`<article class="card"><div class="art ${esc(p.art)}">${art(p)}</div><div class="info"><h3>${esc(p.name)}</h3><p>${esc(p.note)}</p></div><div class="buy">${price(p)}${btn(p)}</div></article>`).join('');
+const pic=(t,side)=>`img/tees/${esc(t.pic)}-${side}.jpg`;
+const tees=TEES.filter(t=>!t.hide).map(t=>({...t,name:t.name+' tee',title:t.name})),rest=PRODUCTS.filter(p=>!p.hide);
+const f=tees[0];
+if(f)document.getElementById('hero').innerHTML=`<div><h1>${esc(f.name)}</h1><p>${esc(f.color)} tee. Big graphic on the back, small winged wheel under the collar.</p>${price(f)}${btn(f)}</div><img src="${pic(f,'back')}" alt="Back of the ${esc(f.name)}">`;
+document.getElementById('tees').innerHTML=tees.map(t=>`<article class="tee"><div class="pic"><img src="${pic(t,'back')}" alt="Back of the ${esc(t.name)}"><img class="front" src="${pic(t,'front')}" alt="Front of the ${esc(t.name)}" loading="lazy"><button type="button" aria-label="See the front of the ${esc(t.name)}">See front</button></div><div class="info"><h3>${esc(t.title)}</h3><p>${esc(t.color)}</p></div><div class="buy">${price(t)}${btn(t)}</div></article>`).join('');
+document.getElementById('tees').addEventListener('click',e=>{
+ const b=e.target.closest('.pic button');if(!b)return;
+ const next=b.closest('.tee').classList.toggle('flip')?'back':'front';
+ b.textContent='See '+next;b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/See the (front|back)/,'See the '+next));
+});
+document.getElementById('grid').innerHTML=rest.map(p=>`<article class="card"><div class="art ${esc(p.art)}"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div><div class="info"><h3>${esc(p.name)}</h3><p>${esc(p.note)}</p></div><div class="buy">${price(p)}${btn(p)}</div></article>`).join('');
 // inside the frame on niceweelz.com: hide our own header/footer (the site has its own) and match the frame to the page
 if(parent!==window&&/(^|\.)(nherron2323\.github\.io|niceweelz\.com)$/.test(location.hostname)){
 document.documentElement.classList.add('embedded');
