@@ -69,3 +69,11 @@
     g1: {t:'Split the test', d:'Lift the leads at the compressor terminals. Megger the compressor terminals to copper, then the line from the disconnect to the unit.', read:'Compressor MΩ / line MΩ', opts:[['Compressor reads low','e_compground'],['Line reads low','e_linefault']]}
   }};
 })(window.EA_FLOWS);
+/* Test / service modes that show a code but aren't faults (e.g. Tosot Fo, P0–P3). */
+(function(F){
+  F._ends.e_modeexit = {end:true, t:'Service or test mode: exited', fix:['The unit was in a service mode (pump-down / refrigerant recovery or a compressor test frequency), not a fault. It\u2019s back in normal operation.','Ask whoever was last on the unit; note it on the report. Run a normal cycle before you leave.']};
+  F.hvmode = {title:'Service or test mode code (not a fault)', equip:'Model, remote', start:'m1', steps:{
+    m1: {t:'Leave the mode', d:'Turn the unit off with the remote, then power-cycle at the disconnect for a minute. Pump-down / recovery and test-frequency modes end on a power cycle (or by repeating the button sequence that started them: see the manual).', opts:[['Normal operation, code gone','e_modeexit'],['Code stays after a power cycle','m2']]},
+    m2: {t:'Remote and board', d:'Swap the remote batteries / try another remote, and check the indoor board\u2019s display connector. A mode code that won\u2019t clear points to the board.', opts:[['Cleared with another remote','e_modeexit'],['Still showing','e_boardreplace']]}
+  }};
+})(window.EA_FLOWS);
