@@ -9,12 +9,12 @@
 /* The first tee is also the big one at the top of the page.
    pic is the name of the tee's pictures: img/tees/<pic>-front.jpg and img/tees/<pic>-back.jpg */
 const TEES = [
-  { name: "Built to be seen",     color: "Black",        pic: "built-to-be-seen",     price: "", link: "" },
-  { name: "Winged wheel",         color: "Black",        pic: "winged-wheel",         price: "", link: "" },
-  { name: "Old money, new light", color: "Forest green", pic: "old-money-new-light",  price: "", link: "" },
-  { name: "Small details",        color: "White",        pic: "small-details",        price: "", link: "" },
-  { name: "Wheel chart",          color: "Light grey",   pic: "niceweelz-chart",      price: "", link: "" },
-  { name: "Roll slow",            color: "Sand",         pic: "roll-slow",            price: "", link: "" },
+  { name: "Built to be seen",     color: "Black",        pic: "built-to-be-seen",     price: "$32", link: "https://niceweelz.printful.me/product/built-to-be-seen-tee" },
+  { name: "Winged wheel",         color: "Black",        pic: "winged-wheel",         price: "$32", link: "https://niceweelz.printful.me/product/winged-wheel-tee" },
+  { name: "Old money, new light", color: "Forest green", pic: "old-money-new-light",  price: "$32", link: "https://niceweelz.printful.me/product/old-money-new-light-tee" },
+  { name: "Small details",        color: "White",        pic: "small-details",        price: "$32", link: "https://niceweelz.printful.me/product/small-details-tee" },
+  { name: "Wheel chart",          color: "Granite",      pic: "niceweelz-chart",      price: "$32", link: "https://niceweelz.printful.me/product/wheel-chart-tee" },
+  { name: "Roll slow",            color: "Ivory",        pic: "roll-slow",            price: "$32", link: "https://niceweelz.printful.me/product/roll-slow-tee" },
 
   { name: "Built for the snow",     color: "Navy",       pic: "built-for-the-snow",   price: "", link: "", hide: true },
   { name: "Night shoot",            color: "Charcoal",   pic: "night-shoot",          price: "", link: "", hide: true },
