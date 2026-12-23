@@ -17,8 +17,13 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<script>if(new URLSearchParams(location.search).get('show')==='tees')document.documentElement.classList.add('tees-only')</script>
 <style>
 html.embedded header,html.embedded footer{display:none}
+/* ?show=tees: only the tees, for the store page on niceweelz.com */
+.tees-note{display:none}
+html.tees-only :is(header,footer,.hero,.get,#more,#grid){display:none}
+html.tees-only main{padding-block:0}html.tees-only .tees{margin-bottom:16px}html.tees-only .tees-note{display:block;color:#c9c9cc}
 header{background:var(--red)}header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:8px}
 header img{height:84px;width:auto}nav{display:flex;gap:clamp(14px,3vw,30px)}
 nav a{padding:12px 0;font-weight:500;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}nav a:hover,nav [aria-current]{color:var(--yel)}
@@ -58,7 +63,8 @@ main{padding-block:clamp(40px,6vw,72px)}main h2{font-size:clamp(32px,5vw,52px);m
 @media(max-width:620px){.grid{grid-template-columns:1fr}}
 </style>
 <h2>Tees</h2><div class="tees" id="tees"></div>
-<h2>Stickers and prints</h2><div class="grid" id="grid"></div>
+<p class="tees-note">Pick your size on the next page. Printed to order and shipped by Printful, US addresses only.</p>
+<h2 id="more">Stickers and prints</h2><div class="grid" id="grid"></div>
 </main>
 <style>
 .get{background:#17181a}.get .w{padding-block:clamp(40px,6vw,72px)}.get h2{font-size:clamp(32px,5vw,52px);margin-bottom:24px}
