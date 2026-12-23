@@ -1,5 +1,5 @@
 /* NICEWEELZ SHOP: this is the only file you edit.
-   price : what the customer pays, e.g. "$32". Leave "" to show "Price coming soon".
+   price : what the customer pays, e.g. "$32", or "From $32" when larger sizes cost more. Leave "" to show "Price coming soon".
    link  : where the customer pays. Leave "" and the button says "Ask Nick" instead.
            Tees: the shirt's page in the Printful Quick Store. Stickers and prints: a Stripe payment link.
    Sizes and shipping are chosen on the page the link opens. Never put a Printful or Stripe secret key in this file.
@@ -9,12 +9,12 @@
 /* The first tee is also the big one at the top of the page.
    pic is the name of the tee's pictures: img/tees/<pic>-front.jpg and img/tees/<pic>-back.jpg */
 const TEES = [
-  { name: "Built to be seen",     color: "Black",        pic: "built-to-be-seen",     price: "$32", link: "https://niceweelz.printful.me/product/built-to-be-seen-tee" },
-  { name: "Winged wheel",         color: "Black",        pic: "winged-wheel",         price: "$32", link: "https://niceweelz.printful.me/product/winged-wheel-tee" },
-  { name: "Old money, new light", color: "Forest green", pic: "old-money-new-light",  price: "$32", link: "https://niceweelz.printful.me/product/old-money-new-light-tee" },
-  { name: "Small details",        color: "White",        pic: "small-details",        price: "$32", link: "https://niceweelz.printful.me/product/small-details-tee" },
-  { name: "Wheel chart",          color: "Granite",      pic: "niceweelz-chart",      price: "$32", link: "https://niceweelz.printful.me/product/wheel-chart-tee" },
-  { name: "Roll slow",            color: "Ivory",        pic: "roll-slow",            price: "$32", link: "https://niceweelz.printful.me/product/roll-slow-tee" },
+  { name: "Built to be seen",     color: "Black",        pic: "built-to-be-seen",     price: "From $32", link: "https://niceweelz.printful.me/product/built-to-be-seen-tee" },
+  { name: "Winged wheel",         color: "Black",        pic: "winged-wheel",         price: "From $32", link: "https://niceweelz.printful.me/product/winged-wheel-tee" },
+  { name: "Old money, new light", color: "Forest green", pic: "old-money-new-light",  price: "From $32", link: "https://niceweelz.printful.me/product/old-money-new-light-tee" },
+  { name: "Small details",        color: "White",        pic: "small-details",        price: "From $32", link: "https://niceweelz.printful.me/product/small-details-tee" },
+  { name: "Wheel chart",          color: "Granite",      pic: "niceweelz-chart",      price: "From $32", link: "https://niceweelz.printful.me/product/wheel-chart-tee" },
+  { name: "Roll slow",            color: "Ivory",        pic: "roll-slow",            price: "From $32", link: "https://niceweelz.printful.me/product/roll-slow-tee" },
 
   { name: "Built for the snow",     color: "Navy",       pic: "built-for-the-snow",   price: "", link: "", hide: true },
   { name: "Night shoot",            color: "Charcoal",   pic: "night-shoot",          price: "", link: "", hide: true },
