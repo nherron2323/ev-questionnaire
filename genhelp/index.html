@@ -30,7 +30,22 @@
   .help h2{margin:0 0 8px;color:var(--gold);font-size:21px}
   .help ol{margin:0 0 14px;padding-left:22px}
   .btn{display:block;text-align:center;background:var(--gold);color:var(--navy);font-weight:800;text-decoration:none;border-radius:10px;padding:14px;font-size:19px}
+  .grow{flex:1;min-width:0}
+  .step h4{margin:16px 0 8px;font-size:18px}
+  .stopbox{background:#fff4ef;border-left:4px solid var(--warn);border-radius:6px;padding:10px 12px;margin:0 0 12px;font-size:16px}
+  .stopbox p:last-child{margin:0}
+  .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+  .list{display:grid;gap:8px}
+  .pick{font:inherit;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--line);border-radius:10px;padding:11px 12px;min-height:48px;cursor:pointer;text-align:left}
+  .pick span{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+  .pick:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  .pick[aria-pressed=true]{border-color:var(--navy);background:#fff8dc}
+  .proc{border:2px solid var(--gold);border-radius:10px;padding:12px 14px;margin:6px 0 10px}
+  .proc h4{margin:0 0 8px}
+  .proc ol{margin:0 0 10px;padding-left:24px}
+  .proc li{margin:0 0 6px}
   footer{max-width:720px;margin:0 auto;padding:6px 16px 30px;color:var(--muted);font-size:14px}
+  @media(max-width:520px){.step{display:block}.num{float:left;width:40px;margin-right:12px}.step h3{min-height:40px;margin:0 0 10px;padding-top:6px}.step h3~*{clear:left}}
 </style>
 </head>
 <body>
@@ -64,15 +79,20 @@
   <p class="note">Units are sometimes left in OFF after a service visit or a test.</p>
 </div></div>
 
-<div class="step"><div class="num">3</div><div>
+<div class="step" id="reset"><div class="num">3</div><div class="grow">
   <h3>Clear an alarm <span class="once">ONE TIME ONLY</span></h3>
-  <p>If the screen shows an alarm or a red light:</p>
-  <ul>
-    <li>Write down or take a photo of exactly what the screen says (the code or message). We'll need it.</li>
-    <li>Press <strong>OFF</strong> and wait about 30 seconds.</li>
-    <li>If the screen offers to clear the alarm, press <strong>ENTER</strong> (or the clear button).</li>
-    <li>Press <strong>AUTO</strong>.</li>
-  </ul>
+  <p>If the screen shows an alarm or a red light, first <strong>take a photo</strong> of exactly what it says. We'll need it.</p>
+  <div class="stopbox">
+    <p><strong>Don't reset these. Text us instead:</strong> low oil pressure, high temperature, overspeed, or high or low voltage. Something is wrong, and running it can ruin the engine or damage your home's equipment.</p>
+    <p><strong>"Overcrank" or "fail to start":</strong> do steps 5 and 6 (snow and fuel) before you reset it.</p>
+  </div>
+  <div id="picker">
+    <h4 id="q-brand">What brand is your generator?</h4>
+    <div class="chips" id="brands" role="group" aria-labelledby="q-brand"></div>
+    <div id="models"></div>
+    <div id="proc" aria-live="polite"></div>
+  </div>
+  <noscript><ol><li>Press <strong>OFF</strong> and wait about 30 seconds.</li><li>If the screen offers to clear the alarm, press <strong>ENTER</strong> (or the clear button).</li><li>Press <strong>AUTO</strong>.</li></ol></noscript>
   <p><strong>If the alarm comes back, stop.</strong> Don't keep resetting it. Repeated resets can damage the engine. Text us instead.</p>
 </div></div>
 
@@ -123,8 +143,55 @@
   ElectricAce · Rhinebeck, NY · Serving the Hudson Valley. These are general checks for home standby generators; your owner's manual has the final word for your model. If you aren't comfortable doing any step, skip it and text us.
 </footer>
 <script>
+/* Reset steps by brand and control panel. Sources (checked Dec 2026):
+   Generac / Honeywell: support.generac.com "How Do I Clear an Error or Alarm Code"; Power Zone 410 owner's manual; Guardian manual 0E8295 (lights + switch).
+   Kohler: TP-7092, TP-6804, TP-6880; older switch models TP-6515, TP-6331.
+   Briggs & Stratton: GC-1030 series and PowerProtect manuals; 80021812 (older). GE: 40334 owner's manual.
+   Cummins: A062J680 operator manual; older wall panel per RS13A/RS20A operator manuals. */
 (function(){
-  function send(){ if(window.parent!==window){ parent.postMessage({type:'ea-form-height',height:document.documentElement.scrollHeight},'*'); } }
+  var AUTO='Press <b>AUTO</b>.', SW='Move the switch back to <b>AUTO</b>.';
+  var evo={t:'Screen with OFF, MANUAL and AUTO buttons',d:'Most units from 2013 on',s:['Look on the outside back of the generator for a small shutdown switch. If yours has one, make sure it\u2019s in the <b>I</b> (on) position.','Press the red <b>OFF</b> button.','Press <b>ENTER</b>. If the alarm is still on the screen, press <b>ENTER</b> once more.','Press the green <b>AUTO</b> button.']};
+  var nexus={t:'Screen with an AUTO / OFF / MANUAL switch',d:'Roughly 2008 to 2013',s:['Move the switch to <b>OFF</b>.','Press <b>ENTER</b> twice.',SW]};
+  var lights={t:'Switch and warning lights, no screen',d:'Older units, mostly before 2010',s:['Note which warning light is on.','Move the switch to <b>OFF</b>.',SW]};
+  var B={
+    'Generac':[evo,
+      {t:'Buttons and lights, no screen',d:'Next Generation series, 2025 and newer',s:['Hold the <b>OFF</b> button for at least 3 seconds, until the red light stops flashing and stays solid.',AUTO],n:'The alarm message shows in the Mobile Link app. Send us a screenshot if you have it.'},
+      nexus,lights,
+      {t:'PowerPact 7.5 kW',d:'The name is on the unit',s:['Press <b>OFF</b> twice. If the light or message is still there, press it one more time.',AUTO]},
+      {t:'Large unit with arrow keys and an Alarm screen',d:'Liquid-cooled, Power Zone 410',s:['Use the arrow keys to get to the <b>Alarm</b> screen.','Press <b>OFF</b> (the stop button).','Press <b>ENTER</b>.',AUTO]}],
+    'Honeywell':[evo,nexus,lights],
+    'Kohler / Rehlko':[
+      {t:'Screen with OFF, AUTO and RUN buttons',d:'RCA, RCL, RESA and RESV models, such as 14RESA, 20RCA or 26RCA',s:['Press <b>OFF</b>. That clears most faults.','If the fault is still showing and there\u2019s a <b>Select</b> button: press Select until you see <b>Confirm Clear Fault: NO</b>, press an arrow to change it to <b>YES</b>, then press Select.',AUTO]},
+      {t:'RUN / OFF-RESET / AUTO switch',d:'Older units, such as 8.5RES, 12RES and 17RES',s:['Write down the letters on the small display.','Move the switch to <b>OFF/RESET</b>.','Move the switch to <b>AUTO</b>.'],n:'The small display may stay blank until the generator starts. That\u2019s normal.'}],
+    'Briggs & Stratton':[
+      {t:'Screen with up and down arrows, START and STOP',d:'Newer units, including PowerProtect and Fortress',s:['Press the <b>up and down arrows at the same time</b>.','Press <b>AUTO/MANUAL</b> until the AUTO light is on.']},
+      {t:'Separate AUTO, OFF and MANUAL buttons',d:'Older units',s:['Hold <b>OFF</b> for more than 5 seconds, until the display turns off.','Leave it off for at least 30 seconds.','Press and hold <b>AUTO</b> until it goes back into automatic mode.']}],
+    'GE':[
+      {t:'AUTO, OFF and MANUAL buttons',d:'GE home standby units built by Briggs & Stratton',s:['Hold <b>OFF</b> for more than 5 seconds, until the display turns off.','Leave it off for at least 30 seconds.','Press and hold <b>AUTO</b> until it goes back into automatic mode.']}],
+    'Cummins':[
+      {t:'Panel with a MODE button',d:'QuietConnect RS13A, RS17A, RS20A, RS20AC',s:['Press <b>BACK</b> on the fault screen. The red light should go out.','Press <b>MODE</b>.','Go to <b>Standby</b> and use the arrows to turn it <b>on</b>.','Press <b>BACK</b> until you\u2019re at the main screen. The <b>Standby On</b> light should be lit.'],n:'Cummins units turn standby off after a fault. Until it\u2019s back on, the generator won\u2019t start in an outage.'},
+      {t:'Panel with a STANDBY ON/OFF button',d:'Older units with a wall panel in the house',s:['Press <b>BACK</b> on the fault screen.','Press <b>STANDBY ON/OFF</b>.','Use the arrows to choose <b>ON</b>, then press <b>BACK</b>.']}],
+    'Other / not sure':[
+      {t:'General steps',s:['Press <b>OFF</b> (or move the switch to OFF) and wait about 30 seconds.','If the screen offers to clear the alarm, press <b>ENTER</b> or the clear button.','Set it back to <b>AUTO</b>.'],n:'If your panel doesn\u2019t match, don\u2019t guess. Text us a photo of it.'}]
+  };
+  var $=function(i){return document.getElementById(i);}, brands=$('brands'), models=$('models'), proc=$('proc');
+  function esc(t){return t.replace(/&/g,'&amp;');}
+  function mark(box,btn){[].forEach.call(box.querySelectorAll('.pick'),function(x){x.setAttribute('aria-pressed',x===btn);});}
+  function button(box,html,fn){var b=document.createElement('button');b.type='button';b.className='pick';b.innerHTML=html;b.setAttribute('aria-pressed','false');b.onclick=function(){mark(box,b);fn(b);send();};box.appendChild(b);return b;}
+  function show(brand,m){
+    proc.innerHTML='<div class="proc"><h4>'+esc(brand==='Other / not sure'?m.t:brand+': '+m.t)+'</h4><ol>'+m.s.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+(m.n?'<p class="note">'+m.n+'</p>':'')+
+      '<p class="note">If the power is out, the engine can start within seconds of going back to automatic. Stay clear of it, and close the lid if you opened it.</p></div>';
+  }
+  Object.keys(B).forEach(function(k){button(brands,esc(k),function(){
+    $('picker').appendChild(proc);models.innerHTML='';proc.innerHTML='';
+    if(B[k].length===1){show(k,B[k][0]);return;}
+    models.innerHTML='<h4 id="q-model">Which one looks like yours?</h4><div class="list" role="group" aria-labelledby="q-model"></div>';
+    var l=models.lastChild;
+    B[k].forEach(function(m){button(l,esc(m.t)+'<span>'+esc(m.d)+'</span>',function(b){show(k,m);b.insertAdjacentElement('afterend',proc);});});
+    var p=document.createElement('p');p.className='note';p.style.marginTop='8px';p.textContent='None of these match? Text us a photo of the panel.';models.appendChild(p);
+  });});
+  // body height, not document height: the frame has to be able to shrink again too
+  function send(){ if(window.parent!==window){ parent.postMessage({type:'ea-form-height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*'); } }
   window.addEventListener('load',send); window.addEventListener('resize',send); setTimeout(send,500);
 })();
 </script>
