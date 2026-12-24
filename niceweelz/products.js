@@ -19,6 +19,7 @@ const TEES = [
   { name: "Take the dirt road", color: "Dark grey, grey, navy or tan", pic: "take-the-dirt-road", price: "From $32", link: "https://niceweelz.printful.me/product/take-the-dirt-road-tee" },
   { name: "Lights up", color: "Grey, dark grey, black or tan", pic: "lights-up", price: "From $32", link: "https://niceweelz.printful.me/product/lights-up-tee" },
   { name: "The long way home", color: "Grey, dark grey or black", pic: "the-long-way-home", price: "From $32", link: "https://niceweelz.printful.me/product/the-long-way-home-tee" },
+  { name: "Respect your elders: Class of '89", color: "Dark grey, black or grey", pic: "respect-your-elders-89", price: "From $32", link: "https://niceweelz.printful.me/product/respect-your-elders-class-of-89-tee" },
   { name: "Respect your elders: Class of '86", color: "Black, dark grey or navy", pic: "respect-your-elders-86", price: "From $32", link: "https://niceweelz.printful.me/product/respect-your-elders-class-of-86-tee" },
   { name: "Legends never lift", color: "Black, dark grey or navy", pic: "legends-never-lift", price: "From $32", link: "https://niceweelz.printful.me/product/legends-never-lift-tee" },
   { name: "Chase the wind", color: "Black, dark grey or navy", pic: "chase-the-wind", price: "From $32", link: "https://niceweelz.printful.me/product/chase-the-wind-tee" },
