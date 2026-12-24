@@ -115,12 +115,18 @@
     <li>Your propane level, if you have propane</li>
     <li>Whether anyone in the home relies on medical equipment or is at higher risk in the cold</li>
   </ol>
-  <a class="btn" href="sms:+18452999635">Text 845-299-9635</a>
+  <a class="btn" href="sms:+18452999635" target="_top">Text 845-299-9635</a>
 </div>
 
 </main>
 <footer>
   ElectricAce · Rhinebeck, NY · Serving the Hudson Valley. These are general checks for home standby generators; your owner's manual has the final word for your model. If you aren't comfortable doing any step, skip it and text us.
 </footer>
+<script>
+(function(){
+  function send(){ if(window.parent!==window){ parent.postMessage({type:'ea-form-height',height:document.documentElement.scrollHeight},'*'); } }
+  window.addEventListener('load',send); window.addEventListener('resize',send); setTimeout(send,500);
+})();
+</script>
 </body>
 </html>
