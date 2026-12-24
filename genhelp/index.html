@@ -13,7 +13,7 @@
   header .brand{color:var(--gold);font-weight:700;letter-spacing:.04em;font-size:14px;text-transform:uppercase}
   header h1{margin:6px 0 6px;font-size:28px;line-height:1.2}
   header p{margin:0;color:#cfd8e3;font-size:16px}
-  header .fast{margin-top:12px;background:var(--gold);color:var(--navy);font-weight:800;font-size:18px;line-height:1.35;border-radius:8px;padding:10px 12px}
+  header .fast{margin-top:12px;text-align:center;background:var(--gold);color:var(--navy);font-weight:800;font-size:18px;line-height:1.35;border-radius:8px;padding:10px 12px}
   main{max-width:720px;margin:0 auto;padding:16px}
   .alert{background:#fff4ef;border:2px solid var(--warn);border-radius:12px;padding:14px 16px;margin:4px 0 18px}
   .alert h2{margin:0 0 6px;color:var(--warn);font-size:19px}
@@ -231,13 +231,14 @@
     msg.className='';msg.textContent='';
     if(first){msg.className='bad';msg.textContent={name:'Please enter your name.',phone:'Please enter a 10-digit phone number.',email:'Please check your email address.',address:'Please enter your street address and town.'}[first];$('f-'+first).focus();send();return;}
     if(v('web'))return;
+    var when=new Date().toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'})+' ET';
     btn.disabled=true;btn.textContent='Sending\u2026';
     var ac=new AbortController(), t=setTimeout(function(){ac.abort();},20000);
     fetch('https://api.web3forms.com/submit',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
       access_key:KEY,subject:'GENERATOR NOT RUNNING: '+v('name')+', '+v('address'),from_name:'ElectricAce generator help page',replyto:v('email'),ccemail:'hello@electricace.com',
-      Name:v('name'),Phone:v('phone'),Email:v('email'),Address:v('address'),'Error code':v('code')||'None given','Generator picked on the page':chosen||'Not picked'})})
+      Submitted:when,Name:v('name'),Phone:v('phone'),Email:v('email'),Address:v('address'),'Error code':v('code')||'None given','Generator picked on the page':chosen||'Not picked'})})
     .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||j.success===false)throw 0;});})
-    .then(function(){form.innerHTML='<h2 tabindex="-1">Sent to our office.</h2><p>We have your details. If you need help right away, text dispatch at <a href="sms:+18452999635" target="_top">845-299-9635</a>.</p>';form.firstChild.focus();})
+    .then(function(){form.innerHTML='<h2 tabindex="-1">Sent to our office.</h2><p>We have your details, sent '+when+'. If you need help right away, text dispatch at <a href="sms:+18452999635" target="_top">845-299-9635</a>.</p>';form.firstChild.focus();})
     .catch(function(){btn.disabled=false;btn.textContent='Send to the office';msg.className='bad';msg.innerHTML='That didn\u2019t go through. Please text dispatch at <a href="sms:+18452999635" target="_top">845-299-9635</a>.';})
     .then(function(){clearTimeout(t);send();});
   };
