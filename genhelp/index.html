@@ -13,6 +13,7 @@
   header .brand{color:var(--gold);font-weight:700;letter-spacing:.04em;font-size:14px;text-transform:uppercase}
   header h1{margin:6px 0 6px;font-size:28px;line-height:1.2}
   header p{margin:0;color:#cfd8e3;font-size:16px}
+  header .fast{margin-top:12px;background:var(--gold);color:var(--navy);font-weight:800;font-size:18px;line-height:1.35;border-radius:8px;padding:10px 12px}
   main{max-width:720px;margin:0 auto;padding:16px}
   .alert{background:#fff4ef;border:2px solid var(--warn);border-radius:12px;padding:14px 16px;margin:4px 0 18px}
   .alert h2{margin:0 0 6px;color:var(--warn);font-size:19px}
@@ -44,6 +45,21 @@
   .proc h4{margin:0 0 8px}
   .proc ol{margin:0 0 10px;padding-left:24px}
   .proc li{margin:0 0 6px}
+  .send{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:18px 0}
+  .send h2{margin:0 0 6px;font-size:21px}
+  .send p{margin:0 0 12px}
+  .send label{display:block;font-weight:700;font-size:16px;margin:0 0 12px}
+  .send label span{font-weight:400;color:var(--muted)}
+  .send input{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;font-size:17px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px}
+  .send input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(238,181,0,.45)}
+  .send input[aria-invalid=true]{border-color:var(--warn)}
+  .send .hp{position:absolute;left:-9999px}
+  .send button{width:100%;border:0;font-family:inherit;cursor:pointer;min-height:52px}
+  .send button:disabled{opacity:.6;cursor:default}
+  .send button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  #sendMsg{margin:12px 0 0;font-weight:700}
+  #sendMsg:empty{display:none}
+  #sendMsg.bad{color:var(--warn)}
   footer{max-width:720px;margin:0 auto;padding:6px 16px 30px;color:var(--muted);font-size:14px}
   @media(max-width:520px){.step{display:block}.num{float:left;width:40px;margin-right:12px}.step h3{min-height:40px;margin:0 0 10px;padding-top:6px}.step h3~*{clear:left}}
 </style>
@@ -53,6 +69,7 @@
   <div class="brand">ElectricAce</div>
   <h1>Generator not running? Try this first.</h1>
   <p>Most standby generators that stop in a storm need one of these simple fixes. It takes about 5 minutes. It's what our technician would do, minus the wait for the truck.</p>
+  <p class="fast">Do these steps first. It's way faster than waiting for a call back.</p>
 </header>
 <main>
 
@@ -138,6 +155,19 @@
   <a class="btn" href="sms:+18452999635" target="_top">Text dispatch: 845-299-9635</a>
 </div>
 
+<form class="send" id="send" novalidate>
+  <h2>Or send your details to our office</h2>
+  <p><strong>Need help right away?</strong> Text dispatch above. The office is closed for the holidays, so don't rely on this form for an emergency.</p>
+  <label>Name<input id="f-name" autocomplete="name" required></label>
+  <label>Phone number<input id="f-phone" type="tel" autocomplete="tel" required></label>
+  <label>Email<input id="f-email" type="email" autocomplete="email" required></label>
+  <label>Street address and town<input id="f-address" autocomplete="street-address" required></label>
+  <label>Error code or message <span>(leave blank if there isn't one)</span><input id="f-code" autocomplete="off"></label>
+  <input class="hp" id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button class="btn" id="sendBtn" type="submit">Send to the office</button>
+  <p id="sendMsg" role="status"></p>
+</form>
+
 </main>
 <footer>
   ElectricAce · Rhinebeck, NY · Serving the Hudson Valley. These are general checks for home standby generators; your owner's manual has the final word for your model. If you aren't comfortable doing any step, skip it and text us.
@@ -179,17 +209,38 @@
   function mark(box,btn){[].forEach.call(box.querySelectorAll('.pick'),function(x){x.setAttribute('aria-pressed',x===btn);});}
   function button(box,html,fn){var b=document.createElement('button');b.type='button';b.className='pick';b.innerHTML=html;b.setAttribute('aria-pressed','false');b.onclick=function(){mark(box,b);fn(b);send();};box.appendChild(b);return b;}
   function show(brand,m){
+    chosen=brand+(m.t&&brand!=='Other / not sure'?': '+m.t:'');
     proc.innerHTML='<div class="proc"><h4>'+esc(brand==='Other / not sure'?m.t:brand+': '+m.t)+'</h4><ol>'+m.s.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>'+(m.n?'<p class="note">'+m.n+'</p>':'')+
       '<p class="note">If the power is out, the engine can start within seconds of going back to automatic. Stay clear of it, and close the lid if you opened it.</p></div>';
   }
   Object.keys(B).forEach(function(k){button(brands,esc(k),function(){
-    $('picker').appendChild(proc);models.innerHTML='';proc.innerHTML='';
+    chosen=k;$('picker').appendChild(proc);models.innerHTML='';proc.innerHTML='';
     if(B[k].length===1){show(k,B[k][0]);return;}
     models.innerHTML='<h4 id="q-model">Which one looks like yours?</h4><div class="list" role="group" aria-labelledby="q-model"></div>';
     var l=models.lastChild;
     B[k].forEach(function(m){button(l,esc(m.t)+'<span>'+esc(m.d)+'</span>',function(b){show(k,m);b.insertAdjacentElement('afterend',proc);});});
     var p=document.createElement('p');p.className='note';p.style.marginTop='8px';p.textContent='None of these match? Text us a photo of the panel.';models.appendChild(p);
   });});
+  // contact form: emails the office through Web3Forms (the same public office key as the other forms)
+  var KEY='5e8544fe-40e5-45e6-966a-85664e37e55b', chosen='', form=$('send');
+  form.onsubmit=function(ev){
+    ev.preventDefault();
+    var v=function(i){return $('f-'+i).value.trim();}, msg=$('sendMsg'), btn=$('sendBtn'), first=null;
+    var ok={name:v('name').length>1,phone:v('phone').replace(/\D/g,'').length>=10,email:/^\S+@\S+\.\S+$/.test(v('email')),address:v('address').length>4};
+    Object.keys(ok).forEach(function(k){$('f-'+k).setAttribute('aria-invalid',!ok[k]);if(!ok[k]&&!first)first=k;});
+    msg.className='';msg.textContent='';
+    if(first){msg.className='bad';msg.textContent={name:'Please enter your name.',phone:'Please enter a 10-digit phone number.',email:'Please check your email address.',address:'Please enter your street address and town.'}[first];$('f-'+first).focus();send();return;}
+    if(v('web'))return;
+    btn.disabled=true;btn.textContent='Sending\u2026';
+    var ac=new AbortController(), t=setTimeout(function(){ac.abort();},20000);
+    fetch('https://api.web3forms.com/submit',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+      access_key:KEY,subject:'GENERATOR NOT RUNNING: '+v('name')+', '+v('address'),from_name:'ElectricAce generator help page',replyto:v('email'),ccemail:'hello@electricace.com',
+      Name:v('name'),Phone:v('phone'),Email:v('email'),Address:v('address'),'Error code':v('code')||'None given','Generator picked on the page':chosen||'Not picked'})})
+    .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||j.success===false)throw 0;});})
+    .then(function(){form.innerHTML='<h2 tabindex="-1">Sent to our office.</h2><p>We have your details. If you need help right away, text dispatch at <a href="sms:+18452999635" target="_top">845-299-9635</a>.</p>';form.firstChild.focus();})
+    .catch(function(){btn.disabled=false;btn.textContent='Send to the office';msg.className='bad';msg.innerHTML='That didn\u2019t go through. Please text dispatch at <a href="sms:+18452999635" target="_top">845-299-9635</a>.';})
+    .then(function(){clearTimeout(t);send();});
+  };
   // body height, not document height: the frame has to be able to shrink again too
   function send(){ if(window.parent!==window){ parent.postMessage({type:'ea-form-height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*'); } }
   window.addEventListener('load',send); window.addEventListener('resize',send); setTimeout(send,500);
