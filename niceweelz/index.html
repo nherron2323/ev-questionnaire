@@ -22,7 +22,7 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 html.embedded header,html.embedded footer{display:none}
 /* ?show=tees: only the tees, for the store page on niceweelz.com */
 .tees-note{display:none}
-html.tees-only :is(header,footer,.hero,.get,#more,#grid){display:none}
+html.tees-only :is(header,footer,.hero,.get,#more,#grid,#jugs){display:none}
 html.tees-only main{padding-block:0}html.tees-only .tees{margin-bottom:16px}html.tees-only .tees-note{display:block;color:#c9c9cc}
 header{background:var(--red)}header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:8px}
 header img{height:84px;width:auto}nav{display:flex;gap:clamp(14px,3vw,30px)}
@@ -64,6 +64,30 @@ main{padding-block:clamp(40px,6vw,72px)}main h2{font-size:clamp(32px,5vw,52px);m
 </style>
 <h2>Tees</h2><div class="tees" id="tees"></div>
 <p class="tees-note">Pick your color and size on the next page. Printed to order and shipped by Printful, US addresses only.</p>
+<style>
+#jugs{margin-bottom:clamp(48px,7vw,84px)}#jugs[hidden]{display:none}#jugs h2{margin-bottom:12px}
+#jugs>p{max-width:64ch;color:#c9c9cc;margin-bottom:24px}
+.jugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.jug{display:flex;flex-direction:column;background:#1a1a1c}
+.jug .art{background:#a5aab0;align-items:end;padding-top:16px}.jug svg{height:100%;width:100%}
+.jug .info{padding:16px 16px 4px}.jug .info p{color:#c9c9cc}.jug .buy{padding:12px 16px 16px}
+.jug fieldset{border:0;margin:0;padding:12px 16px 4px}.jug legend{padding:0;margin-bottom:6px;font-weight:500}
+.sw,.caps{display:flex;flex-wrap:wrap;gap:6px}
+.jug label{position:relative;cursor:pointer}.jug input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.sw span{display:block;width:44px;height:44px;border:4px solid #1a1a1c;outline:1px solid #6b6c70;outline-offset:-4px}
+.sw input:checked+span{border-color:var(--yel);outline-color:transparent}
+.caps span{display:flex;align-items:center;min-height:44px;padding:6px 12px;background:#2b2d31;font-size:16px}
+.caps input:checked+span{background:var(--yel);color:#0b0b0b;font-weight:500}
+.jug input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.parts{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.parts li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:10px 0;border-bottom:1px solid #333}.parts span{flex:1}.parts b{font-weight:600}
+@media(max-width:900px){.jugs{grid-template-columns:1fr}.jug .art{aspect-ratio:16/9}.parts{grid-template-columns:1fr}}
+</style>
+<section id="jugs" hidden><h2>Tuff Jug</h2>
+<p>Made in Nampa, Idaho, with a lifetime warranty. The auto stop spout shuts off by itself when what you're filling is full, the ripper cap pours fastest, and the storage cap seals it for the ride.</p>
+<div class="jugs" id="juglist"></div>
+<h3 style="margin-top:32px">Caps, spouts and extras</h3><ul class="parts" id="jugparts"></ul>
+<p style="margin:20px 0 0">Tuff Jugs are utility containers for water, oil, coolant and cleaners. They are not certified portable fuel containers (ARB, DOT or EPA) and must not be used for fuel or kerosene.</p></section>
 <h2 id="more">Stickers and prints</h2><div class="grid" id="grid"></div>
 </main>
 <style>
@@ -97,6 +121,25 @@ document.getElementById('tees').addEventListener('click',e=>{
  b.textContent='See '+next;b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/See the (front|back)/,'See the '+next));
 });
 document.getElementById('grid').innerHTML=rest.map(p=>`<article class="card"><div class="art ${esc(p.art)}"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div><div class="info"><h3>${esc(p.name)}</h3><p>${esc(p.note)}</p></div><div class="buy">${price(p)}${btn(p)}</div></article>`).join('');
+if(JUGS_LIVE||new URLSearchParams(location.search).get('preview')==='jugs'){
+const jugs=JUGS.filter(j=>!j.hide),el=document.getElementById('juglist');
+const tops=[ // spout, ripper cap, storage cap, in the order of a jug's caps
+ '<path d="M112 46V30q0-14 14-14h34q12 0 12 12v20" fill="none" stroke="#2a2b2e" stroke-width="9" stroke-linecap="round"/><rect x="94" y="44" width="36" height="18" rx="3" fill="#17181a"/>',
+ '<path d="M103 20h18l5 24H98z" fill="#2a2b2e"/><rect x="92" y="42" width="40" height="20" rx="3" fill="#17181a"/>',
+ '<rect x="94" y="44" width="36" height="18" rx="3" fill="#17181a"/>'];
+const draw=(j,c,k)=>`<svg viewBox="0 0 240 230" role="img" aria-label="Drawing of the ${esc(j.name)} in ${esc(c.toLowerCase())}"><g transform="translate(${120*(1-j.scale)} ${222*(1-j.scale)}) scale(${j.scale})">${tops[k]||tops[2]}<path fill-rule="evenodd" d="M92 62h40l34 20q10 6 10 18v110q0 12-12 12H76q-12 0-12-12V90q0-8 7-13zM140 88v44q0 8 8 8h6q8 0 8-8v-26q0-6-5-9l-10-9q-7-5-7 0z" fill="${esc(JUG_COLORS[c]||'#888')}" stroke="#0003" stroke-width="2"/><path d="M78 98v108" stroke="#fff9" stroke-width="6"/><path d="M96 158h64M96 174h64M96 190h64" stroke="#0002" stroke-width="5"/></g></svg>`;
+const opts=(kind,i,names,html)=>names.map((n,k)=>`<label><input type="radio" name="${kind}${i}" value="${k}"${k?'':' checked'}>${html(n)}</label>`).join('');
+el.innerHTML=jugs.map((j,i)=>`<article class="jug" data-i="${i}"><div class="art"></div><div class="info"><h3>${esc(j.name)}</h3><p>${esc(j.size)}. ${esc(j.note)}</p></div>
+<fieldset><legend>Color: <span class="cn"></span></legend><div class="sw">${opts('color',i,j.colors,n=>`<span style="background:${esc(JUG_COLORS[n]||'#888')}" title="${esc(n)}"></span>`).replace(/<input /g,'<input data-c ')}</div></fieldset>
+<fieldset><legend>Cap</legend><div class="caps">${opts('cap',i,j.caps.map(c=>c.name),n=>`<span>${esc(n)}</span>`)}</div></fieldset><div class="buy" aria-live="polite"></div></article>`).join('');
+const show=a=>{const j=jugs[a.dataset.i],v=k=>+a.querySelector(`input[name="${k}${a.dataset.i}"]:checked`).value,c=j.colors[v('color')],k=v('cap'),cap=j.caps[k];
+ a.querySelector('.art').innerHTML=draw(j,c,k);a.querySelector('.cn').textContent=c;
+ const p={...cap,name:`${j.name}, ${c}, ${cap.name}`};a.querySelector('.buy').innerHTML=price(p)+btn(p);};
+el.querySelectorAll('.jug').forEach(a=>{const j=jugs[a.dataset.i];a.querySelectorAll('input[data-c]').forEach((x,k)=>x.setAttribute('aria-label',j.colors[k]));show(a);});
+el.addEventListener('change',e=>show(e.target.closest('.jug')));
+document.getElementById('jugparts').innerHTML=JUG_PARTS.map(p=>`<li><span>${esc(p.name)}</span>${price(p)}${btn(p)}</li>`).join('');
+document.getElementById('jugs').hidden=false;
+}
 // inside the frame on niceweelz.com: hide our own header/footer (the site has its own) and match the frame to the page
 if(parent!==window&&/(^|\.)(nherron2323\.github\.io|niceweelz\.com)$/.test(location.hostname)){
 document.documentElement.classList.add('embedded');
