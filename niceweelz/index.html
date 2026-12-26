@@ -69,7 +69,7 @@ main{padding-block:clamp(40px,6vw,72px)}main h2{font-size:clamp(32px,5vw,52px);m
 #jugs>p{max-width:64ch;color:#c9c9cc;margin-bottom:24px}
 .jugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .jug{display:flex;flex-direction:column;background:#1a1a1c}
-.jug .art{background:#a5aab0;align-items:end;padding-top:16px}.jug svg{height:100%;width:100%}
+.jug .art{background:#4a4c4b;aspect-ratio:1}
 .jug .info{padding:16px 16px 4px}.jug .info p{color:#c9c9cc}.jug .buy{padding:12px 16px 16px}
 .jug fieldset{border:0;margin:0;padding:12px 16px 4px}.jug legend{padding:0;margin-bottom:6px;font-weight:500}
 .sw,.caps{display:flex;flex-wrap:wrap;gap:6px}
@@ -81,7 +81,7 @@ main{padding-block:clamp(40px,6vw,72px)}main h2{font-size:clamp(32px,5vw,52px);m
 .jug input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
 .parts{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 .parts li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:10px 0;border-bottom:1px solid #333}.parts span{flex:1}.parts b{font-weight:600}
-@media(max-width:900px){.jugs{grid-template-columns:1fr}.jug .art{aspect-ratio:16/9}.parts{grid-template-columns:1fr}}
+@media(max-width:900px){.jugs{grid-template-columns:1fr}.parts{grid-template-columns:1fr}}
 </style>
 <section id="jugs" hidden><h2>Tuff Jug</h2>
 <p>Made in Nampa, Idaho, with a lifetime warranty. The auto stop spout shuts off by itself when what you're filling is full, the ripper cap pours fastest, and the storage cap seals it for the ride.</p>
@@ -123,17 +123,13 @@ document.getElementById('tees').addEventListener('click',e=>{
 document.getElementById('grid').innerHTML=rest.map(p=>`<article class="card"><div class="art ${esc(p.art)}"><img src="${esc(p.img)}" alt="${esc(p.name)}"></div><div class="info"><h3>${esc(p.name)}</h3><p>${esc(p.note)}</p></div><div class="buy">${price(p)}${btn(p)}</div></article>`).join('');
 if(JUGS_LIVE||new URLSearchParams(location.search).get('preview')==='jugs'){
 const jugs=JUGS.filter(j=>!j.hide),el=document.getElementById('juglist');
-const tops=[ // spout, ripper cap, storage cap, in the order of a jug's caps
- '<path d="M112 46V30q0-14 14-14h34q12 0 12 12v20" fill="none" stroke="#2a2b2e" stroke-width="9" stroke-linecap="round"/><rect x="94" y="44" width="36" height="18" rx="3" fill="#17181a"/>',
- '<path d="M103 20h18l5 24H98z" fill="#2a2b2e"/><rect x="92" y="42" width="40" height="20" rx="3" fill="#17181a"/>',
- '<rect x="94" y="44" width="36" height="18" rx="3" fill="#17181a"/>'];
-const draw=(j,c,k)=>`<svg viewBox="0 0 240 230" role="img" aria-label="Drawing of the ${esc(j.name)} in ${esc(c.toLowerCase())}"><g transform="translate(${120*(1-j.scale)} ${222*(1-j.scale)}) scale(${j.scale})">${tops[k]||tops[2]}<path fill-rule="evenodd" d="M92 62h40l34 20q10 6 10 18v110q0 12-12 12H76q-12 0-12-12V90q0-8 7-13zM140 88v44q0 8 8 8h6q8 0 8-8v-26q0-6-5-9l-10-9q-7-5-7 0z" fill="${esc(JUG_COLORS[c]||'#888')}" stroke="#0003" stroke-width="2"/><path d="M78 98v108" stroke="#fff9" stroke-width="6"/><path d="M96 158h64M96 174h64M96 190h64" stroke="#0002" stroke-width="5"/></g></svg>`;
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
 const opts=(kind,i,names,html)=>names.map((n,k)=>`<label><input type="radio" name="${kind}${i}" value="${k}"${k?'':' checked'}>${html(n)}</label>`).join('');
 el.innerHTML=jugs.map((j,i)=>`<article class="jug" data-i="${i}"><div class="art"></div><div class="info"><h3>${esc(j.name)}</h3><p>${esc(j.size)}. ${esc(j.note)}</p></div>
 <fieldset><legend>Color: <span class="cn"></span></legend><div class="sw">${opts('color',i,j.colors,n=>`<span style="background:${esc(JUG_COLORS[n]||'#888')}" title="${esc(n)}"></span>`).replace(/<input /g,'<input data-c ')}</div></fieldset>
 <fieldset><legend>Cap</legend><div class="caps">${opts('cap',i,j.caps.map(c=>c.name),n=>`<span>${esc(n)}</span>`)}</div></fieldset><div class="buy" aria-live="polite"></div></article>`).join('');
 const show=a=>{const j=jugs[a.dataset.i],v=k=>+a.querySelector(`input[name="${k}${a.dataset.i}"]:checked`).value,c=j.colors[v('color')],k=v('cap'),cap=j.caps[k];
- a.querySelector('.art').innerHTML=draw(j,c,k);a.querySelector('.cn').textContent=c;
+ a.querySelector('.art').innerHTML=`<img src="img/jugs/${esc([j.pic,slug(c),slug(j.caps[k].name)].join('-'))}.jpg" width="640" height="640" loading="lazy" alt="${esc(`${c} ${j.name} with ${j.caps[k].name.toLowerCase()}`)}">`;a.querySelector('.cn').textContent=c;
  const p={...cap,name:`${j.name}, ${c}, ${cap.name}`};a.querySelector('.buy').innerHTML=price(p)+btn(p);};
 el.querySelectorAll('.jug').forEach(a=>{const j=jugs[a.dataset.i];a.querySelectorAll('input[data-c]').forEach((x,k)=>x.setAttribute('aria-label',j.colors[k]));show(a);});
 el.addEventListener('change',e=>show(e.target.closest('.jug')));

@@ -43,22 +43,23 @@ const PRODUCTS = [
 /* TUFF JUG. JUGS_LIVE false keeps the whole section out of the shop; add ?preview=jugs to the shop address to see it anyway.
    Prices are Tuff Jug's own retail prices from tuffjug.com, checked 2026-12-26. Tuff Jug sets a minimum advertised price
    for dealers, so check any lower price against the dealer portal first.
+   pic    : pictures are img/jugs/<pic>-<color>-<cap>.jpg, Tuff Jug's own photos.
    colors : only list the colors you can supply.
    caps   : one entry per cap. price "" shows "Price coming soon"; link is that jug and cap's Stripe payment link, "" says "Ask Nick".
    These are utility jugs. Tuff Jug does not allow them to be sold as fuel or gas cans, so never describe them that way. */
 const JUGS_LIVE = false;
 const JUG_COLORS = {
-  "Red": "#d3202b", "Yellow": "#f4c915", "Clear": "#dfe5e4", "Kawi Green": "#5dbb2f", "Orange": "#f26a1b", "Cool Blue": "#1f78d1",
-  "White": "#f7f7f4", "Forest Green": "#24523a", "Desert Tan": "#bfa27a", "Black": "#2a2b2e", "Deep Purple": "#56308f", "Hot Pink": "#ee3d92",
+  "Red": "#d3202b", "Yellow": "#f4c915", "Clear": "#e9e4d4", "Kawi Green": "#35c11f", "Orange": "#f26a1b", "Cool Blue": "#1c37c4",
+  "White": "#f7f7f4", "Forest Green": "#3d4229", "Desert Tan": "#bfa27a", "Black": "#2a2b2e", "Deep Purple": "#56308f", "Hot Pink": "#ee3d92",
 };
 const JUGS = [
-  { name: "5 gallon jug", size: "20 L", note: "20 x 10 x 10 in, 2.9 lb empty.", scale: 1,
+  { name: "5 gallon jug", pic: "5", size: "20 L", note: "20 x 10 x 10 in, 2.9 lb empty.",
     colors: ["Red", "Yellow", "Clear", "Kawi Green", "Orange", "Cool Blue", "White", "Forest Green", "Desert Tan", "Black", "Deep Purple", "Hot Pink"],
     caps: [ { name: "Auto stop spout", price: "$45.99", link: "" }, { name: "Ripper cap", price: "$49.99", link: "" }, { name: "Storage cap", price: "$39.99", link: "" } ] },
-  { name: "2.5 gallon jug", size: "10 L", note: "18 x 8 x 8 in, 1.8 lb empty.", scale: .86,
+  { name: "2.5 gallon jug", pic: "2-5", size: "10 L", note: "18 x 8 x 8 in, 1.8 lb empty.",
     colors: ["Red", "Clear", "Kawi Green", "Orange", "Cool Blue", "White"],
-    caps: [ { name: "Auto stop spout", price: "$39.99", link: "" }, { name: "Ripper cap", price: "", link: "" }, { name: "Storage cap", price: "$34.99", link: "" } ] },
-  { name: "1.25 gallon jug", size: "5 L", note: "15 x 6.5 x 6.5 in, 1.2 lb empty.", scale: .72,
+    caps: [ { name: "Auto stop spout", price: "$39.99", link: "" }, { name: "Ripper cap", price: "$44.99", link: "" }, { name: "Storage cap", price: "$34.99", link: "" } ] },
+  { name: "1.25 gallon jug", pic: "1-25", size: "5 L", note: "15 x 6.5 x 6.5 in, 1.2 lb empty.",
     colors: ["Red", "White"],
     caps: [ { name: "Auto stop spout", price: "$28.99", link: "" }, { name: "Ripper cap", price: "$33.99", link: "" }, { name: "Storage cap", price: "$23.99", link: "" } ] },
 ];
