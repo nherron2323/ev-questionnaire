@@ -45,23 +45,30 @@ const PRODUCTS = [
    for dealers, so check any lower price against the dealer portal first.
    pic    : pictures are img/jugs/<pic>-<color>-<cap>.jpg, Tuff Jug's own photos.
    colors : only list the colors you can supply.
-   caps   : one entry per cap. price "" shows "Price coming soon"; link is that jug and cap's Stripe payment link, "" says "Ask Nick".
+   caps   : one entry per cap, price like "$45.99". Buyers add jugs to an order list and pay for it in one go.
+   ship   : shipping charged per jug when an order is under JUG_MIN. Claude's suggestion from USPS prices, not confirmed by Nick.
+   JUG_MIN: how many jugs an order needs for free direct shipping (N, 2026-12-26). Any mix of sizes counts.
    These are utility jugs. Tuff Jug does not allow them to be sold as fuel or gas cans, so never describe them that way. */
 const JUGS_LIVE = false;
+const JUG_MIN = 3;
+/* The one Stripe payment link for jug orders, made with "Customers choose what to pay". "" sends orders to Nick instead.
+   Buyers can change the amount, so before shipping, check that the amount paid matches the number at the end of the
+   payment's client reference ID, e.g. 2x5G-Red-Rippercap_SHIP_9998 is $99.98. */
+const JUG_PAY = "";
 const JUG_COLORS = {
   "Red": "#d3202b", "Yellow": "#f4c915", "Clear": "#e9e4d4", "Kawi Green": "#35c11f", "Orange": "#f26a1b", "Cool Blue": "#1c37c4",
   "White": "#f7f7f4", "Forest Green": "#3d4229", "Desert Tan": "#bfa27a", "Black": "#2a2b2e", "Deep Purple": "#56308f", "Hot Pink": "#ee3d92",
 };
 const JUGS = [
-  { name: "5 gallon jug", pic: "5", size: "20 L", note: "20 x 10 x 10 in, 2.9 lb empty.",
+  { name: "5 gallon jug", pic: "5", size: "20 L", note: "20 x 10 x 10 in, 2.9 lb empty.", ship: 25,
     colors: ["Red", "Yellow", "Clear", "Kawi Green", "Orange", "Cool Blue", "White", "Forest Green", "Desert Tan", "Black", "Deep Purple", "Hot Pink"],
-    caps: [ { name: "Auto stop spout", price: "$45.99", link: "" }, { name: "Ripper cap", price: "$49.99", link: "" }, { name: "Storage cap", price: "$39.99", link: "" } ] },
-  { name: "2.5 gallon jug", pic: "2-5", size: "10 L", note: "18 x 8 x 8 in, 1.8 lb empty.",
+    caps: [ { name: "Auto stop spout", price: "$45.99" }, { name: "Ripper cap", price: "$49.99" }, { name: "Storage cap", price: "$39.99" } ] },
+  { name: "2.5 gallon jug", pic: "2-5", size: "10 L", note: "18 x 8 x 8 in, 1.8 lb empty.", ship: 15,
     colors: ["Red", "Clear", "Kawi Green", "Orange", "Cool Blue", "White"],
-    caps: [ { name: "Auto stop spout", price: "$39.99", link: "" }, { name: "Ripper cap", price: "$44.99", link: "" }, { name: "Storage cap", price: "$34.99", link: "" } ] },
-  { name: "1.25 gallon jug", pic: "1-25", size: "5 L", note: "15 x 6.5 x 6.5 in, 1.2 lb empty.",
+    caps: [ { name: "Auto stop spout", price: "$39.99" }, { name: "Ripper cap", price: "$44.99" }, { name: "Storage cap", price: "$34.99" } ] },
+  { name: "1.25 gallon jug", pic: "1-25", size: "5 L", note: "15 x 6.5 x 6.5 in, 1.2 lb empty.", ship: 12,
     colors: ["Red", "White"],
-    caps: [ { name: "Auto stop spout", price: "$28.99", link: "" }, { name: "Ripper cap", price: "$33.99", link: "" }, { name: "Storage cap", price: "$23.99", link: "" } ] },
+    caps: [ { name: "Auto stop spout", price: "$28.99" }, { name: "Ripper cap", price: "$33.99" }, { name: "Storage cap", price: "$23.99" } ] },
 ];
 const JUG_PARTS = [
   { name: "Ripper cap",             price: "$27.45", link: "" },

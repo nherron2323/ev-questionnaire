@@ -17,12 +17,14 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<script>if(new URLSearchParams(location.search).get('show')==='tees')document.documentElement.classList.add('tees-only')</script>
+<script>{const s=new URLSearchParams(location.search).get('show');if(s==='tees'||s==='jugs')document.documentElement.classList.add(s+'-only')}</script>
 <style>
 html.embedded header,html.embedded footer{display:none}
 /* ?show=tees: only the tees, for the store page on niceweelz.com */
 .tees-note{display:none}
 html.tees-only :is(header,footer,.hero,.get,#more,#grid,#jugs){display:none}
+/* ?show=jugs: only the Tuff Jug section */
+html.jugs-only :is(header,footer,.hero,.get,#tees,.tees-note,main>h2,#grid){display:none}html.jugs-only main{padding-block:0}html.jugs-only #jugs{margin-bottom:16px}
 html.tees-only main{padding-block:0}html.tees-only .tees{margin-bottom:16px}html.tees-only .tees-note{display:block;color:#c9c9cc}
 header{background:var(--red)}header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:8px}
 header img{height:84px;width:auto}nav{display:flex;gap:clamp(14px,3vw,30px)}
@@ -73,19 +75,24 @@ main{padding-block:clamp(40px,6vw,72px)}main h2{font-size:clamp(32px,5vw,52px);m
 .jug .info{padding:16px 16px 4px}.jug .info p{color:#c9c9cc}.jug .buy{padding:12px 16px 16px}
 .jug fieldset{border:0;margin:0;padding:12px 16px 4px}.jug legend{padding:0;margin-bottom:6px;font-weight:500}
 .sw,.caps{display:flex;flex-wrap:wrap;gap:6px}
-.jug label{position:relative;cursor:pointer}.jug input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+:is(.jug,#jugorder) label{position:relative;cursor:pointer}:is(.jug,#jugorder) input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .sw span{display:block;width:44px;height:44px;border:4px solid #1a1a1c;outline:1px solid #6b6c70;outline-offset:-4px}
 .sw input:checked+span{border-color:var(--yel);outline-color:transparent}
 .caps span{display:flex;align-items:center;min-height:44px;padding:6px 12px;background:#2b2d31;font-size:16px}
 .caps input:checked+span{background:var(--yel);color:#0b0b0b;font-weight:500}
-.jug input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+:is(.jug,#jugorder) input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+button.btn{border:0;font-family:inherit;font-size:inherit;cursor:pointer}
+#jugorder{background:#1a1a1c;padding:20px 16px;margin-top:16px;display:grid;gap:10px;justify-items:start}#jugorder fieldset{border:0;margin:0;padding:0}#jugorder legend{padding:0;margin-bottom:6px;font-weight:500}#jugorder p{color:#c9c9cc}#jugorder p b{color:#fff}#jugorder .parts{width:100%;margin:0;grid-template-columns:1fr}
+.parts .qty{flex:none;display:flex;align-items:center;gap:12px}.qty button{width:44px;height:44px;border:0;background:#2b2d31;color:#fff;font:500 22px Oswald,sans-serif;cursor:pointer}.qty button:hover{background:var(--red)}
 .parts{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 .parts li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:10px 0;border-bottom:1px solid #333}.parts span{flex:1}.parts b{font-weight:600}
 @media(max-width:900px){.jugs{grid-template-columns:1fr}.parts{grid-template-columns:1fr}}
 </style>
 <section id="jugs" hidden><h2>Tuff Jug</h2>
 <p>Made in Nampa, Idaho, with a lifetime warranty. The auto stop spout shuts off by itself when what you're filling is full, the ripper cap pours fastest, and the storage cap seals it for the ride.</p>
+<p id="jugship" style="color:var(--yel);font-weight:500;font-size:20px"></p>
 <div class="jugs" id="juglist"></div>
+<div id="jugorder" tabindex="-1"></div>
 <h3 style="margin-top:32px">Caps, spouts and extras</h3><ul class="parts" id="jugparts"></ul>
 <p style="margin:20px 0 0">Tuff Jugs are utility containers for water, oil, coolant and cleaners. They are not certified portable fuel containers (ARB, DOT or EPA) and must not be used for fuel or kerosene.</p></section>
 <h2 id="more">Stickers and prints</h2><div class="grid" id="grid"></div>
@@ -130,9 +137,32 @@ el.innerHTML=jugs.map((j,i)=>`<article class="jug" data-i="${i}"><div class="art
 <fieldset><legend>Cap</legend><div class="caps">${opts('cap',i,j.caps.map(c=>c.name),n=>`<span>${esc(n)}</span>`)}</div></fieldset><div class="buy" aria-live="polite"></div></article>`).join('');
 const show=a=>{const j=jugs[a.dataset.i],v=k=>+a.querySelector(`input[name="${k}${a.dataset.i}"]:checked`).value,c=j.colors[v('color')],k=v('cap'),cap=j.caps[k];
  a.querySelector('.art').innerHTML=`<img src="img/jugs/${esc([j.pic,slug(c),slug(j.caps[k].name)].join('-'))}.jpg" width="640" height="640" loading="lazy" alt="${esc(`${c} ${j.name} with ${j.caps[k].name.toLowerCase()}`)}">`;a.querySelector('.cn').textContent=c;
- const p={...cap,name:`${j.name}, ${c}, ${cap.name}`};a.querySelector('.buy').innerHTML=price(p)+btn(p);};
+ const p={...cap,ship:j.ship,name:`${j.name}, ${c}, ${cap.name}`};a.querySelector('.buy').innerHTML=price(p)+`<button class="btn" type="button" aria-label="Add to order: ${esc(p.name)}">Add to order</button>`;a.pick=p;};
 el.querySelectorAll('.jug').forEach(a=>{const j=jugs[a.dataset.i];a.querySelectorAll('input[data-c]').forEach((x,k)=>x.setAttribute('aria-label',j.colors[k]));show(a);});
 el.addEventListener('change',e=>show(e.target.closest('.jug')));
+// the order list: jugs of any size mix, and JUG_MIN of them ship direct
+const order=new Map(),box=document.getElementById('jugorder'),usd=n=>'$'+n.toFixed(2);
+document.getElementById('jugship').textContent=`Free shipping on ${JUG_MIN} jugs or more. Mix any sizes, colors and caps. For fewer, pick up or pay for shipping.`;
+let way='pickup';
+// One Stripe link takes every order: the total and a short order code go along in the address. Stripe drops codes over 200 characters, so a very long list goes to Nick instead.
+const code=t=>t.replace(/ gallon jug/,'G').replace(/[^a-zA-Z0-9.]+/g,'').replace(/\./g,'-');
+const pay=(rows,total)=>{const cents=Math.round(total*100),ref=rows.map(x=>`${x.qty}x${x.name.split(', ').map(code).join('-')}`).join('_')+`_${way.toUpperCase()}_${cents}`;
+ return /^https:\/\//.test(JUG_PAY)&&ref.length<=200?`<a class="btn" target="_blank" rel="noopener" href="${esc(JUG_PAY)}?prefilled_amount=${cents}&amp;client_reference_id=${ref}">Pay ${usd(total)}</a><p>Card payment by Stripe. Leave the amount as it is, so your order goes through.</p>`
+ :'<button class="btn" type="button" data-send>Copy order and ask Nick</button><p role="status"></p>';};
+const paint=()=>{const rows=[...order.values()],n=rows.reduce((t,x)=>t+x.qty,0),left=JUG_MIN-n,ship=way==='ship'&&left>0?rows.reduce((t,x)=>t+x.qty*x.ship,0):0,sum=rows.reduce((t,x)=>t+x.qty*+x.price.slice(1),0);
+ box.innerHTML=!n?'<h3>Your jug order</h3><p>Nothing here yet. Pick a color and cap, then add it.</p>'
+ :`<h3>Your jug order</h3><ul class="parts">${rows.map(x=>`<li><span>${esc(x.name)}</span><b>${usd(x.qty*+x.price.slice(1))}</b><span class="qty"><button type="button" data-k="${esc(x.name)}" data-d="-1" aria-label="One less: ${esc(x.name)}">&minus;</button><b>${x.qty}</b><button type="button" data-k="${esc(x.name)}" data-d="1" aria-label="One more: ${esc(x.name)}">+</button></span></li>`).join('')}</ul>
+ <fieldset><legend>How do you want it?</legend><div class="caps">${[['pickup','Pickup'],['ship','Shipping']].map(([v,t])=>`<label><input type="radio" name="jugway" value="${v}"${way===v?' checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
+ <p>${way==='pickup'?'Nick will send you the where and when.':left>0?`Shipping is ${usd(ship)}. Add ${left} more jug${left>1?'s':''} for free shipping.`:'Free shipping.'}</p>
+ <p><b>${n} jug${n>1?'s':''}, ${usd(sum+ship)}</b> ${ship?'with shipping':''}</p>${pay(rows,sum+ship)}`;};
+el.addEventListener('click',e=>{const b=e.target.closest('.buy button');if(!b)return;const p=b.closest('.jug').pick,x=order.get(p.name)||{...p,qty:0};x.qty++;order.set(p.name,x);paint();});
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k){const k=b.dataset.k,d=b.dataset.d,x=order.get(k);x.qty+=+d;if(x.qty<1)order.delete(k);paint();([...box.querySelectorAll('button')].find(q=>q.dataset.k===k&&q.dataset.d===d)||box).focus();return;}
+ const text='Tuff Jug order\n'+[...order.values()].map(x=>`${x.qty} x ${x.name}`).join('\n')+(way==='pickup'?'\nPickup':'\nShipping'),st=box.querySelector('[role=status]');
+ const go=m=>st.innerHTML=`${m} <a href="https://www.niceweelz.com/#contact" target="_blank" rel="noopener">Open the contact form</a>`;
+ (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>go('Copied. Paste it into your message.'),()=>go('Couldn\'t copy it here, so type the list above into your message.'));});
+box.addEventListener('change',e=>{way=e.target.value;paint();box.querySelector('[name=jugway]:checked').focus();});
+paint();
 document.getElementById('jugparts').innerHTML=JUG_PARTS.map(p=>`<li><span>${esc(p.name)}</span>${price(p)}${btn(p)}</li>`).join('');
 document.getElementById('jugs').hidden=false;
 }
