@@ -107,7 +107,7 @@ html.embedded footer{display:none}
     <li>Answer from what you know: no searching and no help. You may use a calculator.</li>
     <li>We record how long each question takes and whether you leave this page.</li>
     <li>"Not sure" is a fine answer. Nobody is expected to know them all.</li>
-    <li>After that come 16 short questions about how you work, then a short application. Those aren't timed. Have your resume ready if you have one.</li></ul>
+    <li>After that come 34 short questions about how you work, then a short application. Those aren't timed. Have your resume ready if you have one.</li></ul>
     <p class="hint">Need extra time or another format because of a disability or language? Call 845.232.2135 before you start and we'll set it up.</p></div>
   <label class="chk"><input type="checkbox" id="agree"><span>I'll answer on my own, and I agree to ElectricAce using my answers and timing to consider my application.</span></label>
   <div class="hp" aria-hidden="true"><input type="checkbox" id="botcheck" tabindex="-1"></div>
@@ -310,10 +310,10 @@ function finish(late) {
 }
 
 /* ---------- how you work: not timed, can go back, never changes the skills level ---------- */
-const ST = window.EA_STYLE, ITEMS = Object.fromEntries([...ST.situations, ...ST.prefs, ...ST.written].map(x => [x.id, x]));
+const ST = window.EA_STYLE, ITEMS = Object.fromEntries([...ST.situations, ...ST.prefs, ...ST.ennea, ...ST.written].map(x => [x.id, x]));
 const forJob = a => { const swapped = a.filter(x => x.j === S.job).map(x => x.r); return a.filter(x => (!x.j || x.j === S.job) && !swapped.includes(x.id)).sort((x, y) => (x.r || x.id).localeCompare(y.r || y.id)); };
 function style() {
-  if (!S.st) { S.st = {i: -1, a: {}, opts: {}, order: [...shuffle(forJob(ST.situations).map(x => x.id)), ...forJob(ST.prefs).map(x => x.id), ...ST.written.map(x => x.id)]}; for (const x of forJob(ST.situations)) S.st.opts[x.id] = shuffle([0, 1, 2, 3]); save(); }
+  if (!S.st) { S.st = {i: -1, a: {}, opts: {}, order: [...shuffle(forJob(ST.situations).map(x => x.id)), ...forJob(ST.prefs).map(x => x.id), ...shuffle(ST.ennea.map(x => x.id)), ...ST.written.map(x => x.id)]}; for (const x of forJob(ST.situations)) S.st.opts[x.id] = shuffle([0, 1, 2, 3]); save(); }
   loadPdf().catch(() => {}); if (S.st.i >= S.st.order.length) return toFinish(); show('style'); drawStyle();
 }
 function drawStyle() {
@@ -324,12 +324,12 @@ function drawStyle() {
     $('stP').textContent = `Your answers are saved. Next are ${n} short questions about how you work. There's no clock, and you can go back. Pick what you'd really do, not what sounds best: we'll talk about your answers if we meet.`; return;
   }
   $('stN').textContent = `How you work: ${i + 1} of ${n}`; $('stBar').style.width = `${i / n * 100}%`; $('stQ').textContent = x.q;
-  if (!x.o) {
+  if (!x.o && !x.e) {
     $('stP').textContent = 'A few sentences is plenty, or leave it blank. Please leave out health, family and other private details.';
     const a = document.createElement('textarea'); a.maxLength = 600; a.value = S.st.a[x.id] || ''; a.setAttribute('aria-labelledby', 'stQ'); a.oninput = () => { S.st.a[x.id] = a.value; save(); }; box.append(a); return;
   }
-  $('stP').textContent = x.n ? 'No right or wrong answer here.' : ''; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', 'stQ');
-  for (const o of x.n ? x.o : S.st.opts[x.id].map(j => x.o[j])) {
+  $('stP').textContent = x.e ? 'How much is this like you at work? No right or wrong answer.' : x.n ? 'No right or wrong answer here.' : ''; box.setAttribute('role', 'radiogroup'); box.setAttribute('aria-labelledby', 'stQ');
+  for (const o of x.e ? ST.enneaScale : x.n ? x.o : S.st.opts[x.id].map(j => x.o[j])) {
     const l = document.createElement('label'), b = document.createElement('input'), t = document.createElement('span');
     l.className = 'opt'; b.type = 'radio'; b.name = 'st'; b.value = o; b.checked = S.st.a[x.id] === o; t.textContent = o;
     b.onchange = () => { S.st.a[x.id] = o; save(); $('stNext').disabled = false; }; l.append(b, t); box.append(l);
@@ -338,10 +338,16 @@ function drawStyle() {
 }
 const stGo = d => { S.st.i += d; save(); if (S.st.i >= S.st.order.length) return toFinish(); show('style'); drawStyle(); };
 $('stNext').onclick = () => stGo(1); $('stBack').onclick = () => stGo(-1);
+function ennea() {
+  const sc = {}, got = ST.ennea.filter(x => S.st.a[x.id]); if (!got.length) return null;
+  for (const x of ST.ennea) sc[x.e] = (sc[x.e] || 0) + [2, 1, 0][ST.enneaScale.indexOf(S.st.a[x.id])] || 0;
+  const all = Object.entries(sc).map(([t, n]) => ({t, n, name: ST.enneaTypes[t][0], about: ST.enneaTypes[t][1]})).sort((a, b) => b.n - a.n || a.t - b.t), top = all.filter(x => x.n === all[0].n);
+  return {all, top, note: `Type ${top.map(x => `${x.t} ${x.name}`).join(' / ')} (${all[0].n} of 4)`};
+}
 function gradeStyle() {
   const rate = x => { const a = S.st.a[x.id], f = a ? window.EA_FP(x.id, a) : ''; return x.b.includes(f) ? 2 : x.m.includes(f) ? 1 : 0; };
   return {traits: Object.entries(ST.traits).map(([k, [name, ask]]) => { const it = forJob(ST.situations).filter(x => x.t === k), n = it.reduce((v, x) => v + rate(x), 0); return {name, ask, n, read: n === 4 ? 'Strong answers' : n >= 2 ? 'Mixed answers' : 'Ask about this', it: it.map(x => ({q: x.q, a: S.st.a[x.id], p: rate(x)}))}; }),
-    prefs: forJob(ST.prefs).map(x => ({n: x.n, a: S.st.a[x.id]})), written: ST.written.map(x => ({q: x.q, a: (S.st.a[x.id] || '').trim() || 'Left blank'}))};
+    prefs: forJob(ST.prefs).map(x => ({n: x.n, a: S.st.a[x.id]})), ennea: ennea(), written: ST.written.map(x => ({q: x.q, a: (S.st.a[x.id] || '').trim() || 'Left blank'}))};
 }
 /* ---------- the application: not timed, can be skipped, never changes the skills level ---------- */
 // Leave out of this form: past pay, age or birth date, graduation years, arrests, health, Social Security number, license photo.
@@ -469,6 +475,11 @@ function stylePage(d, w) {
     y += txt('Ask: ' + t.ask, M, y, {z: 9, b: 1, w: W - 2 * M}); d.setDrawColor(213, 220, 229); d.line(M, y - 3, W - M, y - 3); y += 13;
   }
   room(90); txt('What suits them (no right answer)', M, y, {z: 12, b: 1, c: DARK}); y += 15; for (const p of w.prefs) y += txt(`${p.n}: ${p.a}`, M, y, {z: 10, w: W - 2 * M}) + 1; y += 10;
+  if (w.ennea) {
+    room(200); txt('Enneagram (how they describe themselves)', M, y, {z: 12, b: 1, c: DARK}); txt(w.ennea.note, W - M, y, {z: 10, b: 1, c: DARK, a: 'right'}); y += 14;
+    y += txt('Their own picture of themselves, from 18 statements. The Enneagram is not proven to predict how someone does on the job: use it to start a conversation, never to hire or reject.', M, y, {z: 8.5, c: MUTE, w: W - 2 * M}) + 4;
+    for (const x of w.ennea.all) y += txt(`Type ${x.t} ${x.name} (${x.about}): ${x.n} of 4`, M, y, {z: 9, b: w.ennea.top.includes(x), w: W - 2 * M}) + 1; y += 10;
+  }
   for (const x of w.written) { d.setFont('helvetica', 'normal'); d.setFontSize(10); room(30 + d.splitTextToSize(clean(x.a), W - 2 * M).length * 12.5); y += txt(x.q, M, y, {z: 10, b: 1, c: DARK, w: W - 2 * M}) + 1; y += txt(x.a, M, y, {z: 10, w: W - 2 * M}) + 10; }
 }
 const styleNote = w => w.traits.map(t => `${t.name}: ${t.read.toLowerCase()}`).join('. ') + '.';
@@ -561,7 +572,7 @@ const submit = (btn, full) => busy(btn, 'Sending...', async () => {
     await loadPdf(); const g = grade(), w = gradeStyle(), I = S.info, d = makePdf(g, await drawings(g), w, app), name = fileName(app ? 'Application' : 'Skills test', I.name, S.ref); lastPdf = {d, name};
     await post({subject: `${app ? 'Application' : 'Applicant test'}: ${I.name}, ${g.t.name}, ${g.t.levels[g.level]} (${g.ok}/20)`, name: I.name, email: I.email, replyto: I.email, Phone: I.phone, Job: g.t.name,
       ...(app ? {Resume: cvNote(app), Town: app.town, 'Could start': app.start, 'Hours wanted': app.hours, 'Allowed to work in the U.S. (their answer)': app.auth, References: app.refs.map(r => `${r.n}, ${r.c}`).join('; ') || 'none listed'} : {Application: 'Skipped. Only the test was sent.'}),
-      'Approximate level': g.t.levels[g.level], Score: `${g.ok} of 20 (${g.pct}%)`, 'Right by level (low to high)': g.tiers.map(n => `${n}/5`).join(', '), 'Look-up check': lookNote(g), 'How they work (for the interview)': styleNote(w),
+      'Approximate level': g.t.levels[g.level], Score: `${g.ok} of 20 (${g.pct}%)`, 'Right by level (low to high)': g.tiers.map(n => `${n}/5`).join(', '), 'Look-up check': lookNote(g), 'How they work (for the interview)': styleNote(w), 'Enneagram (self-description, not for screening)': w.ennea ? w.ennea.note : 'Not answered',
       'Safety questions missed': g.safe.length, 'Time used': mmss(g.total), 'Years in the trade': I.years, "Valid driver's license (their answer)": I.dl, Certifications: I.certs || 'none listed', Reference: S.ref}, d.output('blob'), name, app ? app.cv.filter(f => f.blob) : []);
     clear(); $('doneH').textContent = app ? 'Your application is in' : 'Your test is in'; $('doneP').textContent = `Thank you, ${I.name}. Our office will review it and get back to you. Your reference is ${S.ref}.${app ? '' : ' To finish applying, email your resume to jobs@electricace.com.'}`;
     if (!LIVE) { $('office').hidden = false; $('offL').textContent = `${g.t.levels[g.level]}, ${g.ok} of 20`; $('offP').textContent = lookNote(g) + ' How they work: ' + styleNote(w); }
