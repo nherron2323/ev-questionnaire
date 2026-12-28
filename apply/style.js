@@ -28,29 +28,20 @@ prefs: [
 {"id": "p4", "n": "Hearing about a mistake", "q": "How would you rather hear that something you did was wrong?", "o": ["On the spot, right when it happens", "Later, in private", "Either one"]},
 {"id": "p1c", "j": "coordinator", "r": "p1", "n": "Kind of work", "q": "Which kind of work suits you better?", "o": ["Lots of small tasks that come and go", "A few big projects over weeks", "Either one"]}
 ],
-/* Enneagram: a self-description, scored 2 / 1 / 0 per statement, two statements per type. For the interview only,
+/* Enneagram: a self-description, scored 2 / 1 / 0 per statement, one statement per type. For the interview only,
    never for screening: the Enneagram isn't validated for predicting job performance. Statements are our own wording. */
 enneaScale: ["A lot like me", "A little like me", "Not like me"],
 enneaTypes: {"1": ["Reformer", "high standards, wants things done right"], "2": ["Helper", "looks after people, pitches in"], "3": ["Achiever", "goal-driven, wants results"], "4": ["Individualist", "wants meaningful work and their own touch"], "5": ["Investigator", "wants to understand first, works things out alone"], "6": ["Loyalist", "plans for problems, loyal to a team they trust"], "7": ["Enthusiast", "wants variety and new ideas"], "8": ["Challenger", "direct, takes charge"], "9": ["Peacemaker", "steady, smooths over conflict"]},
 ennea: [
-{"id": "n1a", "e": 1, "q": "I notice small mistakes in work that other people miss."},
 {"id": "n1b", "e": 1, "q": "I'd rather redo a job than leave it less than right."},
 {"id": "n2a", "e": 2, "q": "I'm usually the first to pitch in when someone needs a hand."},
-{"id": "n2b", "e": 2, "q": "It matters to me that the people I work with feel looked after."},
 {"id": "n3a", "e": 3, "q": "I set goals for myself and push hard to hit them."},
-{"id": "n3b", "e": 3, "q": "I like being known as someone who gets results."},
 {"id": "n4a", "e": 4, "q": "I like to put my own stamp on how a job gets done."},
-{"id": "n4b", "e": 4, "q": "I'd rather do work that feels meaningful than work that's just routine."},
 {"id": "n5a", "e": 5, "q": "I want to understand how something works before I touch it."},
-{"id": "n5b", "e": 5, "q": "I like to read up and figure things out on my own."},
 {"id": "n6a", "e": 6, "q": "I think about what could go wrong and plan for it."},
-{"id": "n6b", "e": 6, "q": "I stay loyal to a crew and a company I trust."},
 {"id": "n7a", "e": 7, "q": "I get restless doing the same thing every day and like variety."},
-{"id": "n7b", "e": 7, "q": "I'm often the one with a new idea or a different way to try."},
 {"id": "n8a", "e": 8, "q": "When a job is going sideways, I speak up and take charge."},
-{"id": "n8b", "e": 8, "q": "I'd rather be direct with people than tiptoe around a problem."},
-{"id": "n9a", "e": 9, "q": "I'm good at calming things down when people disagree."},
-{"id": "n9b", "e": 9, "q": "I go with the flow and keep a steady pace."}
+{"id": "n9a", "e": 9, "q": "I'm good at calming things down when people disagree."}
 ],
 written: [
 {"id": "w1", "q": "Tell us about a time you and a coworker disagreed. What did you do?"},

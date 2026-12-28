@@ -107,7 +107,7 @@ html.embedded footer{display:none}
     <li>Answer from what you know: no searching and no help. You may use a calculator.</li>
     <li>We record how long each question takes and whether you leave this page.</li>
     <li>"Not sure" is a fine answer. Nobody is expected to know them all.</li>
-    <li>After that come 34 short questions about how you work, then a short application. Those aren't timed. Have your resume ready if you have one.</li></ul>
+    <li>After that come 25 short questions about how you work, then a short application. Those aren't timed. Have your resume ready if you have one.</li></ul>
     <p class="hint">Need extra time or another format because of a disability or language? Call 845.232.2135 before you start and we'll set it up.</p></div>
   <label class="chk"><input type="checkbox" id="agree"><span>I'll answer on my own, and I agree to ElectricAce using my answers and timing to consider my application.</span></label>
   <div class="hp" aria-hidden="true"><input type="checkbox" id="botcheck" tabindex="-1"></div>
@@ -339,10 +339,10 @@ function drawStyle() {
 const stGo = d => { S.st.i += d; save(); if (S.st.i >= S.st.order.length) return toFinish(); show('style'); drawStyle(); };
 $('stNext').onclick = () => stGo(1); $('stBack').onclick = () => stGo(-1);
 function ennea() {
-  const sc = {}, got = ST.ennea.filter(x => S.st.a[x.id]); if (!got.length) return null;
+  const max = 2 * ST.ennea.length / 9, sc = {}, got = ST.ennea.filter(x => S.st.a[x.id]); if (!got.length) return null;
   for (const x of ST.ennea) sc[x.e] = (sc[x.e] || 0) + [2, 1, 0][ST.enneaScale.indexOf(S.st.a[x.id])] || 0;
   const all = Object.entries(sc).map(([t, n]) => ({t, n, name: ST.enneaTypes[t][0], about: ST.enneaTypes[t][1]})).sort((a, b) => b.n - a.n || a.t - b.t), top = all.filter(x => x.n === all[0].n);
-  return {all, top, note: `Type ${top.map(x => `${x.t} ${x.name}`).join(' / ')} (${all[0].n} of 4)`};
+  return {all, top, max, note: `Type ${top.map(x => `${x.t} ${x.name}`).join(' / ')} (${all[0].n} of ${max})`};
 }
 function gradeStyle() {
   const rate = x => { const a = S.st.a[x.id], f = a ? window.EA_FP(x.id, a) : ''; return x.b.includes(f) ? 2 : x.m.includes(f) ? 1 : 0; };
@@ -477,8 +477,8 @@ function stylePage(d, w) {
   room(90); txt('What suits them (no right answer)', M, y, {z: 12, b: 1, c: DARK}); y += 15; for (const p of w.prefs) y += txt(`${p.n}: ${p.a}`, M, y, {z: 10, w: W - 2 * M}) + 1; y += 10;
   if (w.ennea) {
     room(200); txt('Enneagram (how they describe themselves)', M, y, {z: 12, b: 1, c: DARK}); txt(w.ennea.note, W - M, y, {z: 10, b: 1, c: DARK, a: 'right'}); y += 14;
-    y += txt('Their own picture of themselves, from 18 statements. The Enneagram is not proven to predict how someone does on the job: use it to start a conversation, never to hire or reject.', M, y, {z: 8.5, c: MUTE, w: W - 2 * M}) + 4;
-    for (const x of w.ennea.all) y += txt(`Type ${x.t} ${x.name} (${x.about}): ${x.n} of 4`, M, y, {z: 9, b: w.ennea.top.includes(x), w: W - 2 * M}) + 1; y += 10;
+    y += txt('Their own picture of themselves, from 9 statements, one per type, so a close score means little. The Enneagram is not proven to predict how someone does on the job: use it to start a conversation, never to hire or reject.', M, y, {z: 8.5, c: MUTE, w: W - 2 * M}) + 4;
+    for (const x of w.ennea.all) y += txt(`Type ${x.t} ${x.name} (${x.about}): ${x.n} of ${w.ennea.max}`, M, y, {z: 9, b: w.ennea.top.includes(x), w: W - 2 * M}) + 1; y += 10;
   }
   for (const x of w.written) { d.setFont('helvetica', 'normal'); d.setFontSize(10); room(30 + d.splitTextToSize(clean(x.a), W - 2 * M).length * 12.5); y += txt(x.q, M, y, {z: 10, b: 1, c: DARK, w: W - 2 * M}) + 1; y += txt(x.a, M, y, {z: 10, w: W - 2 * M}) + 10; }
 }
